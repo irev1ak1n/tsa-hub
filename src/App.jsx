@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
-import { AppProvider } from './context/AppContext.jsx';
+import { AppProvider, useApp } from './context/AppContext.jsx';
 import Layout from './components/Layout.jsx';
 import Dashboard from './screens/Dashboard.jsx';
 import Events from './screens/events/Events.jsx';
@@ -43,8 +43,10 @@ import HelpArticle from './screens/help/HelpArticle.jsx';
 
 // The route table on its own, so tests can render any page in a static router.
 export function AppRoutes() {
+    // New published content redraws the screens from the start.
+    const { contentVersion } = useApp();
     return (
-                <Routes>
+                <Routes key={contentVersion}>
                     <Route element={<Layout />}>
                         <Route path="/" element={<Dashboard />} />
 

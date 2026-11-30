@@ -12,6 +12,7 @@
     "test:coach": "vitest run src/services/chatbot/__tests__",
     "test:resources-search": "vitest run src/screens/resources/__tests__",
     "test": "vitest run",
+    "test:db": "vitest run -c vitest.db.config.js",
     "build:native": "node scripts/buildNative.mjs",
     "ios:sync": "node scripts/buildNative.mjs",
     "ios:open": "npx cap open ios",

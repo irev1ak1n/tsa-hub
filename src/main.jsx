@@ -13,6 +13,7 @@ import '@fontsource/ibm-plex-mono/600.css';
 import './assets/css/core/index.css';
 import './assets/css/native.css';
 import { initNative } from './native/init.js';
+import { applySavedContent } from './cms/runtime.js';
 
 // Some mobile browsers restore the previous scroll position on a hard
 // refresh (before React even mounts), which — combined with anything async
@@ -25,6 +26,9 @@ if ('scrollRestoration' in window.history) {
     window.history.scrollRestoration = 'manual';
 }
 window.scrollTo(0, 0);
+
+// Saved published content goes in before the first screen is drawn.
+applySavedContent();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

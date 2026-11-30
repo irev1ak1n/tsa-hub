@@ -6,6 +6,7 @@ import { createEventsRefresher } from '../services/eventsRefresher.js';
 import { syncAllReminders } from '../services/reminderSync.js';
 import { onOnline, onResume } from '../utils/lifecycle.js';
 import { pruneDrafts } from '../utils/drafts.js';
+import { createContentSync, delivery } from '../cms/runtime.js';
 
 const EVENTS_TIMEOUT_MS = 20000;
 
@@ -49,6 +50,18 @@ export function AppProvider({ children }) {
     };
     tidy();
     return onResume(tidy);
+  }, []);
+
+  // Published text, links and images. Changing contentVersion redraws every
+  // screen with the new content.
+  const [contentVersion, setContentVersion] = useState(0);
+  useEffect(() => {
+    if (!delivery) return undefined;
+    const sync = createContentSync({ onChange: () => setContentVersion((n) => n + 1) });
+    sync.start();
+    const offResume = onResume(() => { sync.resume(); });
+    const offOnline = onOnline(() => { sync.online(); });
+    return () => { offResume(); offOnline(); };
   }, []);
 
   // The event list was only read at launch. Read it again, quietly, when the
@@ -176,6 +189,7 @@ export function AppProvider({ children }) {
             eventsLoading,
             eventsError,
             reloadEvents,
+            contentVersion,
             // back-compat shims (there is no account/profile or chats anymore)
             profile: null,
             unreadTotal: 0,
