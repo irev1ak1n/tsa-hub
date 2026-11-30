@@ -2,6 +2,7 @@ import { useApp } from '../../context/AppContext.jsx';
 import { getStateTsa } from '../../data/stateTsa.js';
 import { Row, StateLinkRow, BackLink } from './resourcesShared.jsx';
 import copy from '../../content/ui/student-leadership.js';
+import { LINKS } from '../../data/links.js';
 
 export default function StudentLeadership() {
     const { prefs } = useApp();
@@ -36,7 +37,7 @@ export default function StudentLeadership() {
                     icon="users"
                     title={copy.nationalOfficerTeam}
                     desc={copy.meetTsasElectedNationalStudent}
-                    href="https://tsaweb.org/about/national-tsa-officers"
+                    href={LINKS.nationalOfficersPage}
                 />
             </div>
         </>

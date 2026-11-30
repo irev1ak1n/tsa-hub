@@ -112,7 +112,7 @@ function fromLeadershipNav() {
 }
 
 // The full list of everything selectable in the Quick Actions editor.
-export const QUICK_ACTIONS_REGISTRY = [
+const buildRegistry = () => [
     ...CORE_ACTIONS,
     ...fromAboutTsa(),
     ...fromNationalConference(),
@@ -123,7 +123,16 @@ export const QUICK_ACTIONS_REGISTRY = [
     ...fromLeadershipNav(),
 ];
 
+export const QUICK_ACTIONS_REGISTRY = buildRegistry();
+
 const _byId = new Map(QUICK_ACTIONS_REGISTRY.map((a) => [a.id, a]));
+
+// Rebuilds the list after published content changes any of its sources.
+export function reindexQuickActions() {
+    QUICK_ACTIONS_REGISTRY.splice(0, QUICK_ACTIONS_REGISTRY.length, ...buildRegistry());
+    _byId.clear();
+    for (const a of QUICK_ACTIONS_REGISTRY) _byId.set(a.id, a);
+}
 
 export function getQuickAction(id) {
     return _byId.get(id) || null;

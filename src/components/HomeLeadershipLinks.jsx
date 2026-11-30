@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RowIcon, ContactModal, NATIONAL_CONTACT, STATE_DIRECTORY_URL } from '../screens/resources/resourcesShared.jsx';
 import tsaLeadership from '../assets/img/tsa-leadership.png';
+import { LINKS } from '../data/links.js';
+import { slotImage } from '../data/media.js';
 import copy from '../content/ui/home-leadership-links.js';
 
 // One compact square card — same visual language as Home's Quick Actions
@@ -42,10 +44,10 @@ export default function HomeLeadershipLinks() {
                 <LeadershipCard
                     icon="user"
                     title={copy.nationalTsaStaff}
-                    href="https://tsaweb.org/about/national-tsa-staff"
+                    href={LINKS.nationalTsaStaff}
                 />
                 <LeadershipCard
-                    img={tsaLeadership}
+                    img={slotImage('leadershipSupport', tsaLeadership)}
                     mono
                     title={copy.contactNationalTsa}
                     onClick={() => setContactModal({ title: copy.contactNationalTsa, contact: NATIONAL_CONTACT })}
@@ -56,10 +58,10 @@ export default function HomeLeadershipLinks() {
                     to="/resources/national-officers"
                 />
                 <LeadershipCard
-                    img={tsaLeadership}
+                    img={slotImage('leadershipSupport', tsaLeadership)}
                     mono
                     title={copy.boardOfDirectors}
-                    href="https://tsaweb.org/about/tsa-inc.-board-of-directors"
+                    href={LINKS.boardOfDirectors}
                 />
                 <LeadershipCard
                     icon="globe"

@@ -9,6 +9,7 @@ import { getEventTheme } from '../../data/eventThemes.js';
 import { getRelatedEvents } from '../../data/eventDetailAdapter.js';
 import { preconferenceFor, advisorApprovalFor, answerEventIntent, materialsText, bestSuitedFor, guidanceFor, CAREER_LABELS } from '../../services/chatbot/resolvers/events.js';
 import copy from '../../content/ui/event-full-page.js';
+import { LINKS } from '../../data/links.js';
 
 // Official source link for the Theme & Problem section. Prefers a
 // tsaweb.org link already on file for this specific event (its theme PDF,
@@ -18,7 +19,7 @@ function officialThemeSource(event) {
     const links = Array.isArray(event?.themeLinks) ? event.themeLinks : [];
     const specific = links.find((l) => isTsaWebUrl(l.url));
     if (specific) return { url: specific.url, label: copy.officialTsaEventPage };
-    return { url: 'https://tsaweb.org/competitions', label: copy.viewOfficialTsaPage };
+    return { url: LINKS.competitionsPage, label: copy.viewOfficialTsaPage };
 }
 
 // Same resource-type icon/label convention as the old EventThemePage, reused

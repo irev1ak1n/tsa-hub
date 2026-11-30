@@ -1200,3 +1200,9 @@ export const EVENT_REC_DATA = [
 ];
 
 export const EVENT_REC_BY_ID = Object.fromEntries(EVENT_REC_DATA.map((e) => [e.id, e]));
+
+// Rebuilds the lookup after published content changes the list.
+export function reindexEventRecData() {
+  for (const id of Object.keys(EVENT_REC_BY_ID)) delete EVENT_REC_BY_ID[id];
+  for (const e of EVENT_REC_DATA) EVENT_REC_BY_ID[e.id] = e;
+}

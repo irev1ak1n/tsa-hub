@@ -21,6 +21,7 @@
 // ============================================================================
 
 import { useEffect, useState } from 'react';
+import { MEDIA } from './media.js';
 
 const webpLoaders = import.meta.glob('../assets/img/events/*.webp', { eager: false, import: 'default' });
 const pngLoaders = import.meta.glob('../assets/img/events/*.png', { eager: false, import: 'default' });
@@ -32,6 +33,7 @@ function keyOf(globPath) {
 // filename (without extension) -> lazy loader function. WebP registered
 // second so it wins over a same-named PNG wherever both exist.
 const loaders = {};
+
 for (const path in pngLoaders) loaders[keyOf(path)] = pngLoaders[path];
 for (const path in webpLoaders) loaders[keyOf(path)] = webpLoaders[path];
 
@@ -184,7 +186,9 @@ function loadEventImageUrl(key) {
 // failed load) so EventTile only needed to swap a function call for a hook
 // call — same "falsy means show the placeholder" contract as before.
 export function useEventImage(event) {
-    const key = resolveEventImageKey(event);
+    // A picture published through the content system wins over the built-in one.
+    const published = (event && MEDIA.events[event.id]) || null;
+    const key = published ? null : resolveEventImageKey(event);
     const [src, setSrc] = useState(() => (key ? _urlCache.get(key) || null : null));
 
     useEffect(() => {
@@ -206,5 +210,5 @@ export function useEventImage(event) {
         };
     }, [key]);
 
-    return src;
+    return published || src;
 }

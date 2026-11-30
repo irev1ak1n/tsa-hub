@@ -1,6 +1,7 @@
 import { BackLink } from './resourcesShared.jsx';
 import { NATIONAL_OFFICERS } from '../../data/nationalOfficers.js';
 import copy from '../../content/ui/national-officers.js';
+import { officerPhoto } from '../../cms/images.js';
 
 // Same glob-by-filename pattern already used for these photos in
 // ConferenceTopicPage.jsx — keyed by filename (without extension) so it
@@ -27,8 +28,8 @@ export default function NationalOfficers() {
                 {NATIONAL_OFFICERS.map((o) => (
                     <div key={o.id} className="no-card">
                         <div className="no-photo-wrap">
-                            {officerImg[o.img] ? (
-                                <img className="no-photo" src={officerImg[o.img]} alt={o.name} />
+                            {officerPhoto(officerImg, o.img) ? (
+                                <img className="no-photo" src={officerPhoto(officerImg, o.img)} alt={o.name} />
                             ) : (
                                 <div className="no-photo" aria-hidden="true" />
                             )}

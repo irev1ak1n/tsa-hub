@@ -24,7 +24,8 @@ const VIEW_STORAGE_KEY = 'tsa-hub-calendar-view';
 // state conference dates (stateConferenceDates.js) — two sources, same
 // official-event shape, merged once here so the rest of the screen never
 // has to know they came from different files.
-const OFFICIAL_EVENTS = [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
+// Joined when used, so updated dates are picked up.
+const officialEvents = () => [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
 
 function loadDefaultView() {
     try {
@@ -71,7 +72,7 @@ export default function Calendar() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const mergedItems = useMemo(() => mergeCalendarItems(OFFICIAL_EVENTS, personalItems), [personalItems]);
+    const mergedItems = useMemo(() => mergeCalendarItems(officialEvents(), personalItems), [personalItems]);
     const itemsByDate = useMemo(() => indexItemsByDate(mergedItems), [mergedItems]);
 
     const openItem = openItemId ? mergedItems.find((i) => i.id === openItemId) || null : null;

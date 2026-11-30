@@ -4,16 +4,17 @@ import { Icon } from '../../components/UI.jsx';
 import { STATE_DIRECTORY_URL, US_STATES } from '../../data/stateTsa.js';
 import { isSafeSvgFragment } from '../../utils/safeUrl.js';
 import copy from '../../content/ui/resources-shared.js';
+import { NATIONAL_TSA } from '../../data/contacts.js';
 
 export { STATE_DIRECTORY_URL };
 
 // National office contact (opens a modal).
 export const NATIONAL_CONTACT = {
     phones: [
-        { get label() { return copy.phone; }, value: '703-860-9000' },
-        { get label() { return copy.tollFree; }, value: '888-860-9010' },
+        { get label() { return copy.phone; }, get value() { return NATIONAL_TSA.phone; } },
+        { get label() { return copy.tollFree; }, get value() { return NATIONAL_TSA.tollFree; } },
     ],
-    email: 'general@tsaweb.org',
+    get email() { return NATIONAL_TSA.email; },
 };
 
 // Roles that belong in the leadership pages (not "{State} TSA").

@@ -239,7 +239,14 @@ export const EVENT_RULES = [
   },
 ];
 
-export const ALL_RULES = [
+const allRules = () => [
   ...GENERAL_RULES.map((r) => ({ ...r, scope: 'General rules' })),
   ...EVENT_RULES.map((r) => ({ ...r, scope: 'Event rule' })),
 ];
+
+export const ALL_RULES = allRules();
+
+// Rebuilds the combined list after published content changes the rules.
+export function reindexRules() {
+  ALL_RULES.splice(0, ALL_RULES.length, ...allRules());
+}

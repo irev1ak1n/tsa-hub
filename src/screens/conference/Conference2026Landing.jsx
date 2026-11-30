@@ -3,6 +3,7 @@ import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { CONFERENCE_2026_HEADER as H, CONFERENCE_2026_TOPICS as TOPICS } from '../../data/conference2026.js';
 import copy from '../../content/ui/conference2026-landing.js';
+import { LINKS } from '../../data/links.js';
 
 // 2026 landing page: header + eight topic rows (Competition-Eligibility style).
 export default function Conference2026Landing() {
@@ -37,7 +38,7 @@ export default function Conference2026Landing() {
             <div className="rs-card">
                 <a
                     className="rs-row"
-                    href="https://tsaweb.org/docs/default-source/national-conferences/2026/2026-conference-program.pdf"
+                    href={LINKS.conferenceProgram2026}
                     target="_blank"
                     rel="noreferrer"
                 >

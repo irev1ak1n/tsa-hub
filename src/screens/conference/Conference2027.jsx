@@ -3,12 +3,12 @@ import { CALENDAR_EVENTS } from '../../data/tsaCalendar.js';
 import { formatDate, formatDateRange } from '../../data/meta.js';
 import copy from '../../content/ui/conference2027.js';
 
-const conference = CALENDAR_EVENTS.find((e) => e.category === 'conference' && e.startDate.startsWith('2027'));
-const deadlines = CALENDAR_EVENTS.filter((e) => e.category === 'event' && e.startDate >= '2027-04-01' && e.startDate < '2027-06-23');
-
 const whenLabel = (e) => (e.endDate && e.endDate !== e.startDate ? formatDateRange(e.startDate, e.endDate) : formatDate(e.startDate));
 
 export default function Conference2027() {
+    const conference = CALENDAR_EVENTS.find((e) => e.category === 'conference' && e.startDate.startsWith('2027'));
+    const deadlines = CALENDAR_EVENTS.filter((e) => e.category === 'event' && e.startDate >= '2027-04-01' && e.startDate < '2027-06-23');
+
     return (
         <div className="aw-page">
             <BackLink to="/resources" label={copy.back} />

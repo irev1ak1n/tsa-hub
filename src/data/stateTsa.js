@@ -1,3 +1,4 @@
+import { LINKS } from './links.js';
 import facebookIcon from '../assets/img/social-media/facebook.png';
 import instagramIcon from '../assets/img/social-media/instagram.png';
 
@@ -392,7 +393,12 @@ export const US_STATES = [
 
 // Official national directory of state delegations — fallback when a state has
 // no links of its own.
-export const STATE_DIRECTORY_URL = 'https://tsaweb.org/about/state-delegations';
+export let STATE_DIRECTORY_URL = LINKS.stateDirectory;
+
+// Imports of this name follow the new value.
+export function refreshStateDirectoryUrl() {
+    STATE_DIRECTORY_URL = LINKS.stateDirectory;
+}
 
 // Helper: get a state's entry (or null).
 export function getStateTsa(state) {

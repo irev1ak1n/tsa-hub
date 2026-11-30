@@ -16,6 +16,8 @@ import facebookIcon from '../../assets/img/social-media/facebook.png';
 import storeIcon from '../../assets/img/store.png';
 import tsaLeadership from '../../assets/img/tsa-leadership.png';
 import copy from '../../content/ui/resource-search.js';
+import { LINKS } from '../../data/links.js';
+import { slotImage } from '../../data/media.js';
 
 // Inline YouTube logo (red).
 const YOUTUBE_SVG =
@@ -25,16 +27,16 @@ const YOUTUBE_SVG =
 // National TSA — official website, socials, and store. Shared by the Resources
 // page (rendered as a section) and the search index.
 export const NATIONAL_TSA = [
-    { icon: 'globe', iconColor: 'var(--ig-blue)', get title() { return copy.officialTsaWebsite; }, get desc() { return copy.nationalProgramsCompetitionsMembershipAnd; }, url: 'https://tsaweb.org/' },
-    { img: instagramIcon, get title() { return copy.officialTsaInstagram; }, get desc() { return copy.nationalEventHighlightsNewsAnd; }, url: 'https://www.instagram.com/nationaltsa' },
-    { img: facebookIcon, get title() { return copy.officialTsaFacebook; }, get desc() { return copy.organizationUpdatesPhotosAndCommunity; }, url: 'https://www.facebook.com/nationalTSA/' },
-    { svg: YOUTUBE_SVG, get title() { return copy.officialTsaYoutube; }, get desc() { return copy.videosConferenceHighlightsAndOrganization; }, url: 'https://youtube.com/@national_tsa' },
+    { icon: 'globe', iconColor: 'var(--ig-blue)', get title() { return copy.officialTsaWebsite; }, get desc() { return copy.nationalProgramsCompetitionsMembershipAnd; }, get url() { return LINKS.tsaWebsite; } },
+    { img: instagramIcon, get title() { return copy.officialTsaInstagram; }, get desc() { return copy.nationalEventHighlightsNewsAnd; }, get url() { return LINKS.tsaInstagram; } },
+    { img: facebookIcon, get title() { return copy.officialTsaFacebook; }, get desc() { return copy.organizationUpdatesPhotosAndCommunity; }, get url() { return LINKS.tsaFacebook; } },
+    { svg: YOUTUBE_SVG, get title() { return copy.officialTsaYoutube; }, get desc() { return copy.videosConferenceHighlightsAndOrganization; }, get url() { return LINKS.tsaYoutube; } },
 ];
 
 // The two leadership navigation cards (each links to its own dedicated page).
 export const LEADERSHIP_NAV = [
     { icon: 'help', get title() { return copy.studentLeadership; }, get desc() { return copy.meetStateAndNationalStudent; }, to: '/resources/student-leadership' },
-    { img: tsaLeadership, get title() { return copy.tsaLeadershipSupport; }, get desc() { return copy.findAdvisorsNationalLeadersAnd; }, to: '/resources/leadership-support' },
+    { get img() { return slotImage('leadershipSupport', tsaLeadership); }, get title() { return copy.tsaLeadershipSupport; }, get desc() { return copy.findAdvisorsNationalLeadersAnd; }, to: '/resources/leadership-support' },
 ];
 
 // Extra search words per item (keyed by lowercased title).
@@ -184,7 +186,7 @@ export function buildResourceIndex(stateInfo) {
     NATIONAL_TSA.forEach((r) =>
         items.push({ group: copy.nationalTsa, title: r.title, subtitle: r.desc, icon: r.icon, img: r.img, svg: r.svg, iconColor: r.iconColor, href: r.url, type: linkType(r, false) }));
 
-    items.push({ group: copy.tsaStore, title: copy.officialTsaStore, subtitle: copy.apparelCompetitionAttireAccessoriesAnd, img: storeIcon, href: 'https://tsastore.mybrightsites.com/' });
+    items.push({ group: copy.tsaStore, title: copy.officialTsaStore, subtitle: copy.apparelCompetitionAttireAccessoriesAnd, img: storeIcon, href: LINKS.tsaStore });
 
     LEADERSHIP_NAV.forEach((n) =>
         items.push({ group: copy.leadershipContacts, title: n.title, subtitle: n.desc, icon: n.icon, img: n.img, to: n.to }));

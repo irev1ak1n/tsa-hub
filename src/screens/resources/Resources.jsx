@@ -12,6 +12,7 @@ import { Row, StateLinkRow, ContactModal, StatePicker, LEADERSHIP_ROLES } from '
 import { NATIONAL_TSA, LEADERSHIP_NAV } from './resourceSearch.jsx';
 import storeIcon from '../../assets/img/store.png';
 import copy from '../../content/ui/resources.js';
+import { LINKS } from '../../data/links.js';
 
 
 // ---------------------------------------------------------------------------
@@ -273,7 +274,7 @@ export default function Resources() {
                     mono
                     title={copy.officialTsaStore}
                     desc={copy.shopOfficialTsaApparelCompetition}
-                    href="https://tsastore.mybrightsites.com/"
+                    href={LINKS.tsaStore}
                 />
             </div>
 

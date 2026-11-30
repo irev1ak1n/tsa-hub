@@ -17,7 +17,8 @@ const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'S
 // Same two official sources as the full Calendar page (Calendar.jsx) —
 // National TSA's synced calendar plus the hand-verified state conference
 // dates — so this mini widget never drifts out of sync with it.
-const OFFICIAL_EVENTS = [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
+// Joined when used, so updated dates are picked up.
+const officialEvents = () => [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
 
 // One row of one item on the right-hand day list — icon marks event vs
 // reminder, dot carries the same color the full Calendar page uses for it.
@@ -79,7 +80,7 @@ export default function HomeCalendarWidget() {
     // Calendar (and vice versa) the moment either page is (re)opened.
     const { items: personalItems, loading: personalLoading, createItem, updateItem, removeItem, toggleComplete, setOfficialReminder, removeOfficialReminder } = usePersonalCalendar();
 
-    const mergedItems = useMemo(() => mergeCalendarItems(OFFICIAL_EVENTS, personalItems), [personalItems]);
+    const mergedItems = useMemo(() => mergeCalendarItems(officialEvents(), personalItems), [personalItems]);
     const itemsByDate = useMemo(() => indexItemsByDate(mergedItems), [mergedItems]);
 
     const todayKey = ymd(today);

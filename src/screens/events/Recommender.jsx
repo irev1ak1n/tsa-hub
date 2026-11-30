@@ -69,9 +69,7 @@ const PREF_CATALOG = [
         ],
     },
 ];
-const PREF_BY_ID = Object.fromEntries(
-    PREF_CATALOG.flatMap((g) => g.items.map((it) => [it.id, { ...it, group: g.group }]))
-);
+const prefById = (id) => PREF_CATALOG.flatMap((g) => g.items).find((it) => it.id === id);
 
 // Step 0 is the intro with the division picker. Steps 1 to 6 are the survey.
 const STEP_TITLES = copy.stepTitles;
@@ -762,7 +760,7 @@ export default function Recommender() {
                                     <div className="pref-col-body">
                                         {ids.length === 0 && <div className="pref-col-empty">{copy.nothingYet}</div>}
                                         {ids.map((id) => {
-                                            const it = PREF_BY_ID[id];
+                                            const it = prefById(id);
                                             if (!it) return null;
                                             return (
                                                 <div key={id} className={`pref-chip ${col}`}>

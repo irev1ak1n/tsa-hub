@@ -19,10 +19,16 @@ export const STATES = [
 function findNationals2027() {
   return CALENDAR_EVENTS.find((e) => e.category === 'conference' && /national tsa conference/i.test(e.title || '') && (e.startDate || '').startsWith('2027'));
 }
-const nationalsEvent = findNationals2027();
-export const NATIONALS = nationalsEvent
+const nationalsFrom = (nationalsEvent) => nationalsEvent
   ? { name: 'National TSA Conference', year: 2027, startDate: nationalsEvent.startDate, endDate: nationalsEvent.endDate, location: nationalsEvent.location || null }
   : { name: 'National TSA Conference', year: 2027, startDate: null, endDate: null, location: null };
+
+export const NATIONALS = nationalsFrom(findNationals2027());
+
+// Reads the calendar again after published content changes it.
+export function refreshNationals() {
+  Object.assign(NATIONALS, nationalsFrom(findNationals2027()));
+}
 
 export function formatDate(iso) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });

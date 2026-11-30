@@ -10,6 +10,8 @@ import {
     STATE_DIRECTORY_URL,
 } from './resourcesShared.jsx';
 import tsaLeadership from '../../assets/img/tsa-leadership.png';
+import { LINKS } from '../../data/links.js';
+import { slotImage } from '../../data/media.js';
 import copy from '../../content/ui/leadership-support.js';
 
 export default function LeadershipSupport() {
@@ -49,14 +51,14 @@ export default function LeadershipSupport() {
                     icon="user"
                     title={copy.nationalTsaStaff}
                     desc={copy.meetTheTeamBehindTsas}
-                    href="https://tsaweb.org/about/national-tsa-staff"
+                    href={LINKS.nationalTsaStaff}
                 />
                 <Row
-                    img={tsaLeadership}
+                    img={slotImage('leadershipSupport', tsaLeadership)}
                     mono
                     title={copy.boardOfDirectors}
                     desc={copy.learnAboutTheBoardThat}
-                    href="https://tsaweb.org/about/tsa-inc.-board-of-directors"
+                    href={LINKS.boardOfDirectors}
                 />
             </div>
 
@@ -71,7 +73,7 @@ export default function LeadershipSupport() {
                     href={STATE_DIRECTORY_URL}
                 />
                 <Row
-                    img={tsaLeadership}
+                    img={slotImage('leadershipSupport', tsaLeadership)}
                     mono
                     title={copy.contactNationalTsa}
                     desc={copy.reachTheNationalOfficeWith}
