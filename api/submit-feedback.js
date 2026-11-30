@@ -185,7 +185,15 @@ ${value.message}`)}`;
         return res.status(500).json({ ok: false, error: 'server misconfigured' });
     }
 
-    const { error: dbError } = await supabase.from('feedback').insert({ message: value.message, type: value.type });
+    // If the save throws, the duplicate marker must still be released, or the
+    // retry would be told it succeeded while nothing was stored.
+    let dbError;
+    try {
+        ({ error: dbError } = await supabase.from('feedback').insert({ message: value.message, type: value.type }));
+    } catch (err) {
+        await releaseRequest(serviceClient, dedupeKey).catch(() => {});
+        throw err;
+    }
     if (dbError) {
         console.error('submit-feedback: Supabase insert failed', dbError.code);
         await releaseRequest(serviceClient, dedupeKey).catch(() => {});

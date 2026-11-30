@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/UI.jsx';
 import { formatTime, parseYmd, ymd } from '../../utils/date.js';
 import { KIND_LABEL } from '../../utils/calendarItems.js';
 import { DEFAULT_PERSONAL_COLOR, PRESET_EVENT_COLORS, resolveItemColor } from '../../utils/color.js';
 import { REMINDER_OPTIONS, defaultReminder, normalizeReminder, reminderLabel } from '../../utils/reminders.js';
-import { getPermissionStatus, isSupported as notificationsSupported, requestPermission } from '../../services/notificationService.js';
+import { getPermissionStatus, isSupported as notificationsSupported, refreshNativePermission, requestPermission } from '../../services/notificationService.js';
+import { genId } from '../../services/personalCalendarDb.js';
+import { onResume } from '../../utils/lifecycle.js';
+import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../../utils/drafts.js';
 import { isNativeApp } from '../../native/platform.js';
 import { addEvent as addToDeviceCalendar } from '../../services/deviceCalendarService.js';
 import { safeHttpUrl } from '../../utils/safeUrl.js';
@@ -108,7 +111,9 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [addingToCalendar, setAddingToCalendar] = useState(false);
     const [calendarNote, setCalendarNote] = useState('');
-    useEffect(() => { setConfirmingDelete(false); setCalendarNote(''); }, [item]);
+    // Keyed on the id: re-reading the calendar (for example when the app comes
+    // back) must not close a delete confirmation the user is looking at.
+    useEffect(() => { setConfirmingDelete(false); setCalendarNote(''); }, [item?.id]);
     if (!item) return null;
 
     const editable = item.kind !== 'official';
@@ -229,6 +234,14 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
     );
 }
 
+// Notification permission can be changed in system settings while the app is in
+// the background, so it is read again on the way back.
+function usePermissionStatus() {
+    const [status, setStatus] = useState(getPermissionStatus());
+    useEffect(() => onResume(() => { refreshNativePermission().then(setStatus).catch(() => {}); }), []);
+    return [status, setStatus];
+}
+
 // A personal reminder attached to a read-only Official TSA Calendar event.
 // The official event itself is never modified — this only ever creates,
 // updates, or removes the user's own linked personal-reminder item.
@@ -236,7 +249,7 @@ const OFFICIAL_REMINDER_OPTIONS = REMINDER_OPTIONS.filter((o) => ['m30', 'h1', '
 
 function OfficialReminderControl({ existing, onSet, onRemove }) {
     const [minutesBefore, setMinutesBefore] = useState(existing?.reminder?.minutesBefore ?? OFFICIAL_REMINDER_OPTIONS[0].minutesBefore);
-    const [status, setStatus] = useState(getPermissionStatus());
+    const [status, setStatus] = usePermissionStatus();
 
     async function handleSet() {
         if (notificationsSupported() && status !== 'granted') {
@@ -281,6 +294,8 @@ function addHour(hhmm) {
 function blankDraft(type, defaultDate, defaultStartTime) {
     const hasStartTime = type === 'event' && !!defaultStartTime;
     return {
+        // Chosen now so that saving this draft twice cannot create two items.
+        id: genId(),
         type,
         title: '',
         allDay: type === 'reminder' ? false : !hasStartTime,
@@ -340,7 +355,7 @@ function ColorPicker({ value, onChange }) {
 // Notification permission is requested only here — the moment the user
 // actually turns a reminder on — never on app load or on opening this form.
 function ReminderField({ reminder, onChange }) {
-    const [status, setStatus] = useState(getPermissionStatus());
+    const [status, setStatus] = usePermissionStatus();
     const selectValue = reminder.enabled ? reminder.minutesBefore : 'none';
 
     async function handleChange(value) {
@@ -390,19 +405,48 @@ function ReminderField({ reminder, onChange }) {
 }
 
 export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, defaultType, onSave, onCancel }) {
-    const [draft, setDraft] = useState(() => (editing ? draftFromItem(editing) : blankDraft(defaultType || 'event', defaultDate, defaultStartTime)));
-    const [err, setErr] = useState('');
+    // Names what this form is for, so a kept draft only returns to the same one.
+    // A saved edit changes updatedAt, which retires any older draft of it.
+    const slot = editing
+        ? `edit:${editing.id}:${editing.updatedAt || ''}`
+        : `new:${defaultType || 'event'}:${defaultDate}:${defaultStartTime || ''}`;
 
+    function startingDraft() {
+        const base = editing ? draftFromItem(editing) : blankDraft(defaultType || 'event', defaultDate, defaultStartTime);
+        const kept = loadDraft('calendar', FORM_DRAFT_MS);
+        return kept?.slot === slot && kept.draft ? { ...base, ...kept.draft } : base;
+    }
+
+    const [draft, setDraft] = useState(() => (open ? startingDraft() : blankDraft(defaultType || 'event', defaultDate, defaultStartTime)));
+    const [err, setErr] = useState('');
+    const saving = useRef(false);
+
+    // Fill the form only when it opens or switches item. The parent passes a new
+    // `editing` object on ordinary re-renders, which must not wipe typed changes.
     useEffect(() => {
         if (!open) return;
-        setDraft(editing ? draftFromItem(editing) : blankDraft(defaultType || 'event', defaultDate, defaultStartTime));
+        setDraft(startingDraft());
         setErr('');
-    }, [open, editing, defaultDate, defaultStartTime, defaultType]);
+        saving.current = false;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, slot]);
 
     if (!open) return null;
 
+    // Every change is written down at once: iOS may close the app without warning.
     function set(patch) {
-        setDraft((d) => ({ ...d, ...patch }));
+        setDraft((d) => {
+            const next = { ...d, ...patch };
+            saveDraft('calendar', { slot, draft: next });
+            return next;
+        });
+    }
+
+    // Cancel throws the draft away. Closing with the X or by tapping outside
+    // keeps it, since both are easy to hit by accident.
+    function handleDiscard() {
+        clearDraft('calendar');
+        onCancel();
     }
 
     function validate() {
@@ -417,7 +461,8 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
         return '';
     }
 
-    function handleSave() {
+    async function handleSave() {
+        if (saving.current) return;
         const problem = validate();
         if (problem) { setErr(problem); return; }
         const clean = { ...draft, title: draft.title.trim(), endDate: draft.endDate || draft.startDate };
@@ -427,7 +472,15 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
             clean.endTime = '';
             delete clean.color;
         }
-        onSave(clean);
+        saving.current = true;
+        try {
+            await onSave(clean);
+            clearDraft('calendar');
+        } catch {
+            setErr('Couldn\u2019t save this. Your changes are still here, so try again.');
+        } finally {
+            saving.current = false;
+        }
     }
 
     return (
@@ -527,7 +580,7 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
                     {err && <p className="cal-form-error">{err}</p>}
 
                     <div className="cal-modal-actions" style={{ marginTop: 6 }}>
-                        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
+                        <button type="button" className="btn ghost" onClick={handleDiscard}>Cancel</button>
                         <button type="button" className="btn primary" onClick={handleSave}>Save</button>
                     </div>
                 </div>

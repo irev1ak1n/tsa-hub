@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deletePersonalItem, genId, getAllPersonalItems, putPersonalItem } from '../services/personalCalendarDb.js';
-import { cancelEventReminder, rescheduleAll, updateEventReminder } from '../services/notificationService.js';
-import { computeReminderFireAt, normalizeReminder } from '../utils/reminders.js';
+import { cancelEventReminder } from '../services/notificationService.js';
+import { armReminders, syncReminder } from '../services/reminderSync.js';
+import { onResume } from '../utils/lifecycle.js';
 
 // PERSONAL ITEM shape (stored in IndexedDB, never sent anywhere):
 // {
@@ -26,23 +27,6 @@ import { computeReminderFireAt, normalizeReminder } from '../utils/reminders.js'
 //   createdAt, updatedAt,         // ISO timestamps
 // }
 
-// Schedules/cancels the item's notification to match its current reminder
-// preference — called after every create/update/delete so the two never
-// drift apart. Safe to call for an item with no reminder set.
-function syncReminder(item) {
-    const reminder = normalizeReminder(item.reminder);
-    if (!reminder.enabled) {
-        cancelEventReminder(item.id);
-        return;
-    }
-    const fireAt = computeReminderFireAt(item, reminder.minutesBefore);
-    if (!fireAt) {
-        cancelEventReminder(item.id);
-        return;
-    }
-    updateEventReminder({ id: item.id, title: item.title, body: 'Coming up on your TSA Hub calendar.', fireAt });
-}
-
 export function usePersonalCalendar() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -56,15 +40,7 @@ export function usePersonalCalendar() {
             // Re-arm every still-future reminder for this page life — any
             // timers from before a reload are gone (see notificationService
             // LIMITATIONS). Already-past reminders are left alone, not fired late.
-            const armable = rows
-                .map((it) => {
-                    const reminder = normalizeReminder(it.reminder);
-                    if (!reminder.enabled) return null;
-                    const fireAt = computeReminderFireAt(it, reminder.minutesBefore);
-                    return fireAt ? { id: it.id, title: it.title, body: 'Coming up on your TSA Hub calendar.', fireAt } : null;
-                })
-                .filter(Boolean);
-            rescheduleAll(armable);
+            armReminders(rows);
         } catch (err) {
             setError(err.message || 'Could not load your local calendar items.');
         } finally {
@@ -72,16 +48,22 @@ export function usePersonalCalendar() {
         }
     }, []);
 
+    // Read again when the app comes back: another tab may have changed things,
+    // and a read that failed while iOS was suspending the app gets a retry.
     useEffect(() => {
         reload();
+        return onResume(reload);
     }, [reload]);
 
+    // The editor gives each new item its id up front, so saving the same draft
+    // twice (a retry, or a draft restored after the app was closed) replaces
+    // the record instead of adding a second one.
     const createItem = useCallback(async (draft) => {
         const now = new Date().toISOString();
-        const item = { ...draft, id: genId(), createdAt: now, updatedAt: now };
+        const item = { ...draft, id: draft.id || genId(), createdAt: now, updatedAt: now };
         try {
             await putPersonalItem(item);
-            setItems((prev) => [...prev, item]);
+            setItems((prev) => [...prev.filter((it) => it.id !== item.id), item]);
             setError(null);
             syncReminder(item);
             return item;
@@ -141,7 +123,9 @@ export function usePersonalCalendar() {
             reminder: { enabled: true, minutesBefore },
         };
         if (existing) return updateItem(existing.id, { ...existing, ...base });
-        return createItem(base);
+        // One fixed id per official event: a double tap, or a tap before the
+        // calendar has finished loading, cannot create a second reminder.
+        return createItem({ ...base, id: `official-reminder-${officialEvent.id}` });
     }, [items, createItem, updateItem]);
 
     const removeOfficialReminder = useCallback(async (officialEventId) => {

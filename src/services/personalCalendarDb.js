@@ -7,6 +7,14 @@
 // Schema versioning: bump DB_VERSION and add an `if (oldVersion < N)` branch
 // in the upgrade handler when the shape changes. Never drop the object store
 // on upgrade — that would delete the user's existing records.
+//
+// Two rules keep data safe across interruptions:
+//   - A write counts as saved only when its transaction has committed. A
+//     request can succeed and the transaction still abort (storage full, app
+//     killed), which would lose the item after the app said it was saved.
+//   - iOS can drop the database connection while the app is in the background.
+//     A dead connection is thrown away and the operation is tried once more.
+//     Every operation here is safe to repeat.
 // ============================================================================
 
 const DB_NAME = 'tsa-hub-personal-calendar';
@@ -15,9 +23,13 @@ const STORE = 'items';
 
 let dbPromise = null;
 
+function forget(promise) {
+    if (dbPromise === promise) dbPromise = null;
+}
+
 function openDb() {
     if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
+    const promise = new Promise((resolve, reject) => {
         if (typeof indexedDB === 'undefined') {
             reject(new Error('IndexedDB is not available in this browser.'));
             return;
@@ -30,14 +42,43 @@ function openDb() {
                 store.createIndex('startDate', 'startDate', { unique: false });
             }
         };
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => {
+            const db = req.result;
+            db.onclose = () => forget(promise);
+            db.onversionchange = () => { db.close(); forget(promise); };
+            resolve(db);
+        };
         req.onerror = () => reject(req.error || new Error('Failed to open local calendar storage.'));
     });
-    return dbPromise;
+    dbPromise = promise;
+    // A failed open must not be remembered, or every later call fails too.
+    promise.catch(() => forget(promise));
+    return promise;
 }
 
-function tx(storeMode) {
-    return openDb().then((db) => db.transaction(STORE, storeMode).objectStore(STORE));
+function attempt(db, mode, operate, failure) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE, mode);
+        const request = operate(transaction.objectStore(STORE));
+        transaction.oncomplete = () => resolve(request.result);
+        const fail = () => reject(transaction.error || request.error || new Error(failure));
+        transaction.onabort = fail;
+        transaction.onerror = fail;
+    });
+}
+
+// Errors that mean the connection itself is gone, not that the data is bad.
+const CONNECTION_ERRORS = new Set(['InvalidStateError', 'UnknownError', 'TransactionInactiveError']);
+
+async function run(mode, operate, failure) {
+    const first = openDb();
+    try {
+        return await attempt(await first, mode, operate, failure);
+    } catch (err) {
+        if (!CONNECTION_ERRORS.has(err?.name)) throw err;
+        forget(first);
+        return attempt(await openDb(), mode, operate, failure);
+    }
 }
 
 export function genId() {
@@ -46,28 +87,15 @@ export function genId() {
 }
 
 export async function getAllPersonalItems() {
-    const store = await tx('readonly');
-    return new Promise((resolve, reject) => {
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error || new Error('Failed to read local calendar items.'));
-    });
+    const rows = await run('readonly', (store) => store.getAll(), 'Failed to read local calendar items.');
+    return rows || [];
 }
 
 export async function putPersonalItem(item) {
-    const store = await tx('readwrite');
-    return new Promise((resolve, reject) => {
-        const req = store.put(item);
-        req.onsuccess = () => resolve(item);
-        req.onerror = () => reject(req.error || new Error('Failed to save this item locally.'));
-    });
+    await run('readwrite', (store) => store.put(item), 'Failed to save this item locally.');
+    return item;
 }
 
 export async function deletePersonalItem(id) {
-    const store = await tx('readwrite');
-    return new Promise((resolve, reject) => {
-        const req = store.delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error || new Error('Failed to delete this item locally.'));
-    });
+    await run('readwrite', (store) => store.delete(id), 'Failed to delete this item locally.');
 }

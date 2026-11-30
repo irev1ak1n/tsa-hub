@@ -433,3 +433,13 @@ describe('14-point audit: injection, tampering and repeats', () => {
         expect(insert).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('interrupted saves', () => {
+    it('stores a retry after a save that threw, instead of reporting success for nothing', async () => {
+        insert.mockRejectedValueOnce(new Error('socket closed'));
+        const body = { type: 'feedback', message: 'retry after a dropped connection' };
+        expect((await call({ body })).statusCode).toBe(500);
+        expect((await call({ body })).statusCode).toBe(200);
+        expect(insert).toHaveBeenCalledTimes(2);
+    });
+});

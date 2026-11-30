@@ -36,7 +36,10 @@ export default function PrivacyPolicy() {
                     are your saved events, personal calendar items and reminders, your chosen
                     state, your theme, your Quick Actions layout, your recent searches, your
                     calendar view, and a saved copy of the events list so the app can open
-                    without internet. This information is not sent to us. Searching and the TSA
+                    without internet. So that closing the app does not lose your work, it also
+                    keeps unfinished calendar, feedback, and report forms for up to a day and
+                    your Event Recommender answers for up to 30 days. This information is not
+                    sent to us unless you press Send on a feedback or report form. Searching and the TSA
                     Coach also run on your device, so what you type there is not sent to us.
                 </p>
                 <p className="doc-p">

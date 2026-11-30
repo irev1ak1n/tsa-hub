@@ -1,47 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { fetchEvents, readCachedEvents, writeCachedEvents } from '../services/eventsService.js';
 import { setEvents } from '../data/events.js';
-
-const KEY = 'tsa-hub-state-v1';
-
-// No accounts. Everything lives locally on the device.
-// `prefs` holds the small set of user-chosen preferences (name, state, ...).
-// `theme` is 'dark' | 'light' and is applied to <html data-theme>.
-const EMPTY = {
-  prefs: { name: '', state: '' },
-  theme: 'dark',
-  myEvents: [],
-  coachCount: 0,
-  // Home "Quick Actions" customization: null means "use the default 9"
-  // (src/data/quickActions.js); once set, an ordered array of registry ids.
-  quickActions: null,
-};
-
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return EMPTY;
-    const saved = JSON.parse(raw);
-    // Drop data from the removed project-management features.
-    for (const key of ['tasks', 'checklists', 'notes', 'meetings', 'teamMembers']) delete saved[key];
-    // Merge, and make sure prefs always has its default shape.
-    return {
-      ...EMPTY,
-      ...saved,
-      theme: saved.theme === 'light' ? 'light' : 'dark',
-      prefs: { ...EMPTY.prefs, ...(saved.prefs || {}) },
-    };
-  } catch {
-    return EMPTY;
-  }
-}
+import { EMPTY_STATE, STATE_KEY, loadState, parseState } from './appState.js';
+import { createEventsRefresher } from '../services/eventsRefresher.js';
+import { syncAllReminders } from '../services/reminderSync.js';
+import { onOnline, onResume } from '../utils/lifecycle.js';
+import { pruneDrafts } from '../utils/drafts.js';
 
 const EVENTS_TIMEOUT_MS = 20000;
 
 const Ctx = createContext(null);
 
 export function AppProvider({ children }) {
-  const [state, setState] = useState(load);
+  const [state, setState] = useState(loadState);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState(false);
   const [eventsAttempt, setEventsAttempt] = useState(0);
@@ -54,10 +25,51 @@ export function AppProvider({ children }) {
   // Persist everything (there is no account, so all state is local).
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
     } catch {
     }
   }, [state]);
+
+  // In a browser, another open tab may save newer choices. Adopt them, so this
+  // tab does not later overwrite them with its older copy.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === STATE_KEY && e.newValue) setState(parseState(e.newValue));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Startup and every return to the app: drop expired drafts and make sure the
+  // scheduled notifications match the saved calendar.
+  useEffect(() => {
+    const tidy = () => {
+      pruneDrafts();
+      syncAllReminders().catch(() => {});
+    };
+    tidy();
+    return onResume(tidy);
+  }, []);
+
+  // The event list was only read at launch. Read it again, quietly, when the
+  // app returns after a while or the connection comes back.
+  const [, setEventsVersion] = useState(0);
+  const [refresher] = useState(() => createEventsRefresher({
+    fetchRows: fetchEvents,
+    apply: (rows) => {
+      setEvents(rows);
+      writeCachedEvents(rows);
+      setEventsError(false);
+      setEventsLoading(false);
+      setEventsVersion((n) => n + 1);
+    },
+  }));
+  useEffect(() => {
+    const refresh = () => { refresher.refreshIfStale(); };
+    const offResume = onResume(refresh);
+    const offOnline = onOnline(refresh);
+    return () => { offResume(); offOnline(); };
+  }, [refresher]);
 
   // Apply the chosen theme to the document root so token overrides kick in.
   useEffect(() => {
@@ -69,6 +81,7 @@ export function AppProvider({ children }) {
     let alive = true;
     // Offline or slow: fall back to the last good copy, if there is one.
     const useCachedOrFail = () => {
+      refresher.markStale();
       const cached = readCachedEvents();
       if (cached) {
         setEvents(cached);
@@ -89,6 +102,9 @@ export function AppProvider({ children }) {
           setEvents(rows);
           setEventsError(false);
           writeCachedEvents(rows);
+          refresher.markFresh();
+          // A reply that arrives after the timeout still has to reach the screen.
+          setEventsVersion((n) => n + 1);
         })
         .catch(() => {
           if (!alive) return;
@@ -102,7 +118,7 @@ export function AppProvider({ children }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [eventsAttempt]);
+  }, [eventsAttempt, refresher]);
 
   const actions = {
     // ---- preferences ----
@@ -147,8 +163,8 @@ export function AppProvider({ children }) {
     },
 
     resetAll() {
-      localStorage.removeItem(KEY);
-      setState(EMPTY);
+      localStorage.removeItem(STATE_KEY);
+      setState(EMPTY_STATE);
     },
   };
 

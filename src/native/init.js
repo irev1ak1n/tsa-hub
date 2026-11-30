@@ -1,5 +1,6 @@
 import { isNativeApp, isExternalUrl, routeFromAppUrl } from './platform.js';
 import { refreshNativePermission } from '../services/notificationService.js';
+import { emitResume, emitSuspend } from '../utils/lifecycle.js';
 
 // Native shell setup. Imported once from main.jsx; a no-op in the browser, so
 // the web build never loads the Capacitor plugins.
@@ -16,6 +17,24 @@ export async function initNative() {
         import('@capacitor/splash-screen'),
         import('@capacitor/keyboard'),
     ]);
+
+    // The splash screen only hides when told to, so a failure in any later step
+    // must not leave the app stuck behind it.
+    const hideSplash = () => requestAnimationFrame(() => {
+        SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {});
+    });
+
+    try {
+        setUpShell(root, { App, Browser, StatusBar, Style, Keyboard });
+    } finally {
+        hideSplash();
+    }
+}
+
+function setUpShell(root, { App, Browser, StatusBar, Style, Keyboard }) {
+    // iOS going to the background and coming back. The page's own visibility
+    // events cover this too; lifecycle.js delivers each change only once.
+    App.addListener('appStateChange', ({ isActive }) => (isActive ? emitResume() : emitSuspend()));
 
     // Status bar text follows the in-app theme: light text on dark, dark on light.
     const syncStatusBar = () => {
@@ -52,9 +71,4 @@ export async function initNative() {
     });
 
     refreshNativePermission();
-
-    // Hide the splash once the first frame has painted.
-    requestAnimationFrame(() => {
-        SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {});
-    });
 }

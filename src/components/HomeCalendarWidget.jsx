@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Icon } from './UI.jsx';
 import { CALENDAR_EVENTS } from '../data/tsaCalendar.js';
 import { STATE_CONFERENCE_EVENTS } from '../data/stateConferenceDates.js';
-import { now, ymd, monthMatrix, weekdayLabels, sameDay, isSameMonth, formatTime } from '../utils/date.js';
+import { ymd, monthMatrix, weekdayLabels, sameDay, isSameMonth, formatTime } from '../utils/date.js';
 import { mergeCalendarItems, indexItemsByDate } from '../utils/calendarItems.js';
 import { resolveItemColor } from '../utils/color.js';
 import { usePersonalCalendar } from '../hooks/usePersonalCalendar.js';
+import useToday from '../hooks/useToday.js';
 import { ItemDetailsModal, ItemEditorModal } from '../screens/calendar/CalendarPanels.jsx';
 import { Skeleton, LoadingRegion } from './Skeleton.jsx';
 
@@ -63,7 +64,9 @@ function AddChoiceSheet({ open, onClose, onChoose }) {
 }
 
 export default function HomeCalendarWidget() {
-    const today = useMemo(() => now(), []);
+    const today = useToday((previous, current) => {
+        setSelectedDate((d) => (ymd(d) === ymd(previous) ? current : d));
+    });
     const [selectedDate, setSelectedDate] = useState(today);
     const [openItemId, setOpenItemId] = useState(null);
     const [addChoiceOpen, setAddChoiceOpen] = useState(false);

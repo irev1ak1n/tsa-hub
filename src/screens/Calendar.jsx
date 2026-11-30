@@ -3,9 +3,10 @@ import { useLocation } from 'react-router-dom';
 import { Icon } from '../components/UI.jsx';
 import { CALENDAR_EVENTS } from '../data/tsaCalendar.js';
 import { STATE_CONFERENCE_EVENTS } from '../data/stateConferenceDates.js';
-import { now, ymd, addDays, isSameMonth } from '../utils/date.js';
+import { ymd, addDays, isSameMonth } from '../utils/date.js';
 import { mergeCalendarItems, indexItemsByDate } from '../utils/calendarItems.js';
 import { usePersonalCalendar } from '../hooks/usePersonalCalendar.js';
+import useToday from '../hooks/useToday.js';
 import { MonthView, YearView, WeekView, ScheduleView, ScheduleSkeleton, buildScheduleDates } from './calendar/views.jsx';
 import { DayPanel, ItemDetailsModal, ItemEditorModal } from './calendar/CalendarPanels.jsx';
 
@@ -33,7 +34,11 @@ function loadDefaultView() {
 }
 
 export default function Calendar() {
-    const today = useMemo(() => now(), []);
+    // If the view was sitting on today, move it along when the day changes.
+    // A date the user browsed to stays where it is.
+    const today = useToday((previous, current) => {
+        setAnchor((a) => (ymd(a) === ymd(previous) ? current : a));
+    });
     const todayKey = ymd(today);
     const location = useLocation();
 
@@ -57,7 +62,11 @@ export default function Calendar() {
     // Home's "Add Calendar Event" Quick Action reuses this exact editor by
     // navigating here with router state instead of a second add-event flow.
     useEffect(() => {
-        if (location.state?.openAdd) openCreate();
+        if (!location.state?.openAdd) return;
+        openCreate();
+        // Use the request once. Left in history, it would reopen the editor
+        // after a reload or on coming Back to this page.
+        window.history.replaceState({ ...window.history.state, usr: null }, '');
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

@@ -159,9 +159,52 @@ export function scheduleEventReminder(entry) {
         return true;
     }
     if (!isSupported() || Notification.permission !== 'granted') return false;
-    const timeoutId = setTimeout(() => fire(entry.id, entry.title, entry.body), delay);
-    scheduled.set(entry.id, { timeoutId, fireAt: entry.fireAt });
+    armWebTimer(entry);
     return true;
+}
+
+// setTimeout holds at most about 24.8 days; a longer delay overflows and fires
+// at once. Longer waits are made of several timers.
+const MAX_TIMER_MS = 2147483647;
+// A suspended tab or phone runs timers late. Past this, the reminder is stale.
+const LATE_LIMIT_MS = 5 * 60 * 1000;
+
+function armWebTimer(entry) {
+    const delay = entry.fireAt.getTime() - Date.now();
+    const timeoutId = setTimeout(() => {
+        if (delay > MAX_TIMER_MS) {
+            armWebTimer(entry);
+            return;
+        }
+        if (Date.now() - entry.fireAt.getTime() > LATE_LIMIT_MS) scheduled.delete(entry.id);
+        else fire(entry.id, entry.title, entry.body);
+    }, Math.max(0, Math.min(delay, MAX_TIMER_MS)));
+    scheduled.set(entry.id, { timeoutId, fireAt: entry.fireAt });
+}
+
+// Ids of notifications the OS is still holding for this app.
+export async function listNativeReminderIds() {
+    if (!isNativeApp()) return [];
+    try {
+        const res = await withPlugin((plugin) => plugin.getPending());
+        return (res?.notifications || []).map((n) => n.id);
+    } catch {
+        return [];
+    }
+}
+
+// Cancels held notifications that no longer belong to any calendar item.
+export async function cancelOrphanedNativeReminders(pendingIds, itemIds) {
+    if (!isNativeApp()) return 0;
+    const wanted = new Set(itemIds.map(nativeReminderId));
+    const orphans = pendingIds.filter((id) => !wanted.has(Number(id)));
+    if (orphans.length === 0) return 0;
+    try {
+        await withPlugin((plugin) => plugin.cancel({ notifications: orphans.map((id) => ({ id: Number(id) })) }));
+        return orphans.length;
+    } catch {
+        return 0;
+    }
 }
 
 export function cancelEventReminder(id) {

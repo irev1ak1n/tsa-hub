@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { submitReport } from '../services/feedbackService.js';
 import PrivacyNote from './PrivacyNote.jsx';
+import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../utils/drafts.js';
 
 const REPORT_CATEGORIES = [
     'Incorrect event information',
@@ -18,8 +19,10 @@ const REPORT_CATEGORIES = [
 // before. No name, email or other contact detail is asked for or sent.
 export default function ReportModal({ onClose }) {
     const location = useLocation();
-    const [category, setCategory] = useState(REPORT_CATEGORIES[0]);
-    const [description, setDescription] = useState('');
+    // Kept on the device until sent or cancelled, so leaving the app is safe.
+    const [kept] = useState(() => loadDraft('report', FORM_DRAFT_MS));
+    const [category, setCategory] = useState(() => (REPORT_CATEGORIES.includes(kept?.category) ? kept.category : REPORT_CATEGORIES[0]));
+    const [description, setDescription] = useState(() => (typeof kept?.description === 'string' ? kept.description : ''));
     const [step, setStep] = useState('form'); // form | preview | sending | sent | error
 
     const lines = [
@@ -34,7 +37,21 @@ export default function ReportModal({ onClose }) {
         if (step === 'sending') return;
         setStep('sending');
         const res = await submitReport(message);
+        if (res.ok && loadDraft('report', FORM_DRAFT_MS)?.description === description) clearDraft('report');
         setStep(res.ok ? 'sent' : 'error');
+    }
+
+    function keep(nextCategory, nextDescription) {
+        setCategory(nextCategory);
+        setDescription(nextDescription);
+        if (nextDescription) saveDraft('report', { category: nextCategory, description: nextDescription });
+        else clearDraft('report');
+    }
+
+    // Cancel throws the draft away. The X and tapping outside keep it.
+    function discard() {
+        clearDraft('report');
+        onClose();
     }
 
     const title = 'Report Incorrect Information';
@@ -61,7 +78,7 @@ export default function ReportModal({ onClose }) {
                             <PrivacyNote />
 
                             <label className="fb-label" htmlFor="rep-cat">Category</label>
-                            <select id="rep-cat" className="fb-select" value={category} onChange={(e) => setCategory(e.target.value)} disabled={step === 'sending'}>
+                            <select id="rep-cat" className="fb-select" value={category} onChange={(e) => keep(e.target.value, description)} disabled={step === 'sending'}>
                                 {REPORT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
 
@@ -71,7 +88,7 @@ export default function ReportModal({ onClose }) {
                                 className="fb-textarea"
                                 rows={4}
                                 value={description}
-                                onChange={(e) => setDescription(e.target.value)}
+                                onChange={(e) => keep(category, e.target.value)}
                                 disabled={step === 'sending'}
                                 placeholder="What’s incorrect, and what should it say instead?"
                             />
@@ -86,7 +103,7 @@ export default function ReportModal({ onClose }) {
                             {step === 'error' && <p className="fb-error">Couldn’t send right now. Please try again.</p>}
 
                             <div className="fb-actions">
-                                <button type="button" className="btn ghost small" onClick={onClose}>Cancel</button>
+                                <button type="button" className="btn ghost small" onClick={discard}>Cancel</button>
                                 {step === 'form' ? (
                                     <button type="button" className="btn primary small" disabled={!description.trim()} onClick={() => setStep('preview')}>
                                         Preview

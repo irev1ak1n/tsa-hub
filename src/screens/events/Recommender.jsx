@@ -14,6 +14,8 @@ import { EVENT_REC_BY_ID, EVENT_REC_DATA } from '../../data/eventRecommendationD
 import { getEvent } from '../../data/events.js';
 import { COMPETITION_REQUIREMENTS } from '../../data/competitionRequirements.js';
 import { Icon } from '../../components/UI.jsx';
+import { clearProgress, loadProgress, saveProgress } from '../../services/recommenderProgress.js';
+import { onSuspend } from '../../utils/lifecycle.js';
 
 // Emoji for the step 2 work tiles, keyed by option id.
 const WORK_EMOJI = {
@@ -100,6 +102,32 @@ const STEP_TITLES = [
     'Set your preferences',
 ];
 const STEP_COUNT = STEP_TITLES.length;
+
+// What a saved quiz is checked against before it is restored.
+const PROGRESS_OPTIONS = { defaultOrder: STEP1_INTERESTS.map((i) => i.key), stepCount: STEP_COUNT };
+
+function buildResults({ division, intOrder, workRank, careers, placement, time, teamAvail }) {
+    const prefer = Object.entries(placement).filter(([, c]) => c === 'prefer').map(([id]) => id);
+    const avoid = Object.entries(placement).filter(([, c]) => c === 'avoid').map(([id]) => id);
+    const raw = recommend({
+        division: division || 'HS',
+        interestRanking: intOrder,
+        workRanking: workRank,
+        careers,
+        prefer,
+        avoid,
+        time: (time && time !== 'any') ? time : null,
+        teamAvailability: teamAvail || null,
+    }, { topN: 10 });
+
+    let prev = Infinity;
+    return raw.map((r) => {
+        let shown = Math.min(r.pct, prev - 1);
+        shown = Math.max(0, shown);
+        prev = shown;
+        return { ...r, pct: shown };
+    });
+}
 
 const DRAG_THRESHOLD = 6;
 // Shared motion timing for the ranking screen (CSS uses the same values).
@@ -221,17 +249,20 @@ export default function Recommender() {
 
     const navigate = useNavigate();
 
-    const [step, setStep] = useState(0);
-    const [division, setDivision] = useState(profile?.division || '');
-    const [results, setResults] = useState(null);
+    // Progress left behind when the app was closed or another page was opened.
+    const [saved] = useState(() => loadProgress(PROGRESS_OPTIONS));
+
+    const [step, setStep] = useState(saved?.step ?? 0);
+    const [division, setDivision] = useState(saved?.division || profile?.division || '');
+    const [results, setResults] = useState(() => (saved?.showResults ? buildResults(saved) : null));
     const [openEvent, setOpenEvent] = useState(null); // result object shown in the detail modal
 
-    const [intOrder, setIntOrder] = useState(STEP1_INTERESTS.map((i) => i.key));
-    const [workRank, setWorkRank] = useState([]);
-    const [careers, setCareers] = useState([]);
-    const [time, setTime] = useState('');
-    const [teamAvail, setTeamAvail] = useState('');
-    const [placement, setPlacement] = useState({});
+    const [intOrder, setIntOrder] = useState(() => saved?.intOrder ?? STEP1_INTERESTS.map((i) => i.key));
+    const [workRank, setWorkRank] = useState(saved?.workRank ?? []);
+    const [careers, setCareers] = useState(saved?.careers ?? []);
+    const [time, setTime] = useState(saved?.time ?? '');
+    const [teamAvail, setTeamAvail] = useState(saved?.teamAvail ?? '');
+    const [placement, setPlacement] = useState(saved?.placement ?? {});
     const [prefModal, setPrefModal] = useState(null);
 
     const intLabel = Object.fromEntries(STEP1_INTERESTS.map((i) => [i.key, i.label]));
@@ -251,8 +282,8 @@ export default function Recommender() {
 
     // Reordering only works in edit mode. Save keeps the new order, Cancel
     // restores the order captured when editing started.
-    const [editing, setEditing] = useState(false);
-    const snapshotRef = useRef(null);
+    const [editing, setEditing] = useState(saved?.editing ?? false);
+    const snapshotRef = useRef(saved?.editing ? saved.snapshot : null);
     const [toast, setToast] = useState(null);
     const toastTimer = useRef(null);
     // Bumped whenever a drag is abandoned, so a settle animation that is still
@@ -263,6 +294,19 @@ export default function Recommender() {
         if (toastTimer.current) clearTimeout(toastTimer.current);
         if (settleTimer.current) clearTimeout(settleTimer.current);
     }, []);
+
+    useEffect(() => {
+        saveProgress({
+            step, division, intOrder, workRank, careers, time, teamAvail, placement,
+            editing, snapshot: snapshotRef.current, showResults: !!results,
+        });
+    }, [step, division, intOrder, workRank, careers, time, teamAvail, placement, editing, results]);
+
+    // A phone call or the app switcher can take the finger away mid-drag, with
+    // no "pointer up". Drop the half-finished move and keep the last order.
+    const abortDragRef = useRef(null);
+    abortDragRef.current = () => { if (pressRef.current) resetDrag(); };
+    useEffect(() => onSuspend(() => abortDragRef.current()), []);
 
     function showToast(text, tone) {
         if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -445,28 +489,7 @@ export default function Recommender() {
     }
 
     function compute() {
-        const prefer = Object.entries(placement).filter(([, c]) => c === 'prefer').map(([id]) => id);
-        const avoid = Object.entries(placement).filter(([, c]) => c === 'avoid').map(([id]) => id);
-        const raw = recommend({
-            division: division || 'HS',
-            interestRanking: intOrder,
-            workRanking: workRank,
-            careers,
-            prefer,
-            avoid,
-            time: (time && time !== 'any') ? time : null,
-            teamAvailability: teamAvail || null,
-        }, { topN: 10 });
-
-        let prev = Infinity;
-        const deduped = raw.map((r) => {
-            let shown = Math.min(r.pct, prev - 1);
-            shown = Math.max(0, shown);
-            prev = shown;
-            return { ...r, pct: shown };
-        });
-
-        setResults(deduped);
+        setResults(buildResults({ division, intOrder, workRank, careers, placement, time, teamAvail }));
     }
 
     function next() {
@@ -642,7 +665,7 @@ export default function Recommender() {
                                     onPointerDown={editing ? (e) => onPointerDown(e, id, i) : undefined}
                                     onPointerMove={editing ? onPointerMove : undefined}
                                     onPointerUp={editing ? endPress : undefined}
-                                    onPointerCancel={editing ? endPress : undefined}
+                                    onPointerCancel={editing ? resetDrag : undefined}
                                     style={{
                                         touchAction: editing ? 'none' : undefined,
                                         transform: isDragged
@@ -830,7 +853,7 @@ export default function Recommender() {
 
             <div className="rec-nav">
                 {step === 0 ? (
-                    <button className="btn ghost rec-back" onClick={() => navigate(-1)}>Cancel</button>
+                    <button className="btn ghost rec-back" onClick={() => { clearProgress(); navigate(-1); }}>Cancel</button>
                 ) : (
                     <button className="btn ghost rec-back" onClick={back} disabled={editing}>Back</button>
                 )}

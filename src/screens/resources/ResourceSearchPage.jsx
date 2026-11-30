@@ -38,7 +38,10 @@ export default function ResourceSearch() {
 
     const [query, setQuery] = useEntryState('query', '');
     const [recent, setRecent] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('rs-recent') || '[]'); } catch { return []; }
+        try {
+            const list = JSON.parse(localStorage.getItem('rs-recent') || '[]');
+            return Array.isArray(list) ? list : [];
+        } catch { return []; }
     });
 
     const q = query.trim().toLowerCase();

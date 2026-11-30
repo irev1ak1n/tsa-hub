@@ -18,7 +18,10 @@ export default function EventSearchPage() {
     const [query, setQuery] = useEntryState('query', '');
     const [openEvent, setOpenEvent] = useState(null);
     const [recent, setRecent] = useState(() => {
-        try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch { return []; }
+        try {
+            const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+            return Array.isArray(list) ? list : [];
+        } catch { return []; }
     });
 
     const q = query.trim();
