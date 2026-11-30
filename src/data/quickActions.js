@@ -26,6 +26,8 @@ import { COMPETITION_REQUIREMENTS } from './competitionRequirements.js';
 import { PROGRAMS } from './programs.js';
 import { NATIONAL_TSA, LEADERSHIP_NAV } from '../screens/resources/resourceSearch.jsx';
 import storeIcon from '../assets/img/store.png';
+import { LINKS } from './links.js';
+import copy from '../content/ui/quick-action-labels.js';
 
 function slug(s) {
     return String(s || '')
@@ -36,27 +38,27 @@ function slug(s) {
 
 // ---- entries with no Resources-page equivalent to derive from ----
 const CORE_ACTIONS = [
-    { id: 'discover-events', label: 'Discover Events', icon: 'grid', kind: 'route', to: '/events' },
-    { id: 'get-recommendations', label: 'Get Recommendations', icon: 'spark', kind: 'route', to: '/recommend' },
-    { id: 'calendar', label: 'Calendar', icon: 'cal', kind: 'route', to: '/calendar' },
+    { id: 'discover-events', get label() { return copy.discoverEvents; }, icon: 'grid', kind: 'route', to: '/events' },
+    { id: 'get-recommendations', get label() { return copy.getRecommendations; }, icon: 'spark', kind: 'route', to: '/recommend' },
+    { id: 'calendar', get label() { return copy.calendar; }, icon: 'cal', kind: 'route', to: '/calendar' },
     // Reuses Calendar's own existing add-event editor — see the small effect
     // in src/screens/Calendar.jsx that opens it on `location.state.openAdd`.
-    { id: 'calendar-add-event', label: 'Add Calendar Event', icon: 'plus', kind: 'route', to: '/calendar', navState: { openAdd: true } },
-    { id: 'help-center', label: 'Help Center', icon: 'help', kind: 'route', to: '/help' },
+    { id: 'calendar-add-event', get label() { return copy.addCalendarEvent; }, icon: 'plus', kind: 'route', to: '/calendar', navState: { openAdd: true } },
+    { id: 'help-center', get label() { return copy.helpCenter; }, icon: 'help', kind: 'route', to: '/help' },
     // Reuses the exact SubmitModal already used by Settings — opened
     // directly from Home instead of navigating away.
-    { id: 'send-feedback', label: 'Send Feedback', icon: 'chat', kind: 'modal', modal: 'feedback' },
-    { id: 'report-info', label: 'Report Incorrect Information', icon: 'info', kind: 'modal', modal: 'report' },
-    { id: 'privacy-policy', label: 'Privacy Policy', icon: 'shield', kind: 'route', to: '/privacy' },
-    { id: 'terms-policies', label: 'Terms and Policies', icon: 'file-text', kind: 'route', to: '/terms' },
+    { id: 'send-feedback', get label() { return copy.sendFeedback; }, icon: 'chat', kind: 'modal', modal: 'feedback' },
+    { id: 'report-info', get label() { return copy.reportIncorrectInformation; }, icon: 'info', kind: 'modal', modal: 'report' },
+    { id: 'privacy-policy', get label() { return copy.privacyPolicy; }, icon: 'shield', kind: 'route', to: '/privacy' },
+    { id: 'terms-policies', get label() { return copy.termsAndPolicies; }, icon: 'file-text', kind: 'route', to: '/terms' },
     // Reuses the app's existing theme state/action directly — no navigation.
-    { id: 'appearance-theme', label: 'Appearance', icon: 'spark', kind: 'theme' },
+    { id: 'appearance-theme', get label() { return copy.appearance; }, icon: 'spark', kind: 'theme' },
     // The "Event Guide" row on Resources (also called Themes and Problems).
-    { id: 'event-guide', label: 'Themes and Problems', icon: 'book', kind: 'route', to: '/resources/events/themes' },
-    { id: 'official-tsa-store', label: 'Official TSA Store', img: storeIcon, mono: true, kind: 'external', href: 'https://tsastore.mybrightsites.com/' },
+    { id: 'event-guide', get label() { return copy.themesAndProblems; }, icon: 'book', kind: 'route', to: '/resources/events/themes' },
+    { id: 'official-tsa-store', get label() { return copy.officialTsaStore; }, img: storeIcon, mono: true, kind: 'external', get href() { return LINKS.tsaStore; } },
     // Stable anchor into Resources' own "Your State" section — real,
     // per-state content, no per-state duplication needed here.
-    { id: 'your-state-tsa', label: 'Your State TSA', icon: 'globe', kind: 'route', to: '/resources#your-state' },
+    { id: 'your-state-tsa', get label() { return copy.yourStateTsa; }, icon: 'globe', kind: 'route', to: '/resources#your-state' },
 ];
 
 // ---- derived from the same arrays Resources.jsx renders ----

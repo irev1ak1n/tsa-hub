@@ -1,4 +1,5 @@
-// ============================================================================
+
+import copy from '../content/ui/color-names.js';// ============================================================================
 // Calendar color system.
 //
 // Official TSA events get a small deterministic palette by category (never
@@ -19,16 +20,16 @@ const OFFICIAL_DEFAULT = '#3457e6';
 export const REMINDER_COLOR = '#8b5cf6';
 
 export const PRESET_EVENT_COLORS = [
-    { label: 'TSA red', value: '#ce1126' },
-    { label: 'Blue', value: '#3457e6' },
-    { label: 'Green', value: '#1f9d55' },
-    { label: 'Purple', value: '#8b5cf6' },
-    { label: 'Orange', value: '#e8833a' },
-    { label: 'Gold', value: '#d4a017' },
-    { label: 'Pink', value: '#e05a8a' },
-    { label: 'Teal', value: '#0f9b8e' },
-    { label: 'Cyan', value: '#2aa9c4' },
-    { label: 'Neutral', value: '#5b6270' },
+    { get label() { return copy.tsaRed; }, value: '#ce1126' },
+    { get label() { return copy.blue; }, value: '#3457e6' },
+    { get label() { return copy.green; }, value: '#1f9d55' },
+    { get label() { return copy.purple; }, value: '#8b5cf6' },
+    { get label() { return copy.orange; }, value: '#e8833a' },
+    { get label() { return copy.gold; }, value: '#d4a017' },
+    { get label() { return copy.pink; }, value: '#e05a8a' },
+    { get label() { return copy.teal; }, value: '#0f9b8e' },
+    { get label() { return copy.cyan; }, value: '#2aa9c4' },
+    { get label() { return copy.neutral; }, value: '#5b6270' },
 ];
 export const DEFAULT_PERSONAL_COLOR = '#e8833a';
 

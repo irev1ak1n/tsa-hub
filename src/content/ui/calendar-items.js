@@ -2,4 +2,6 @@
 // these values at runtime (src/cms).
 export default {
     officialTsa: "Official TSA",
+    personal: "Personal",
+    reminder: "Reminder",
 };

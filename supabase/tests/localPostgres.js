@@ -20,11 +20,24 @@ export const as = {
     admin: { role: 'authenticated', claims: { sub: ADMIN, aal: 'aal2' } },
 };
 
+// Some ports are taken or reserved (Windows keeps ranges for itself), so a few
+// are tried before giving up.
+function start(dir) {
+    let lastError;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        const port = String(20000 + Math.floor(Math.random() * 20000));
+        try {
+            execFileSync('pg_ctl', ['-D', dir, '-o', `-p ${port} -c listen_addresses=127.0.0.1`, '-l', join(dir, 'server.log'), '-w', 'start'], { stdio: 'ignore' });
+            return port;
+        } catch (err) { lastError = err; }
+    }
+    throw lastError;
+}
+
 export function startPostgres(files) {
-    const port = String(55400 + Math.floor(Math.random() * 500));
     const dir = mkdtempSync(join(tmpdir(), 'tsa-cms-pg-'));
     execFileSync('initdb', ['-D', dir, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--no-sync'], { stdio: 'ignore' });
-    execFileSync('pg_ctl', ['-D', dir, '-o', `-p ${port} -c listen_addresses=127.0.0.1`, '-l', join(dir, 'server.log'), '-w', 'start'], { stdio: 'ignore' });
+    const port = start(dir);
 
     const psql = (args, input) => {
         const result = spawnSync('psql', ['-h', '127.0.0.1', '-p', port, '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-t', '-A', ...args], {

@@ -189,7 +189,7 @@ export function StatePicker({ current, onPick, onClose }) {
 // Back link at the top of sub-pages. Returns to the actual previous page in
 // history (so coming from search returns to the search, coming from the 2026
 // landing returns there, etc). Falls back to `to` on a direct/deep-link visit.
-export function BackLink({ to = '/resources', label = 'Back' }) {
+export function BackLink({ to = '/resources', label = copy.back }) {
     const navigate = useNavigate();
     const location = useLocation();
 

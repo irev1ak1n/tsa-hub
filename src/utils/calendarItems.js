@@ -92,6 +92,6 @@ export function indexItemsByDate(items) {
 
 export const KIND_LABEL = {
     get official() { return copy.officialTsa; },
-    'personal-event': 'Personal',
-    'personal-reminder': 'Reminder',
+    get 'personal-event'() { return copy.personal; },
+    get 'personal-reminder'() { return copy.reminder; },
 };

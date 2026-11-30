@@ -1,3 +1,6 @@
+import copy from '../content/ui/team-size.js';
+import { fill } from '../content/fill.js';
+
 export const CATEGORIES = ["Computing & Coding", "Engineering & Design", "Manufacturing & Transportation", "Architecture & Construction", "Digital Media", "Communication & Leadership", "Science & Health", "Business & Marketing"];
 
 export const INTEREST_OPTIONS = [
@@ -83,10 +86,10 @@ export function teamSizeLabel(event) {
   const e = event?.eligibility;
   if (!e) return null;
   const size = e.teamSize != null ? fmtSize(e.teamSize) : e.teamSize;
-  if (size && e.individualOk && size !== '1') return `${size} (or solo)`;
-  if (size === '1') return 'Individual';
-  if (size) return `Team of ${size}`;
-  if (e.individualOk) return 'Team or solo';
+  if (size && e.individualOk && size !== '1') return fill(copy.sizeOrSolo, [size]);
+  if (size === '1') return copy.individual;
+  if (size) return fill(copy.teamOfSize, [size]);
+  if (e.individualOk) return copy.teamOrSolo;
   return null;
 }
 

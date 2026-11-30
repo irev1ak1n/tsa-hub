@@ -1,4 +1,6 @@
-export const INTEREST_RANK_WEIGHTS = [18, 14, 10, 7, 4, 2, 1, 0];
+
+import copy from '../content/ui/recommender-sentences.js';
+import { fill } from '../content/fill.js';export const INTEREST_RANK_WEIGHTS = [18, 14, 10, 7, 4, 2, 1, 0];
 
 export const INTEREST_KEYS = [
     "codingSoftware", "creativeDesign", "roboticsEngineering", "buildingConstruction",
@@ -285,12 +287,12 @@ function timeNote(ev, time) {
     const over = ei - ui;
 
     if (over <= 0)
-        return { penalty: 0, level: "within", note: "Within your preference" };
+        return { penalty: 0, level: "within", note: copy.withinYourPreference };
 
     return {
         penalty: Math.min(6, over * 2),
         level: over === 1 ? "slightly" : "above",
-        note: over === 1 ? "Slightly above your preference" : "Above your preference",
+        note: over === 1 ? copy.slightlyAboveYourPreference : copy.aboveYourPreference,
     };
 }
 
@@ -317,7 +319,7 @@ function teamNotes(ev, teamAvailId) {
     let requirement;
 
     if (el.individualAllowed && (el.minTeamSize == null || el.minTeamSize <= 1)) {
-        requirement = el.maxTeamSize && el.maxTeamSize > 1 ? `Solo or up to ${el.maxTeamSize}` : "Solo OK";
+        requirement = el.maxTeamSize && el.maxTeamSize > 1 ? fill(copy.soloOrUpTo0, [el.maxTeamSize]) : copy.soloOk;
     } else if (el.minTeamSize && el.maxTeamSize && el.minTeamSize === el.maxTeamSize) {
         requirement = `${el.minTeamSize} required`;
     } else if (el.minTeamSize && el.maxTeamSize) {
@@ -325,14 +327,14 @@ function teamNotes(ev, teamAvailId) {
     } else if (el.minTeamSize) {
         requirement = `${el.minTeamSize}+ required`;
     } else {
-        requirement = "Team event";
+        requirement = copy.teamEvent;
     }
 
     const have = teamAvailId ? TEAM_AVAIL[teamAvailId] : undefined;
     const min = el.minTeamSize;
 
     if (el.individualAllowed && (min == null || min <= 1)) {
-        notes.push({ kind: "ok", text: "Solo participation allowed" });
+        notes.push({ kind: "ok", text: copy.soloParticipationAllowed });
     }
 
     if (have != null && min != null && min > 1 && have < min && !el.individualAllowed) {
@@ -340,13 +342,13 @@ function teamNotes(ev, teamAvailId) {
         notes.push({
             kind: "warn",
             text: need === 1
-                ? "You'll need at least one more teammate before registration."
-                : `You'll need at least ${need} more teammates before registration.`,
+                ? copy.youllNeedAtLeastOne
+                : fill(copy.youllNeedAtLeast0, [need]),
         });
     } else if (have === 1 && min != null && min > 1 && !el.individualAllowed) {
         notes.push({
             kind: "warn",
-            text: `This event requires ${el.maxTeamSize ? `${min}-${el.maxTeamSize}` : `${min}+`} members. You'll need teammates before registration.`,
+            text: fill(copy.thisEventRequires0Members, [el.maxTeamSize ? `${min}-${el.maxTeamSize}` : `${min}+`]),
         });
     }
 
@@ -647,29 +649,29 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `You said you want to ${work}, and that is exactly what this event is built around.`,
+                    fill(copy.youSaidYouWantTo, [work]),
 
-                    `${workGerund.charAt(0).toUpperCase() + workGerund.slice(1)} was one of your top choices, and it sits at the center of this event.`,
+                    fill(copy.n0WasOneOfYour, [workGerund.charAt(0).toUpperCase() + workGerund.slice(1)]),
 
-                    `This lines up directly with your interest in ${workGerund}.`,
+                    fill(copy.thisLinesUpDirectlyWith, [workGerund]),
 
-                    `Wanting to ${work} was near the top of your list, so this event lands right on target.`,
+                    fill(copy.wantingTo0WasNear, [work]),
 
-                    `The main focus here closely matches what you said you would most enjoy working on: ${workGerund}.`,
+                    fill(copy.theMainFocusHereClosely, [workGerund]),
 
-                    `This gives you a direct opportunity to ${work}, one of the activities you ranked highest.`,
+                    fill(copy.thisGivesYouADirect, [work]),
 
-                    `Few events connect as clearly to your interest in ${workGerund} as this one does.`,
+                    fill(copy.fewEventsConnectAsClearly, [workGerund]),
 
-                    `Your preference for ${workGerund} makes this an especially natural match.`,
+                    fill(copy.yourPreferenceFor0Makes, [workGerund]),
 
-                    `This event puts one of your strongest project choices front and center: ${workGerund}.`,
+                    fill(copy.thisEventPutsOneOf, [workGerund]),
 
-                    `Because you ranked ${workGerund} so highly, this event starts with a strong advantage for your profile.`,
+                    fill(copy.becauseYouRanked0So, [workGerund]),
 
-                    `The kind of work you said you wanted most is also the main focus of this event.`,
+                    fill(copy.theKindOfWorkYou, []),
 
-                    `This is one of the clearest matches for the type of project you told us you would enjoy.`,
+                    fill(copy.thisIsOneOfThe, []),
                 ],
                 seed + 1
             )
@@ -681,25 +683,25 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `This is a close match for your interest in ${workGerund}.`,
+                    fill(copy.thisIsACloseMatch, [workGerund]),
 
-                    `A large part of this event overlaps with your desire to ${work}.`,
+                    fill(copy.aLargePartOfThis, [work]),
 
-                    `While it is not an exact match, it gives you a similar way to explore ${workGerund}.`,
+                    fill(copy.whileItIsNotAn, [workGerund]),
 
-                    `This event is closely related to one of the activities you ranked highly: ${workGerund}.`,
+                    fill(copy.thisEventIsCloselyRelated, [workGerund]),
 
-                    `You will find a lot of the same thinking and skills involved in ${workGerund}.`,
+                    fill(copy.youWillFindALot, [workGerund]),
 
-                    `This takes your interest in ${workGerund} in a slightly different direction.`,
+                    fill(copy.thisTakesYourInterestIn, [workGerund]),
 
-                    `The work here shares a lot with ${workGerund}, which was one of your stronger choices.`,
+                    fill(copy.theWorkHereSharesA, [workGerund]),
 
-                    `This is a natural neighboring option to ${workGerund}.`,
+                    fill(copy.thisIsANaturalNeighboring, [workGerund]),
 
-                    `It is not centered entirely on ${workGerund}, but there is enough overlap to make it relevant.`,
+                    fill(copy.itIsNotCenteredEntirely, [workGerund]),
 
-                    `Your interest in ${workGerund} carries over well into this event.`,
+                    fill(copy.yourInterestIn0Carries, [workGerund]),
                 ],
                 seed + 5
             )
@@ -711,21 +713,21 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `Part of this event lets you ${work}, which connects to one of your selected activities.`,
+                    fill(copy.partOfThisEventLets, [work]),
 
-                    `There is some ${workGerund} woven into this event, even though it is not the main focus.`,
+                    fill(copy.thereIsSome0Woven, [workGerund]),
 
-                    `This touches on your interest in ${workGerund}, but only as one part of the overall experience.`,
+                    fill(copy.thisTouchesOnYourInterest, [workGerund]),
 
-                    `You would get to use some of the same skills involved in ${workGerund}.`,
+                    fill(copy.youWouldGetToUse, [workGerund]),
 
-                    `This offers a smaller connection to ${workGerund}, one of the things you showed interest in.`,
+                    fill(copy.thisOffersASmallerConnection, [workGerund]),
 
-                    `Your interest in ${workGerund} appears here, although the event ultimately focuses on something broader.`,
+                    fill(copy.yourInterestIn0Appears, [workGerund]),
 
-                    `There is a partial match with your preference for ${workGerund}.`,
+                    fill(copy.thereIsAPartialMatch, [workGerund]),
 
-                    `This gives you some exposure to ${workGerund}, without making it the entire project.`,
+                    fill(copy.thisGivesYouSomeExposure, [workGerund]),
                 ],
                 seed + 9
             )
@@ -737,25 +739,25 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `This event brings together two areas you ranked highly: ${firstInterest} and ${secondInterest}.`,
+                    fill(copy.thisEventBringsTogetherTwo, [firstInterest, secondInterest]),
 
-                    `It sits at the intersection of ${firstInterest} and ${secondInterest}, two of your stronger interests.`,
+                    fill(copy.itSitsAtTheIntersection, [firstInterest, secondInterest]),
 
-                    `You would get to draw on both ${firstInterest} and ${secondInterest} here.`,
+                    fill(copy.youWouldGetToDraw, [firstInterest, secondInterest]),
 
-                    `This is a good crossover between your interest in ${firstInterest} and your interest in ${secondInterest}.`,
+                    fill(copy.thisIsAGoodCrossover, [firstInterest, secondInterest]),
 
-                    `The event combines ${firstInterest} with ${secondInterest} in a way that fits your broader profile.`,
+                    fill(copy.theEventCombines0With, [firstInterest, secondInterest]),
 
-                    `Two of your strongest interest areas show up here: ${firstInterest} and ${secondInterest}.`,
+                    fill(copy.twoOfYourStrongestInterest, [firstInterest, secondInterest]),
 
-                    `This gives you a chance to connect ${firstInterest} with ${secondInterest} in one competition.`,
+                    fill(copy.thisGivesYouAChance, [firstInterest, secondInterest]),
 
-                    `Your answers suggest that you enjoy both ${firstInterest} and ${secondInterest}, and this event makes use of each.`,
+                    fill(copy.yourAnswersSuggestThatYou, [firstInterest, secondInterest]),
 
-                    `This match comes largely from the overlap between ${firstInterest} and ${secondInterest}.`,
+                    fill(copy.thisMatchComesLargelyFrom, [firstInterest, secondInterest]),
 
-                    `The event reflects more than one side of your profile, especially ${firstInterest} and ${secondInterest}.`,
+                    fill(copy.theEventReflectsMoreThan, [firstInterest, secondInterest]),
                 ],
                 seed + 13
             )
@@ -766,25 +768,25 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `This event connects strongly to your interest in ${interest}.`,
+                    fill(copy.thisEventConnectsStronglyTo, [interest]),
 
-                    `If you enjoy ${interest}, this gives you another way to explore it.`,
+                    fill(copy.ifYouEnjoy0This, [interest]),
 
-                    `Your interest in ${interest} runs throughout this event.`,
+                    fill(copy.yourInterestIn0Runs, [interest]),
 
-                    `A major reason this appeared in your results is its connection to ${interest}.`,
+                    fill(copy.aMajorReasonThisAppeared, [interest]),
 
-                    `This gives you a practical outlet for your interest in ${interest}.`,
+                    fill(copy.thisGivesYouAPractical, [interest]),
 
-                    `The event draws on ${interest}, one of the areas you ranked most highly.`,
+                    fill(copy.theEventDrawsOn0, [interest]),
 
-                    `Your enthusiasm for ${interest} makes this a relevant option.`,
+                    fill(copy.yourEnthusiasmFor0Makes, [interest]),
 
-                    `This match is driven mainly by your interest in ${interest}.`,
+                    fill(copy.thisMatchIsDrivenMainly, [interest]),
 
-                    `You would get to apply your interest in ${interest} in a competitive setting.`,
+                    fill(copy.youWouldGetToApply, [interest]),
 
-                    `This fits one of the clearest patterns in your answers: an interest in ${interest}.`,
+                    fill(copy.thisFitsOneOfThe, [interest]),
                 ],
                 seed + 17
             )
@@ -793,17 +795,17 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `This event connects to your answers in a lighter way.`,
+                    fill(copy.thisEventConnectsToYour, []),
 
-                    `There is some overlap here with what you told us, although it is not one of your most direct matches.`,
+                    fill(copy.thereIsSomeOverlapHere, []),
 
-                    `This appeared because parts of the event still relate to your broader preferences.`,
+                    fill(copy.thisAppearedBecausePartsOf, []),
 
-                    `The connection is less direct, but the event shares a few qualities with your selected interests.`,
+                    fill(copy.theConnectionIsLessDirect, []),
 
-                    `This sits a little farther from your top choices, though it still has some relevant elements.`,
+                    fill(copy.thisSitsALittleFarther, []),
 
-                    `Your profile has a small amount of overlap with this event.`,
+                    fill(copy.yourProfileHasASmall, []),
                 ],
                 seed + 21
             )
@@ -824,29 +826,29 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `You will ${activities}.`,
+                    fill(copy.youWill0, [activities]),
 
-                    `In this event, you will ${activities}.`,
+                    fill(copy.inThisEventYouWill, [activities]),
 
-                    `Expect to ${activities}.`,
+                    fill(copy.expectTo0, [activities]),
 
-                    `Most of your work will involve ${activities}.`,
+                    fill(copy.mostOfYourWorkWill, [activities]),
 
-                    `The experience centers on ${activities}.`,
+                    fill(copy.theExperienceCentersOn0, [activities]),
 
-                    `Your main responsibilities will be to ${activities}.`,
+                    fill(copy.yourMainResponsibilitiesWillBe, [activities]),
 
-                    `During the event, you will spend much of your time ${activities}.`,
+                    fill(copy.duringTheEventYouWill, [activities]),
 
-                    `The actual competition work includes ${activities}.`,
+                    fill(copy.theActualCompetitionWorkIncludes, [activities]),
 
-                    `This is a hands-on opportunity to ${activities}.`,
+                    fill(copy.thisIsAHandsOn, [activities]),
 
-                    `Rather than only studying the topic, you will ${activities}.`,
+                    fill(copy.ratherThanOnlyStudyingThe, [activities]),
 
-                    `Day to day, the project will have you ${activities}.`,
+                    fill(copy.dayToDayTheProject, [activities]),
 
-                    `You can expect a mix of planning, problem-solving, and ${activities}.`,
+                    fill(copy.youCanExpectAMix, [activities]),
                 ],
                 seed + 25
             )
@@ -882,29 +884,29 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         parts.push(
             pick(
                 [
-                    `It helps you strengthen your skills in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.itHelpsYouStrengthenYour, [skillPhrase, portfolioBit]),
 
-                    `Along the way, you will develop practical experience in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.alongTheWayYouWill, [skillPhrase, portfolioBit]),
 
-                    `This is a useful way to grow your abilities in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.thisIsAUsefulWay, [skillPhrase, portfolioBit]),
 
-                    `You will get meaningful practice with ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.youWillGetMeaningfulPractice, [skillPhrase, portfolioBit]),
 
-                    `The event can sharpen your ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.theEventCanSharpenYour, [skillPhrase, portfolioBit]),
 
-                    `It gives you a reason to apply and improve ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.itGivesYouAReason, [skillPhrase, portfolioBit]),
 
-                    `You will build experience in ${skillPhrase} through a real competitive challenge${portfolioBit}.`,
+                    fill(copy.youWillBuildExperienceIn, [skillPhrase, portfolioBit]),
 
-                    `This can help turn your interest in the subject into stronger skills in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.thisCanHelpTurnYour, [skillPhrase, portfolioBit]),
 
-                    `The biggest payoff is practical growth in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.theBiggestPayoffIsPractical, [skillPhrase, portfolioBit]),
 
-                    `You will come away with more confidence in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.youWillComeAwayWith, [skillPhrase, portfolioBit]),
 
-                    `This event rewards steady improvement in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.thisEventRewardsSteadyImprovement, [skillPhrase, portfolioBit]),
 
-                    `It is especially valuable for students hoping to build stronger experience in ${skillPhrase}${portfolioBit}.`,
+                    fill(copy.itIsEspeciallyValuableFor, [skillPhrase, portfolioBit]),
                 ],
                 seed + 33
             )
@@ -926,60 +928,60 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
     if (tier === "best") {
         let verdict = pick(
             [
-                `This is the strongest overall fit in your results and a great place to focus your effort.`,
+                fill(copy.thisIsTheStrongestOverall, []),
 
-                `Based on your answers, this is your clearest match.`,
+                fill(copy.basedOnYourAnswersThis, []),
 
-                `This stands out as the event that best reflects what you said you want to do.`,
+                fill(copy.thisStandsOutAsThe, []),
 
-                `Among your results, this one brings together the most important parts of your profile.`,
+                fill(copy.amongYourResultsThisOne, []),
 
-                `This is your most complete match, combining the work, interests, and skills you prioritized.`,
+                fill(copy.thisIsYourMostComplete, []),
 
-                `This event lands closest to the center of what you described.`,
+                fill(copy.thisEventLandsClosestTo, []),
 
-                `If you are narrowing your options, this is the most natural event to examine first.`,
+                fill(copy.ifYouAreNarrowingYour, []),
 
-                `This is the clearest all-around fit for the kind of experience you said you wanted.`,
+                fill(copy.thisIsTheClearestAll, []),
 
-                `Your answers point to this as the strongest starting point.`,
+                fill(copy.yourAnswersPointToThis, []),
 
-                `Few compromises are needed here; the event lines up closely with your highest priorities.`,
+                fill(copy.fewCompromisesAreNeededHere, []),
             ],
             seed + 37
         );
 
         if (f.avoidedHit) {
-            verdict += ` The main trade-off is that it also involves ${f.avoidedHit}, which you said you would rather avoid.`;
+            verdict += fill(copy.theMainTradeOffIs, [f.avoidedHit]);
         } else if (difficultyWord === "competitive") {
-            verdict += ` It is still a competitive event, so strong preparation will matter.`;
+            verdict += fill(copy.itIsStillACompetitive, []);
         } else if (difficultyWord === "beginner") {
-            verdict += ` It is also approachable if you are still gaining competition experience.`;
+            verdict += fill(copy.itIsAlsoApproachableIf, []);
         }
 
         parts.push(verdict);
     } else if (tier === "strong") {
         let verdict = pick(
             [
-                `This is one of your stronger options and deserves a serious look`,
+                fill(copy.thisIsOneOfYour, []),
 
-                `It is a strong fit, sitting just below your very top result`,
+                fill(copy.itIsAStrongFit, []),
 
-                `This belongs near the top of your shortlist`,
+                fill(copy.thisBelongsNearTheTop, []),
 
-                `There is enough direct overlap here to make this one of your better choices`,
+                fill(copy.thereIsEnoughDirectOverlap, []),
 
-                `This is a well-rounded match for your profile`,
+                fill(copy.thisIsAWellRounded, []),
 
-                `It may not be your number-one result, but it aligns with several things you value`,
+                fill(copy.itMayNotBeYour, []),
 
-                `This is one of the more convincing alternatives in your results`,
+                fill(copy.thisIsOneOfThe2, []),
 
-                `You have several good reasons to consider this event seriously`,
+                fill(copy.youHaveSeveralGoodReasons, []),
 
-                `This offers a strong balance between what interests you and what the event actually requires`,
+                fill(copy.thisOffersAStrongBalance, []),
 
-                `For the right student, this could compete closely with the very top match`,
+                fill(copy.forTheRightStudentThis, []),
             ],
             seed + 41
         );
@@ -987,7 +989,7 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
         if (f.avoidedHit) {
             verdict += `, although it also involves ${f.avoidedHit}, which you said you would rather avoid`;
         } else if (difficultyWord === "beginner") {
-            verdict += `, and it should be approachable if you are newer to TSA competitions`;
+            verdict += fill(copy.andItShouldBeApproachable, []);
         } else if (difficultyWord === "competitive") {
             verdict += `, though you should expect serious competition and prepare accordingly`;
         } else {
@@ -998,25 +1000,25 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
     } else if (tier === "solid") {
         let verdict = pick(
             [
-                `This is a solid option, even though it is not your most exact match`,
+                fill(copy.thisIsASolidOption, []),
 
-                `It is a reasonable choice with several meaningful connections to your profile`,
+                fill(copy.itIsAReasonableChoice, []),
 
-                `This is worth considering after you review your strongest matches`,
+                fill(copy.thisIsWorthConsideringAfter, []),
 
-                `The fit is real, but it depends more on which parts of the event appeal to you personally`,
+                fill(copy.theFitIsRealBut, []),
 
-                `This sits comfortably in the middle of your results`,
+                fill(copy.thisSitsComfortablyInThe, []),
 
-                `It has enough overlap to be relevant without being an obvious first choice`,
+                fill(copy.itHasEnoughOverlapTo, []),
 
-                `This could work well if its specific format catches your attention`,
+                fill(copy.thisCouldWorkWellIf, []),
 
-                `It is a balanced secondary option rather than a direct bullseye`,
+                fill(copy.itIsABalancedSecondary, []),
 
-                `There are good reasons to consider it, but also stronger matches above it`,
+                fill(copy.thereAreGoodReasonsTo, []),
 
-                `This may suit you better in practice than the score suggests if you enjoy its competition format`,
+                fill(copy.thisMaySuitYouBetter, []),
             ],
             seed + 45
         );
@@ -1043,25 +1045,25 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
     } else if (tier === "mixed") {
         let verdict = pick(
             [
-                `This is more of a partial match than a direct recommendation`,
+                fill(copy.thisIsMoreOfA, []),
 
-                `It overlaps with your profile in a few places, but misses some of your highest priorities`,
+                fill(copy.itOverlapsWithYourProfile, []),
 
-                `Think of this as a side option rather than one of your central choices`,
+                fill(copy.thinkOfThisAsA, []),
 
-                `The event has some relevant qualities, though the overall fit is mixed`,
+                fill(copy.theEventHasSomeRelevant, []),
 
-                `This may interest one part of you without matching the full picture`,
+                fill(copy.thisMayInterestOnePart, []),
 
-                `There is enough overlap to keep it in the results, but not enough to make it a leading recommendation`,
+                fill(copy.thereIsEnoughOverlapTo, []),
 
-                `This works better as an exploration option than as a clear first choice`,
+                fill(copy.thisWorksBetterAsAn, []),
 
-                `The match depends on whether its specific activities appeal to you more than your answers suggest`,
+                fill(copy.theMatchDependsOnWhether, []),
 
-                `It connects to some of your interests, but the core experience points in a different direction`,
+                fill(copy.itConnectsToSomeOf, []),
 
-                `This is worth checking only after you have considered the stronger matches above it`,
+                fill(copy.thisIsWorthCheckingOnly, []),
             ],
             seed + 53
         );
@@ -1089,45 +1091,45 @@ function explain(ev, detail, connection, answers, rank = 0, pct = 0) {
 
         let verdict = pick(
             [
-                `This is one of your more distant matches and leans more toward ${category}`,
+                fill(copy.thisIsOneOfYour2, [category]),
 
-                `This sits near the edge of your results, with most of its focus in ${category}`,
+                fill(copy.thisSitsNearTheEdge, [category]),
 
-                `The connection is fairly limited because the event points more toward ${category}`,
+                fill(copy.theConnectionIsFairlyLimited, [category]),
 
-                `This is a stretch compared with the interests and activities you ranked highest`,
+                fill(copy.thisIsAStretchCompared, []),
 
-                `Only a small part of this event overlaps with your current profile`,
+                fill(copy.onlyASmallPartOf, []),
 
-                `This appears mainly as an exploration option rather than a core recommendation`,
+                fill(copy.thisAppearsMainlyAsAn, []),
 
-                `The event is more closely aligned with ${category} than with your strongest choices`,
+                fill(copy.theEventIsMoreClosely, [category]),
 
-                `This would require you to step outside the areas you emphasized most`,
+                fill(copy.thisWouldRequireYouTo, []),
 
-                `It is included because of a few minor connections, not because it closely matches your top priorities`,
+                fill(copy.itIsIncludedBecauseOf, []),
 
-                `This is best viewed as a wildcard option`,
+                fill(copy.thisIsBestViewedAs, []),
             ],
             seed + 61
         );
 
         verdict += pick(
             [
-                `. Consider it mainly if you want to explore beyond your usual interests`,
-                `. Choose it only if the actual event description sounds more exciting than the score suggests`,
-                `. It may be worthwhile if you deliberately want to try something unfamiliar`,
-                `. This is more appropriate for curiosity and experimentation than for following your strongest interests`,
-                `. Keep it as a backup rather than a leading choice`,
-                `. It could surprise you, but your answers point more strongly toward other events`,
-                `. Give it a closer look only if you are interested in moving outside your current comfort zone`,
-                `. The higher-ranked events are likely to feel more natural based on what you told us`,
+                fill(copy.considerItMainlyIfYou, []),
+                fill(copy.chooseItOnlyIfThe, []),
+                fill(copy.itMayBeWorthwhileIf, []),
+                fill(copy.thisIsMoreAppropriateFor, []),
+                fill(copy.keepItAsABackup, []),
+                fill(copy.itCouldSurpriseYouBut, []),
+                fill(copy.giveItACloserLook, []),
+                fill(copy.theHigherRankedEventsAre, []),
             ],
             seed + 65
         );
 
         if (f.avoidedHit) {
-            verdict += ` It also involves ${f.avoidedHit}, which you specifically said you would rather avoid.`;
+            verdict += fill(copy.itAlsoInvolves0Which, [f.avoidedHit]);
         }
 
         parts.push(`${verdict}.`);

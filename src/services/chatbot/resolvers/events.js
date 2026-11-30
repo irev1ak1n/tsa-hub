@@ -3,6 +3,8 @@ import { getEventGuidance } from '../../../data/eventGuidance.js';
 import { fmtSize } from '../../../data/events.js';
 import { pick, hash } from '../core/variation.js';
 import { isMissing, checkTeamSizeConsistency, CONFLICT_MESSAGE } from '../guards/dataGuards.js';
+// One list of career names, shared with the recommender.
+import { CAREER_LABELS } from '../../recommenderEngine.js';
 
 const DERIVED = 'derived';
 const OFFICIAL = 'official';
@@ -46,21 +48,6 @@ function parseEligibilityText(text) {
     return null;
 }
 
-const CAREER_LABELS = {
-    software: 'Software & App Development', 'data-science': 'AI, Data & Analytics',
-    cybersecurity: 'Cybersecurity & IT', robotics: 'Robotics & Automation',
-    aerospace: 'Aerospace & Aviation', 'mechanical-eng': 'Mechanical & Electrical Engineering',
-    'civil-eng': 'Civil Engineering & Architecture', manufacturing: 'Manufacturing & Product Design',
-    transportation: 'Transportation & Automotive', 'game-dev': 'Game Development & Interactive Media',
-    design: 'Web & Graphic Design', 'media-film': 'Film, Video & Audio Production',
-    fashion: 'Fashion & Apparel Design', marketing: 'Marketing & Advertising',
-    business: 'Business & Leadership', education: 'Education & Communications',
-    medicine: 'Medicine & Healthcare', biotech: 'Biotechnology & Life Sciences',
-    'research-science': 'Science & Research', government: 'Government & Public Safety',
-    ai: 'AI, Data & Analytics', 'electrical-eng': 'Mechanical & Electrical Engineering',
-    architecture: 'Civil Engineering & Architecture', 'web-dev': 'Web & Graphic Design',
-    'product-design': 'Manufacturing & Product Design',
-};
 
 // What actually drives real cost for this kind of event, in plain terms —
 // used to turn a bare "low/high cost" label into something actionable.
