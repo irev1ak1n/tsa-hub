@@ -4,66 +4,20 @@
 //
 // Run with: npm run test:db
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { startPostgres, hasPostgres, as, STUDENT } from './localPostgres.js';
 
-const hasPostgres = spawnSync('pg_ctl', ['--version'], { shell: process.platform === 'win32' }).status === 0;
-const root = join(import.meta.dirname, '..', '..');
-const PORT = String(55400 + Math.floor(Math.random() * 500));
-
-const ADMIN = '00000000-0000-0000-0000-00000000000a';
-const STUDENT = '00000000-0000-0000-0000-00000000000b';
-
-const as = {
-    anon: { role: 'anon', claims: {} },
-    student: { role: 'authenticated', claims: { sub: STUDENT, aal: 'aal1' } },
-    studentMfa: { role: 'authenticated', claims: { sub: STUDENT, aal: 'aal2' } },
-    // Claims a user can set on their own account must count for nothing.
-    faker: { role: 'authenticated', claims: { sub: STUDENT, aal: 'aal2', user_metadata: { is_admin: true }, app_metadata: { role: 'admin' } } },
-    adminNoMfa: { role: 'authenticated', claims: { sub: ADMIN, aal: 'aal1' } },
-    admin: { role: 'authenticated', claims: { sub: ADMIN, aal: 'aal2' } },
-};
-
-let dir;
-
-function psql(args, input) {
-    const result = spawnSync('psql', ['-h', '127.0.0.1', '-p', PORT, '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-t', '-A', ...args], { input, encoding: 'utf8' });
-    return { ok: result.status === 0, out: (result.stdout || '').trim(), error: (result.stderr || '').trim() };
-}
-
-// Runs one statement the way the API would: as a role, with that user's claims.
-function run(who, sql) {
-    const claims = JSON.stringify(who.claims).replace(/'/g, "''");
-    return psql([], `set request.jwt.claims = '${claims}';\nset role ${who.role};\n${sql};\n`);
-}
-
-const owner = (sql) => {
-    const result = psql([], `${sql};\n`);
-    if (!result.ok) throw new Error(result.error);
-    return result.out;
-};
+let pg;
+const run = (who, sql) => pg.run(who, sql);
+const owner = (sql) => pg.owner(sql);
 
 const json = (value) => `'${JSON.stringify(value).replace(/'/g, "''")}'::jsonb`;
 
 describe.skipIf(!hasPostgres)('CMS database permissions', () => {
     beforeAll(() => {
-        dir = mkdtempSync(join(tmpdir(), 'tsa-cms-pg-'));
-        execFileSync('initdb', ['-D', dir, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--no-sync'], { stdio: 'ignore' });
-        execFileSync('pg_ctl', ['-D', dir, '-o', `-p ${PORT} -c listen_addresses=127.0.0.1`, '-l', join(dir, 'server.log'), '-w', 'start'], { stdio: 'ignore' });
-        for (const file of ['supabase/tests/supabase_stub.sql', 'supabase/cms/01_cms_schema.sql']) {
-            const result = psql(['-f', join(root, file)]);
-            if (!result.ok) throw new Error(`${file}: ${result.error}`);
-        }
-        owner(`insert into public.cms_admins (user_id) values ('${ADMIN}')`);
-    }, 120000);
+        pg = startPostgres(['supabase/tests/supabase_stub.sql', 'supabase/cms/01_cms_schema.sql']);
+    }, 180000);
 
-    afterAll(() => {
-        if (!dir) return;
-        spawnSync('pg_ctl', ['-D', dir, '-m', 'immediate', '-w', 'stop'], { stdio: 'ignore' });
-        try { rmSync(dir, { recursive: true, force: true }); } catch { /* Windows may still hold a file */ }
-    });
+    afterAll(() => pg?.stop());
 
     const outsiders = ['anon', 'student', 'studentMfa', 'faker', 'adminNoMfa'];
 

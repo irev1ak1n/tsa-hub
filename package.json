@@ -13,6 +13,7 @@
     "test:resources-search": "vitest run src/screens/resources/__tests__",
     "test": "vitest run",
     "test:db": "vitest run -c vitest.db.config.js",
+    "cms:seed": "node scripts/cmsSeed.mjs",
     "build:native": "node scripts/buildNative.mjs",
     "ios:sync": "node scripts/buildNative.mjs",
     "ios:open": "npx cap open ios",
