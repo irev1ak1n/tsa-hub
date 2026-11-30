@@ -2,6 +2,9 @@
 
 import { supabase } from '../services/supabase.js';
 import { createDelivery } from './delivery.js';
+import { applyDocuments } from './documents.js';
+import { readPreview } from './preview.js';
+import { isNativeApp } from '../native/platform.js';
 
 // A first launch applies downloaded content straight away only while the user
 // is still arriving. Later arrivals wait for the next return to the app.
@@ -14,11 +17,28 @@ function safeStorage() {
 }
 
 const storage = typeof window !== 'undefined' ? safeStorage() : null;
-export const delivery = storage ? createDelivery({ client: supabase, storage }) : null;
+const preview = storage && !isNativeApp() ? readPreview({ search: window.location.search, storage }) : null;
+
+// While previewing, nothing is fetched, so the draft stays on screen.
+export const delivery = storage && !preview ? createDelivery({ client: supabase, storage }) : null;
+
+function showPreviewBanner(text) {
+    const banner = document.createElement('div');
+    banner.setAttribute('role', 'status');
+    banner.textContent = text;
+    banner.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;padding:6px 12px;background:#ffdf5d;color:#111;font:600 13px system-ui;text-align:center';
+    document.body.appendChild(banner);
+}
 
 // Called once, before the first render.
 export function applySavedContent() {
-    try { delivery?.applySaved(); } catch (err) { console.error('TSA Hub saved content could not be applied:', err?.message); }
+    try {
+        if (preview) {
+            createDelivery({ client: supabase, storage }).applySaved();
+            const result = applyDocuments({ [preview.key]: preview.body });
+            showPreviewBanner(result.rejected.length ? 'Preview failed: the draft is not valid.' : 'Preview of an unpublished draft. Only you can see this.');
+        } else delivery?.applySaved();
+    } catch (err) { console.error('TSA Hub saved content could not be applied:', err?.message); }
 }
 
 export function createContentSync({ source = delivery, onChange, now = Date.now }) {

@@ -3,8 +3,13 @@ import react from '@vitejs/plugin-react';
 
 // host: true exposes the dev server on your local network,
 // so you can open the app on your phone at http://<your-computer-ip>:5173
+// The content editor is a second page of the website. It is left out of the iOS
+// app, which must contain only the student app.
+const input = process.env.NATIVE_BUILD === '1' ? ['index.html'] : ['index.html', 'admin.html'];
+
 export default defineConfig({
   plugins: [react()],
+  build: { rollupOptions: { input } },
   server: {
     host: true,
     port: 5173,

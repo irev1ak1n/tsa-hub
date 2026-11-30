@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { buildNativeCsp, injectCsp } from './nativeCsp.mjs';
 
 const api = process.env.VITE_API_BASE_URL || 'https://tsa-hub.vercel.app';
-const env = { ...process.env, VITE_API_BASE_URL: api };
+const env = { ...process.env, VITE_API_BASE_URL: api, NATIVE_BUILD: '1' };
 const run = (cmd, args) => {
     const r = spawnSync(cmd, args, { stdio: 'inherit', env, shell: process.platform === 'win32' });
     if (r.status !== 0) process.exit(r.status ?? 1);
