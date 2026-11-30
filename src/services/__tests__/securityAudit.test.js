@@ -100,8 +100,16 @@ describe('attack surface that the audit marked Not Applicable', () => {
         expect(deps.filter((d) => /stripe|paypal|braintree|purchase|revenuecat|openai|anthropic|generative|langchain|multer|formidable|busboy|uploadthing/i.test(d))).toEqual([]);
     });
 
-    it('has no file input or storage upload', () => {
-        expect(sources.filter((f) => /type=["']file["']|storage\s*\.from\(|\.upload\(/.test(read(f)))).toEqual([]);
+    // The content editor (src/admin) was reviewed with the CMS: administrator
+    // only, enforced by the database, and not part of the iOS app. The student
+    // app must still have no upload and no sign-in.
+    const studentSources = sources.filter((f) => !f.startsWith('src/admin/'));
+    const adminFiles = (pattern) => sources.filter((f) => f.startsWith('src/admin/') && pattern.test(read(f))).sort();
+
+    it('has no file input or storage upload outside the content editor', () => {
+        const upload = /type=["']file["']|storage\s*\.from\(|\.upload\(/;
+        expect(studentSources.filter((f) => upload.test(read(f)))).toEqual([]);
+        expect(adminFiles(upload)).toEqual(['src/admin/backend/supabaseBackend.js', 'src/admin/components/Fields.jsx', 'src/admin/components/MediaLibrary.jsx']);
     });
 
     it('keeps the Coach local: no network or database access', () => {
@@ -116,8 +124,11 @@ describe('attack surface that the audit marked Not Applicable', () => {
         expect(existsSync(join(root, 'supabase', 'functions'))).toBe(false);
     });
 
-    it('never signs users in from the app', () => {
-        expect(sources.filter((f) => /\.auth\.(signUp|signIn|resetPassword|verifyOtp|updateUser|admin)/.test(read(f)))).toEqual([]);
+    it('never signs anyone in from the student app, and never creates accounts', () => {
+        const signIn = /\.auth\.(signUp|signIn|resetPassword|verifyOtp|updateUser|admin)/;
+        expect(studentSources.filter((f) => signIn.test(read(f)))).toEqual([]);
+        expect(adminFiles(signIn)).toEqual(['src/admin/backend/supabaseBackend.js']);
+        expect(read('src/admin/backend/supabaseBackend.js').match(/\.auth\.\w+/g).filter((m) => /signUp|reset|Otp|admin/i.test(m))).toEqual([]);
     });
 });
 
