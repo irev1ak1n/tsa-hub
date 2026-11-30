@@ -150,6 +150,18 @@ function fakeServer() {
     return server;
 }
 
+describe('pictures that cannot load', () => {
+    it('fall back to the built-in picture once, without looping', async () => {
+        const { fallbackTo } = await import('../images.js');
+        const img = { dataset: {}, src: 'https://project.supabase.co/missing.webp' };
+        fallbackTo('/assets/built-in.png')({ currentTarget: img });
+        expect(img.src).toBe('/assets/built-in.png');
+        img.src = 'changed';
+        fallbackTo('/assets/built-in.png')({ currentTarget: img });
+        expect(img.src).toBe('changed');
+    });
+});
+
 describe('delivery, caching and offline use', () => {
     const copy = () => cms.getDocument('data/links').roots.LINKS.tsaStore;
     const bundled = cms.bundledBody('data/links').LINKS.tsaStore;

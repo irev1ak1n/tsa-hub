@@ -3,7 +3,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { getConference2026Topic } from '../../data/conference2026.js';
 import copy from '../../content/ui/conference-topic-page.js';
-import { officerPhoto } from '../../cms/images.js';
+import { fallbackTo, officerPhoto } from '../../cms/images.js';
 import { fill } from '../../content/fill.js';
 
 // National officer photos: src/screens/resources/conference/ -> assets/img/...
@@ -109,7 +109,7 @@ function Section({ sec }) {
                     {sec.officers.map((o, i) => (
                         <div key={i} className="officer">
                             {officerPhoto(officerImg, o.img) ? (
-                                <img className="officer-photo" src={officerPhoto(officerImg, o.img)} alt={o.name} />
+                                <img className="officer-photo" onError={fallbackTo(officerImg[o.img])} src={officerPhoto(officerImg, o.img)} alt={o.name} />
                             ) : (
                                 <div className="officer-photo" aria-hidden="true" />
                             )}

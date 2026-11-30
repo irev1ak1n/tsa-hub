@@ -9,13 +9,14 @@ import {
     refreshNativePermission, scheduleEventReminder,
 } from './notificationService.js';
 import { computeReminderFireAt, normalizeReminder } from '../utils/reminders.js';
+import copy from '../content/ui/calendar-items.js';
 
 // The notification an item should have, or null when it should have none.
 export function reminderEntry(item) {
     const reminder = normalizeReminder(item.reminder);
     if (!reminder.enabled || item.completed) return null;
     const fireAt = computeReminderFireAt(item, reminder.minutesBefore);
-    return fireAt ? { id: item.id, title: item.title, body: 'Coming up on your TSA Hub calendar.', fireAt } : null;
+    return fireAt ? { id: item.id, title: item.title, body: copy.reminderNotification, fireAt } : null;
 }
 
 // Called after every create or update so the two never drift apart.

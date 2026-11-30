@@ -3,6 +3,7 @@ import { deletePersonalItem, genId, getAllPersonalItems, putPersonalItem } from 
 import { cancelEventReminder } from '../services/notificationService.js';
 import { armReminders, syncReminder } from '../services/reminderSync.js';
 import { onResume } from '../utils/lifecycle.js';
+import copy from '../content/ui/calendar-items.js';
 
 // PERSONAL ITEM shape (stored in IndexedDB, never sent anywhere):
 // {
@@ -42,7 +43,7 @@ export function usePersonalCalendar() {
             // LIMITATIONS). Already-past reminders are left alone, not fired late.
             armReminders(rows);
         } catch (err) {
-            setError(err.message || 'Could not load your local calendar items.');
+            setError(err.message || copy.loadFailed);
         } finally {
             setLoading(false);
         }
@@ -68,7 +69,7 @@ export function usePersonalCalendar() {
             syncReminder(item);
             return item;
         } catch (err) {
-            setError(err.message || 'Could not save this item. It was not created.');
+            setError(err.message || copy.createFailed);
             throw err;
         }
     }, []);
@@ -82,7 +83,7 @@ export function usePersonalCalendar() {
             syncReminder(updated);
             return updated;
         } catch (err) {
-            setError(err.message || 'Could not save your changes.');
+            setError(err.message || copy.updateFailed);
             throw err;
         }
     }, []);
@@ -94,7 +95,7 @@ export function usePersonalCalendar() {
             setError(null);
             cancelEventReminder(id);
         } catch (err) {
-            setError(err.message || 'Could not delete this item.');
+            setError(err.message || copy.deleteFailed);
             throw err;
         }
     }, []);

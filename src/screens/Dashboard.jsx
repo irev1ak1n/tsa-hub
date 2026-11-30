@@ -15,6 +15,7 @@ import { submitFeedback } from '../services/feedbackService.js';
 import nationalOfficersImg from '../assets/img/national-officers.png';
 import recommenderImg from '../assets/img/event-recommender-home.webp';
 import { slotImage } from '../data/media.js';
+import { fallbackTo } from '../cms/images.js';
 import copy from '../content/ui/dashboard.js';
 
 // One Quick Actions tile. `action.kind` decides how it behaves:
@@ -80,7 +81,7 @@ export default function Dashboard() {
 
             <div className="section">
                 <Link to="/recommend" className="home-recommender-card">
-                    <img src={slotImage('homeRecommender', recommenderImg)} alt={copy.eventRecommender} className="home-recommender-img" />
+                    <img onError={fallbackTo(recommenderImg)} src={slotImage('homeRecommender', recommenderImg)} alt={copy.eventRecommender} className="home-recommender-img" />
                     <span className="home-recommender-bar">
                         <span className="home-recommender-bar-label">{copy.eventRecommender}</span>
                         <Icon name="chevron-right" size={18} />
@@ -120,7 +121,7 @@ export default function Dashboard() {
             {/* NATIONAL TSA OFFICERS PROMO — links to the full officers page. */}
             <div className="section">
                 <Link to="/resources/national-officers" className="home-officers-card">
-                    <img src={slotImage('homeOfficers', nationalOfficersImg)} alt={copy.tsaNationalOfficerTeam} className="home-officers-img" />
+                    <img onError={fallbackTo(nationalOfficersImg)} src={slotImage('homeOfficers', nationalOfficersImg)} alt={copy.tsaNationalOfficerTeam} className="home-officers-img" />
                     <span className="home-officers-year">2026-2027</span>
                     <span className="home-officers-bar">
                         <span className="home-officers-bar-label">{copy.nationalTsaOfficers}</span>

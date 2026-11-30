@@ -28,6 +28,8 @@
 
 import { parseYmd } from '../utils/date.js';
 import { isNativeApp } from '../native/platform.js';
+import copy from '../content/ui/calendar-items.js';
+import { fill } from '../content/fill.js';
 
 export function isSupported() {
     return typeof document !== 'undefined';
@@ -122,8 +124,8 @@ export function buildIcs(item) {
 
     const descParts = [];
     if (item.description) descParts.push(item.description);
-    if (item.sourceUrl) descParts.push(`Official source: ${item.sourceUrl}`);
-    descParts.push('Added from TSA Hub.');
+    if (item.sourceUrl) descParts.push(fill(copy.exportSource, [item.sourceUrl]));
+    descParts.push(copy.exportFooter);
     lines.push(`DESCRIPTION:${escapeText(descParts.join('\n\n'))}`);
 
     lines.push('END:VEVENT', 'END:VCALENDAR');
@@ -174,6 +176,6 @@ export async function addEvent(item) {
     } catch (err) {
         // Dismissing the iOS share sheet is not a failure.
         if (/cancel/i.test(err?.message || '')) return { ok: true, method: 'share-cancelled' };
-        return { ok: false, reason: err?.message || 'Could not generate a calendar file.' };
+        return { ok: false, reason: err?.message || copy.exportFailed };
     }
 }
