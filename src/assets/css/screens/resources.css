@@ -1590,8 +1590,7 @@ a.rs-contact-line:hover { color: var(--ig-blue); }
 
 /* The portrait sits flush in the card with only a thin black border: no
    wrapper padding, background or overlay. The photos are ~5:6, so this frame
-   shows the whole head and shoulders; the slight scale trims the colored
-   border baked into the source files (clipped inside the black border). */
+   shows the whole head and shoulders. */
 .no-photo-wrap {
     width: 100%;
     aspect-ratio: 5 / 6;
@@ -1607,10 +1606,8 @@ a.rs-contact-line:hover { color: var(--ig-blue); }
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    transform: scale(1.035);
-    transform-origin: 50% 35%;
 }
-div.no-photo { background: var(--surface-2); transform: none; }
+div.no-photo { background: var(--surface-2); }
 
 .no-body {
     padding: 16px 16px 18px;

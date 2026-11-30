@@ -4,10 +4,10 @@ import { NATIONAL_OFFICERS } from '../../data/nationalOfficers.js';
 // Same glob-by-filename pattern already used for these photos in
 // ConferenceTopicPage.jsx — keyed by filename (without extension) so it
 // lines up directly with each officer's `img` field.
-const OFFICER_IMAGES = import.meta.glob('../../assets/img/national-officers/*.png', { eager: true });
+const OFFICER_IMAGES = import.meta.glob('../../assets/img/national-officers/*.webp', { eager: true });
 const officerImg = {};
 for (const path in OFFICER_IMAGES) {
-    const file = path.split('/').pop().replace(/\.png$/i, '');
+    const file = path.split('/').pop().replace(/\.webp$/i, '');
     officerImg[file] = OFFICER_IMAGES[path].default || OFFICER_IMAGES[path];
 }
 
