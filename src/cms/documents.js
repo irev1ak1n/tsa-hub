@@ -54,7 +54,11 @@ export function validateDocument(key, body, { supabaseUrl = mediaUrlDefault() } 
     const d = byKey.get(key);
     if (!d) return ['unknown document'];
     const template = bundledBody(key);
-    const options = d.media ? { imageField: (v) => isMediaUrl(v, supabaseUrl) } : {};
+    const options = {
+        ownImage: (v) => isMediaUrl(v, supabaseUrl),
+        allLinks: !!d.linksOnly,
+        ...(d.media ? { imageField: (v) => isMediaUrl(v, supabaseUrl) } : {}),
+    };
     const errors = validateAgainst(body, template, options);
     if (errors.length) return errors;
     if (d.fixedIds) {
@@ -124,6 +128,19 @@ function write(d, body) {
     }
 }
 
+// Installed apps and published content change at different times. For documents
+// that are flat sets of named fields, a field this version added keeps its
+// built-in value, and a field it does not know is ignored, so one new label
+// never costs every other edit in the document.
+const FIELD_SETS = (key) => key.startsWith('ui/') || key.startsWith('legal/') || key === 'data/links' || key === 'media/app';
+const isRecord = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+export function conform(body, template) {
+    if (!isRecord(body) || !isRecord(template)) return body;
+    if (!Object.keys(template).length) return body; // a lookup table: any entry
+    return Object.fromEntries(Object.keys(template).map((k) => [k, k in body ? conform(body[k], template[k]) : template[k]]));
+}
+
 // Applies published bodies, and puts the bundled text back for the keys in
 // `reverted`. Invalid documents are skipped. Returns what was changed.
 export function applyDocuments(published, reverted = [], options) {
@@ -135,9 +152,10 @@ export function applyDocuments(published, reverted = [], options) {
         write(d, bundledBody(key));
         applied.push(key);
     }
-    for (const [key, body] of Object.entries(published)) {
+    for (const [key, received] of Object.entries(published)) {
         const d = byKey.get(key);
         if (!d) continue; // content for a newer app version
+        const body = FIELD_SETS(key) ? conform(received, bundledBody(key)) : received;
         const errors = validateDocument(key, body, options);
         if (errors.length) { rejected.push({ key, errors }); continue; }
         write(d, body);

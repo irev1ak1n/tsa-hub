@@ -25,8 +25,8 @@ export function buildNativeCsp({ apiOrigin } = {}) {
         // React sets inline style attributes, so inline styles stay allowed.
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",
-        // The app loads no remote images. data: and blob: cover generated ones.
-        "img-src 'self' data: blob:",
+        // Remote pictures come only from the content library in Supabase storage.
+        `img-src 'self' data: blob: ${SUPABASE_HOSTS}`,
         `connect-src ${connect}`,
         "object-src 'none'",
         "base-uri 'self'",

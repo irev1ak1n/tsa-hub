@@ -14,6 +14,8 @@ const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 // Field names that hold a web address or an in-app address.
 export const isUrlField = (key) => /^(url|href|src|website|directory)$/i.test(key) || /(Url|Href|URL)$/.test(key);
+export const isImageField = (key) => /^(img|image|photo|banner)$/i.test(key);
+const LOOKS_LIKE_ADDRESS = /^\s*[a-z][a-z0-9+.-]*:\/\/\S*$/i;
 export const isRouteField = (key) => key === 'to' || key === 'route';
 
 export function isSafeContentUrl(value) {
@@ -105,7 +107,11 @@ function check(value, shape, path, key, errors, depth, options) {
     if (type === 'string') {
         if (value.length > MAX_STRING) errors.push(`${path}: too long`);
         else if (isRouteField(key) && !isAppRoute(value)) errors.push(`${path}: must be an in-app address starting with /`);
-        else if (isUrlField(key) && !isSafeContentUrl(value)) errors.push(`${path}: link must be https, mailto, tel or an in-app address`);
+        // Address fields, and anything written like a web address wherever it is.
+        else if ((options.allLinks || isUrlField(key) || LOOKS_LIKE_ADDRESS.test(value)) && !isSafeContentUrl(value)) errors.push(`${path}: link must be https, mailto, tel or an in-app address`);
+        // Pictures named in content must be our own uploads, never another site's
+        // (which could be used to track readers).
+        else if (isImageField(key) && value.includes('://') && options.ownImage && !options.ownImage(value)) errors.push(`${path}: image must be uploaded to the content library`);
         else if (SCRIPTY.test(value)) errors.push(`${path}: script links are not allowed`);
         else if (options.imageField && !options.imageField(value)) errors.push(`${path}: image must be uploaded to the content library`);
         return;
@@ -121,7 +127,8 @@ function check(value, shape, path, key, errors, depth, options) {
         for (const [k, v] of Object.entries(value)) {
             if (FORBIDDEN_KEYS.has(k)) { errors.push(`${path}.${k}: reserved name`); continue; }
             const child = shape?.keys?.get(k) || map;
-            if (shape?.keys && !child) { errors.push(`${path}.${k}: unknown field`); continue; }
+            // An object that starts out empty is a lookup table waiting to be filled.
+            if (shape?.keys?.size && !child) { errors.push(`${path}.${k}: unknown field`); continue; }
             check(v, child, `${path}.${k}`, k, errors, depth + 1, options);
         }
         // A missing required field would leave a hole in a page.

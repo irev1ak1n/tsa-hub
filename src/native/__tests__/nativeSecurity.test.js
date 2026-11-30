@@ -23,8 +23,8 @@ describe('native CSP policy', () => {
         for (const d of ["object-src 'none'", "frame-src 'none'", "form-action 'none'", "base-uri 'self'"]) expect(csp).toContain(d);
     });
 
-    it('allows no remote images and no plain http', () => {
-        expect(directive('img-src')).toBe("img-src 'self' data: blob:");
+    it('allows remote images from Supabase storage only, and no plain http', () => {
+        expect(directive('img-src')).toBe("img-src 'self' data: blob: https://*.supabase.co");
         expect(csp).not.toMatch(/http:/);
     });
 

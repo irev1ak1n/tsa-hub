@@ -103,7 +103,7 @@ export const DOCUMENTS = [
     doc('data/national-service-project', 'Resources', 'National Service Project', ['/resources/programs/national-service-project'], { NATIONAL_SERVICE_PROJECT }),
     doc('data/achievement-program', 'Resources', 'Achievement Program', ['/resources/programs/achievement-program'], { ACHIEVEMENT_PROGRAM }),
 
-    doc('data/links', 'Links and images', 'Outside links', ['/resources'], { LINKS }),
+    doc('data/links', 'Links and images', 'Outside links', ['/resources'], { LINKS }, { linksOnly: true }),
     doc('media/app', 'Links and images', 'Replaceable images', ['/', '/resources/national-officers', '/events'], { MEDIA }, { media: true }),
 
     ...screenDocs,

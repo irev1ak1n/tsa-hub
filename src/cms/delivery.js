@@ -68,7 +68,7 @@ export function createDelivery({ client, storage, options } = {}) {
                     next[row.key] = row.version;
                 } catch {
                     // Storage is full: keep whatever was saved before.
-                    if (key in index) next[row.key] = index[row.key];
+                    if (row.key in index) next[row.key] = index[row.key];
                 }
             }
         }
