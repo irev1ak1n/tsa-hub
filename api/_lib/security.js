@@ -159,10 +159,12 @@ export function isJsonRequest(req) {
 }
 
 export function parseBody(req) {
-    let body = req.body;
-    if (typeof body === 'string') {
-        try { body = JSON.parse(body); } catch { return null; }
-    }
+    let body;
+    try {
+        // On Vercel req.body is a getter that throws on malformed JSON.
+        body = req.body;
+        if (typeof body === 'string') body = JSON.parse(body);
+    } catch { return null; }
     return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
 }
 

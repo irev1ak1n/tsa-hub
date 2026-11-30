@@ -401,3 +401,35 @@ describe('malformed and hostile input', () => {
     });
 });
 
+
+describe('14-point audit: injection, tampering and repeats', () => {
+    it('stores only message and type, whatever else the caller sends', async () => {
+        const res = await call({ body: { type: 'feedback', message: 'plain note', id: 1, user_id: 'someone-else', role: 'admin', created_at: '1999-01-01', table: 'profiles', price: -5, quantity: -1 } });
+        expect(res.statusCode).toBe(200);
+        expect(insert).toHaveBeenCalledTimes(1);
+        expect(insert.mock.calls[0][0]).toEqual({ message: 'plain note', type: 'feedback' });
+    });
+
+    it('passes SQL and script payloads through as plain data', async () => {
+        const message = "'); drop table public.feedback; -- <script>alert(1)</script>";
+        expect((await call({ body: { type: 'report', message } })).statusCode).toBe(200);
+        expect(insert.mock.calls[0][0]).toEqual({ message, type: 'report' });
+        expect(JSON.parse(emailFetch.mock.calls[0][1].body).html).toBeUndefined();
+    });
+
+    it('answers malformed JSON with 400, even when reading the body throws', async () => {
+        const req = makeReq({});
+        Object.defineProperty(req, 'body', { get() { throw new Error('Invalid JSON'); } });
+        const res = makeRes();
+        await handler(req, res);
+        expect(res.statusCode).toBe(400);
+        expect(insert).not.toHaveBeenCalled();
+    });
+
+    it('saves one row when the same message is sent many times at once', async () => {
+        const body = { type: 'feedback', message: 'concurrent replay of one message' };
+        const results = await Promise.all(Array.from({ length: 6 }, () => call({ body })));
+        expect(results.every((r) => r.statusCode === 200)).toBe(true);
+        expect(insert).toHaveBeenCalledTimes(1);
+    });
+});

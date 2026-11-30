@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { submitReport } from '../services/feedbackService.js';
+import PrivacyNote from './PrivacyNote.jsx';
 
 const REPORT_CATEGORIES = [
     'Incorrect event information',
@@ -57,6 +58,7 @@ export default function ReportModal({ onClose }) {
                             <p className="fb-hint">
                                 See something wrong or out of date? Tell us what needs fixing.
                             </p>
+                            <PrivacyNote />
 
                             <label className="fb-label" htmlFor="rep-cat">Category</label>
                             <select id="rep-cat" className="fb-select" value={category} onChange={(e) => setCategory(e.target.value)} disabled={step === 'sending'}>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PrivacyNote from './PrivacyNote.jsx';
 
 // Shared submit modal: a textarea + submit. `onSubmit` returns { ok }.
 // Used for Send Feedback and Report Incorrect Information, from both
@@ -35,6 +36,7 @@ export default function SubmitModal({ title, hint, placeholder, doneText, onSubm
                     ) : (
                         <>
                             <p className="fb-hint">{hint}</p>
+                            <PrivacyNote />
                             <textarea
                                 className="fb-textarea"
                                 value={text}

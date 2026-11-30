@@ -4,6 +4,8 @@ Audit date: 2026-11-15. Scope: the repository, the live Supabase project `TSA Po
 
 This is a review of what could be inspected, not a guarantee. Passing tests do not make the app secure. Items marked **Not verified** need a person to check them in a dashboard or on a real device.
 
+> **Latest pass: the fourteen-point audit of 2026-11-29 is in section 14.** Sections 1 to 13 record the 2026-11-15 audit. Auth sign-ups have since been turned off (verified 2026-11-29), so each "sign-ups are still enabled" note below is closed.
+
 ## 1. Summary
 
 Three passes: the audit (`889d68b`), the remediation (`fa03ddf`) and the final cleanup (this version). Status on 2026-11-15:
@@ -273,3 +275,78 @@ Turn-off steps: Supabase Dashboard > project `TSA Portal` > Authentication > Sig
 - Preview deployments use the per-instance fallback limiter if the shared one errors, and have no service key, so they cannot write feedback.
 - Vercel's IP-header behaviour is confirmed by its documentation and by the production test, not by reading its source. Request smuggling and HTTP/2 abuse are Vercel's to defend.
 - Nothing was run on macOS or iOS.
+
+## 14. Fourteen-point audit (2026-11-29)
+
+A second full pass against 14 attack classes. Attack tests ran locally with synthetic data against the API handler (database and email mocked) and the app code. The Coach tests also read the public `events` table, as the existing Coach suite does. Against live services only read-only checks were made: database catalog queries (grants, policies, functions, triggers, bucket count; **no table rows from `profiles`, `auth` or `feedback` were read**), the advisor and Edge Function lists, the public `/auth/v1/settings` endpoint, anonymous `limit=0` requests that returned 401, the public `events.theme_url` column, and a few GET requests to the website. No data or infrastructure was changed.
+
+### 14.1 Results
+
+| # | Class | Status |
+|---|---|---|
+| 1 | Cross-site scripting | **Fixed** |
+| 2 | Insecure direct object references | **Already Protected** |
+| 3 | Unauthorized admin access | **Already Protected** (two-factor sign-in on dashboard accounts: **Needs Manual Review**) |
+| 4 | Exposed API keys | **Already Protected** |
+| 5 | AI prompt injection | **Not Applicable** (no AI model) |
+| 6 | Privilege escalation | **Already Protected** (one optional hardening script not applied) |
+| 7 | Price manipulation | **Not Applicable** |
+| 8 | Forged payments | **Not Applicable** |
+| 9 | Repeated redemption | **Already Protected** (the one repeatable action is feedback) |
+| 10 | Negative quantities | **Not Applicable** |
+| 11 | Authentication brute force | App: **Not Applicable**. Supabase Auth: **Needs Manual Review** |
+| 12 | SQL injection | **Already Protected** |
+| 13 | Exposed environment files | **Already Protected** |
+| 14 | Unsafe file uploads | **Not Applicable** |
+
+### 14.2 Confirmed problems fixed in this pass
+
+| ID | Severity | Problem and root cause | Fix |
+|---|---|---|---|
+| A1 | Low (stored XSS, needs database write access) | `parseThemeLinks` in `src/services/eventsService.js` put `events.theme_url` into `<a href>` in `EventFullPage.jsx` without checking the scheme. React 18 does not block `javascript:` links. The web CSP would block them; the iOS build has no CSP turned on. Only the service role can write the table, and all 13 live links were `https`, so no bad link was present. This corrects F5, which covered the calendar source link but not these. | Only http(s) links are kept, for live responses and for the copy cached on the device. |
+| A2 | Low (misleading label) | `officialThemeSource` used `hostname.endsWith('tsaweb.org')`, so `eviltsaweb.org` would be labelled "Official TSA Event Page". Same write access needed. | `isTsaWebUrl` accepts only `tsaweb.org` and its subdomains. |
+| A3 | Low (file injection) | The `.ics` export did not escape a lone carriage return or U+2028/U+2029, and did not clean the UID. Some calendar apps may treat these as line breaks, so a value could add properties to the file. Values come from the user's own entries or from bundled data. | These line breaks are escaped, control characters removed, UID limited to safe characters. |
+| A4 | Info (robustness) | `parseBody` read `req.body` outside its `try`. On Vercel this getter can throw on malformed JSON, which would give a 500. Reproduced only locally with a throwing getter. | Returns 400. |
+| P1 | Privacy gap | Neither the Feedback nor the Report form warned against typing personal information. Only the Privacy Policy did, although `PRIVACY_AUDIT.md` said the text boxes warned users. | Both forms now show the warning, including the under-13 guidance already in the policy (`PrivacyNote.jsx`). |
+
+### 14.3 Evidence for each class
+
+1. **XSS.** The only raw HTML sink is the guarded constant icon (a test now fails if another appears). Feedback text is never shown back as HTML (the report preview renders it as React text) and the email is plain text. URL parameters are used to look up bundled or public records. Search and Coach replies render as React text. The live CSP has `script-src 'self'`. A1 and A2 fixed.
+2. **IDOR.** The one endpoint only inserts. It takes no record ID, and extra fields such as `id`, `user_id` and `created_at` are ignored (new test). Route IDs select public bundled or public event data. Live: the public roles can only SELECT `events`; `feedback`, `profiles` and `rate_limits` return 401.
+3. **Admin access.** No admin route or admin API. `/admin` returns 200 only because of the single-page app fallback, and the app has no such route. `/api/admin` and `/api/_lib/security` return 404. The public database roles are not superusers, cannot bypass RLS and belong to no other role.
+4. **API keys.** The live bundle holds one JWT with role `anon`, no Resend or `sb_secret_` key and no server variable names, and no source map is served. The history of all branches (184 commits) was searched for JWTs, Resend, Supabase, AWS, GitHub, OpenAI and Google keys, private keys and database URLs with passwords: no matches. `npm audit`: 0 vulnerabilities.
+5. **Prompt injection.** The Coach is a rule-based matcher running on the device. It calls no model, has no tools and no network or database access of its own. The old `ai-feedback` Edge Function no longer exists (the live function list is empty). New tests send 11 injection prompts and check for no network call and no secret or markup in the reply, plus a static check that the Coach code has no network calls.
+6. **Privilege escalation.** The app has no roles or sign-in. `profiles.role` exists in the database, but public roles have no table or column privilege on it. No trigger exists on `auth` tables, and no policy reads user-editable metadata. Two inert policies (insert and update own profile) would let a user set their own `role` if write privileges were ever granted again. `supabase/security/05_drop_profile_write_policies.sql` removes them. **Not applied**: it changes the live database and needs your approval.
+7, 8, 10. **Payments, prices, quantities.** There are no payments, purchases, orders, inventory or credits, and no payment library (a test checks the dependency list).
+9. **Repeats.** No rewards or redemptions. Feedback is limited by an atomic database limiter (8 per 10 minutes per network, 120 per hour overall, identical messages saved once per 10 minutes). New test: six simultaneous identical submissions save one row (local in-memory limiter). The live function was reviewed on 2026-11-15 as a single atomic upsert; today's check confirms only the service role can run it. Existing test: 30 concurrent requests allow exactly 8.
+11. **Brute force.** The app has no login, registration or recovery. The legacy Supabase Auth API is still reachable and the old accounts from S2 were not deleted. Live now: **`disable_signup: true`** (this closes the sign-up item in sections 1 and 12), email is the only enabled provider, and the advisor reports leaked-password protection off. Sign-in and password-reset limits are Supabase platform settings that were not visible or tested.
+12. **SQL injection.** All database calls use the Supabase client with values passed as parameters. The two live functions use no dynamic SQL, and public roles cannot run either. No Edge Functions. New tests pass SQL payloads through as plain data and check the repository SQL for string-built statements.
+13. **Environment files.** The only environment file ever committed is the empty `.env.example`. `.env` and `.env*.local` are ignored. `/.env`, `/.env.local`, `/.git/config`, `/.git/HEAD`, `/package.json` and a SQL file path return 404 on the live site.
+14. **Uploads.** No file input, upload endpoint or storage upload; the live project has 0 storage buckets and 0 storage policies. `src/services/images.js` is unused code from the old profile feature: nothing imports it and it sends nothing.
+
+### 14.4 Previous protections rechecked
+
+RLS is on for all four public tables; `profiles` is still closed to the public roles; `feedback` and `rate_limits` have no public read or write grants; both server functions have an empty `search_path` and no public execute right; no Edge Functions; rate-limit, client IP, CORS and iOS configuration tests pass; site security headers are live; `npm audit` is clean. GitHub secret scanning and Dependabot settings were **not** rechecked in this pass. Nothing was run on iOS.
+
+### 14.5 Test results
+
+`npx vitest run`: 6,512 tests in 45 files pass (30 new). `npm run build`: passes. Six new tests covering A1 to A4 and P1 were run against the old code and all six failed there. Both forms were opened in the local preview and show the warning, with no console errors; nothing was submitted.
+
+### 14.6 Remaining security risks
+
+- A1 to A4 and P1 reach the website only after deployment; an iOS app built earlier would need a new build.
+- Database default privileges give public roles broad rights on a new table created by `supabase_admin`, and `TRUNCATE`, `REFERENCES`, `TRIGGER` and maintenance rights (not read or write) on one created by `postgres`. On every new table, enable RLS and run `revoke all on <table> from anon, authenticated`, then grant only what is needed.
+- The schema `security_backup_20261030` holds copies of `profiles` and `feedback` without RLS. Public roles have no access to them.
+- The accepted risks in section 13 still apply, except that sign-ups are now off.
+
+### 14.7 Student privacy (not a COPPA compliance finding)
+
+Checked: no accounts or sign-in in the app, no analytics, ad or tracking library, the forms ask for no contact details, and the private tables are closed to the public. The new warning may reduce, but cannot prevent, personal information in free text. Still open: the legacy accounts and their backup copy, no retention rule for `feedback`, IP addresses in provider logs, and messages emailed to the maintainer. **These technical checks do not establish compliance with COPPA or any other law.** That needs a legal review (see `PRIVACY_AUDIT.md`).
+
+### 14.8 Needs manual verification
+
+1. Supabase > Authentication > Rate Limits and Attack Protection (item 11).
+2. Decide about the legacy accounts and the backup schema (S2).
+3. Approve or reject `supabase/security/05_drop_profile_write_policies.sql`.
+4. Two-factor sign-in on the Supabase, Vercel, GitHub, Resend, Codemagic and Apple accounts.
+5. The iOS device checks, including the native CSP check.

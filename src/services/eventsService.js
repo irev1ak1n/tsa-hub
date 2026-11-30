@@ -8,6 +8,7 @@
 // ============================================================
 
 import { supabase } from './supabase.js';
+import { safeHttpUrl } from '../utils/safeUrl.js';
 
 // "robotics:3;engineering:2" → { robotics: 3, engineering: 2 }
 function parseWeighted(raw) {
@@ -39,7 +40,14 @@ function parseThemeLinks(raw) {
             if (i === -1) return { label: 'Document', url: p };
             return { label: p.slice(0, i).trim(), url: p.slice(i + 1).trim() };
         })
-        .filter((l) => l.url);
+        .filter((l) => safeHttpUrl(l.url));
+}
+
+// These links end up in <a href>. Rows cached on the device by an older build
+// were not filtered, so the cache gets the same check as a live response.
+function withSafeLinks(event) {
+    if (!Array.isArray(event?.themeLinks)) return event;
+    return { ...event, themeLinks: event.themeLinks.filter((l) => safeHttpUrl(l?.url)) };
 }
 
 function fromRow(r) {
@@ -100,7 +108,7 @@ export function readCachedEvents() {
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const rows = JSON.parse(raw);
-        return Array.isArray(rows) && rows.length > 0 ? rows : null;
+        return Array.isArray(rows) && rows.length > 0 ? rows.map(withSafeLinks) : null;
     } catch {
         return null;
     }

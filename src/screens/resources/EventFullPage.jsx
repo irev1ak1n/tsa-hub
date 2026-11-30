@@ -1,3 +1,4 @@
+import { isTsaWebUrl } from '../../utils/safeUrl.js';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
 import { Icon } from '../../components/UI.jsx';
@@ -14,9 +15,7 @@ import { preconferenceFor, advisorApprovalFor, answerEventIntent, materialsText,
 // when nothing event-specific is on file, never to a third-party source.
 function officialThemeSource(event) {
     const links = Array.isArray(event?.themeLinks) ? event.themeLinks : [];
-    const specific = links.find((l) => {
-        try { return new URL(l.url).hostname.endsWith('tsaweb.org'); } catch { return false; }
-    });
+    const specific = links.find((l) => isTsaWebUrl(l.url));
     if (specific) return { url: specific.url, label: 'Official TSA Event Page' };
     return { url: 'https://tsaweb.org/competitions', label: 'View Official TSA Page' };
 }

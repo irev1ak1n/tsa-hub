@@ -20,6 +20,15 @@ export function safeHttpUrl(value) {
     }
 }
 
+// True only for tsaweb.org itself or a subdomain of it. A bare endsWith check
+// would also accept look-alikes such as "eviltsaweb.org".
+export function isTsaWebUrl(value) {
+    const safe = safeHttpUrl(value);
+    if (!safe) return false;
+    const host = new URL(safe).hostname;
+    return host === 'tsaweb.org' || host.endsWith('.tsaweb.org');
+}
+
 // The inline icons in resourceSearch.jsx are SVG fragments rendered with
 // dangerouslySetInnerHTML. They are constants today. This accepts only a flat
 // list of self-closing shape elements with a small attribute allow-list, so even

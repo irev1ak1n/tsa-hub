@@ -53,7 +53,7 @@ Last updated 2026-11-15.
 | Get Involved feature removed (code, API, copy, docs). No stored submissions existed | Done |
 | Privacy audit (`docs/PRIVACY_AUDIT.md`) | Done |
 | `profiles` table locked to least privilege (2026-11-15); the 4 student records are intact and unreadable from the public API | Done and verified |
-| Turn off Supabase Auth sign-ups; decide whether to delete the 4 legacy accounts; decide retention for `feedback` | **Blocked** on you (Auth setting cannot be changed from the tools used; live data not touched) |
+| Auth sign-ups are off (verified 2026-11-29). Decide whether to delete the 4 legacy accounts; decide retention for `feedback`; review Auth rate limits (`SECURITY_AUDIT.md` 14.8) | **Blocked** on you |
 | Retired Edge Functions deleted, `get-involved` type retired | Done |
 | Security audit (`docs/SECURITY_AUDIT.md`): all findings fixed or documented, `npm audit` clean, Dependabot alerts on | Done |
 | Native CSP: built, tested on Windows, **off by default** (`NATIVE_CSP=1` turns it on) | Done, unverified on device. **Manual**: run the "Native CSP check" in `docs/IOS_BUILD.md` on the first TestFlight build |

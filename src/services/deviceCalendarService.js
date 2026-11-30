@@ -72,12 +72,15 @@ function icsStamp() {
 }
 
 // RFC 5545 TEXT escaping — backslash, semicolon, comma, then newlines.
+// A lone carriage return counts as a newline too: some calendar apps split
+// lines on it, which would let a value add its own properties to the file.
 function escapeText(s) {
     return String(s || '')
         .replace(/\\/g, '\\\\')
         .replace(/;/g, '\\;')
         .replace(/,/g, '\\,')
-        .replace(/\r?\n/g, '\\n');
+        .replace(/\r\n|\r|\n|\u2028|\u2029/g, '\\n')
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
 }
 
 // RFC 5545 requires folding lines longer than 75 octets, continued lines
@@ -94,11 +97,12 @@ function foldLine(line) {
     return parts.join('\r\n');
 }
 
-function buildIcs(item) {
+export function buildIcs(item) {
     const start = parseYmd(item.startDate);
     const end = parseYmd(item.endDate || item.startDate);
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TSA Hub//Calendar//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT'];
-    lines.push(`UID:${item.id || Math.random().toString(36).slice(2)}@tsahub`);
+    const uid = String(item.id || '').replace(/[^A-Za-z0-9_.:-]/g, '');
+    lines.push(`UID:${uid || Math.random().toString(36).slice(2)}@tsahub`);
     lines.push(`DTSTAMP:${icsStamp()}`);
 
     if (item.allDay || !item.startTime) {

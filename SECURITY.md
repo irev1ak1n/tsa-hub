@@ -160,5 +160,5 @@ The iOS app is a Capacitor shell around the same React build (`ios/`, see `docs/
 - `pg_net` is installed in `public`; it can be dropped once nothing else uses it.
 - The two Edge Functions remain publicly reachable until steps 7 and 8.
 - Preview deployments cannot load data or submit forms (they have no variables); that is intentional.
-- Legacy account data (4 `auth.users` and 4 `public.profiles` rows from an earlier version) is still in Supabase, and signed-in users can read non-private profiles. Review `docs/PRIVACY_AUDIT.md` section 4 and turn off new sign-ups.
+- Legacy account data (4 `auth.users` and 4 `public.profiles` rows from an earlier version) is still in Supabase. The public roles can no longer read it and sign-ups are off (verified 2026-11-29). Whether to delete it is open: see `docs/PRIVACY_AUDIT.md` section 4 and `docs/SECURITY_AUDIT.md` section 14.
 - `feedback` rows are kept indefinitely until you delete them. The IP hash in `rate_limits` is plain SHA-256 (pseudonymous, not anonymous).

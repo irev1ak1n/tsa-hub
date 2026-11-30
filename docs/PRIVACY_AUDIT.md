@@ -56,6 +56,8 @@ Existing records: `public.feedback` holds 13 rows (11 feedback, 7 of them starti
 
 ## 4. Legacy account data (needs your review)
 
+Update 2026-11-29: Auth sign-ups are now off (verified). The description below of what signed-in users could read is historical.
+
 Update 2026-11-15: the `profiles` table is now locked to least privilege, so the public API can no longer read these records. They are still stored and still need your decision (see `docs/SECURITY_AUDIT.md`, section 12). The retired Edge Functions were deleted and the `get-involved` type was removed from the `feedback` constraint.
 
 The production Supabase project still holds data from an earlier version of the app that had accounts:
@@ -84,7 +86,7 @@ Nothing in the current app reads or writes these (`src/services/profileService.j
 
 1. **Retention.** Pick a real retention rule for the `feedback` table (for example delete after 12 months) and run it. The policy says messages are deleted when no longer useful, which is only true if you do it. Delete the 7 test rows now.
 2. **Provider log retention.** Check Vercel and Supabase log retention for your plan and Resend's email retention, and make the policy match.
-3. **COPPA.** The audience includes children under 13. The app does not ask for personal information, has no accounts, tracking or ads, and the only free-text boxes now warn users. Free text can still contain personal information and IP addresses are processed by providers. Whether that is acceptable, and whether to add an age gate or parental notice, needs legal review. Nothing here claims COPPA compliance.
+3. **COPPA.** The audience includes children under 13. The app does not ask for personal information, has no accounts, tracking or ads, and both free-text forms warn against entering personal information (this warning was missing from the forms until 2026-11-29). Free text can still contain personal information and IP addresses are processed by providers. Whether that is acceptable, and whether to add an age gate or parental notice, needs legal review. Nothing here claims COPPA compliance.
 4. **Rate-limit hash.** Optional hardening in the IP-hash note above.
 5. **Support and privacy contact.** The policy lists `tsastudentshub@gmail.com`. Make sure that inbox is monitored, since Apple requires a working contact and the policy promises replies to deletion requests.
 6. **Legal review** of both documents before the App Store submission.
