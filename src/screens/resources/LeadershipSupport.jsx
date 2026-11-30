@@ -10,6 +10,7 @@ import {
     STATE_DIRECTORY_URL,
 } from './resourcesShared.jsx';
 import tsaLeadership from '../../assets/img/tsa-leadership.png';
+import copy from '../../content/ui/leadership-support.js';
 
 export default function LeadershipSupport() {
     const { prefs } = useApp();
@@ -27,56 +28,54 @@ export default function LeadershipSupport() {
             <BackLink />
 
             <div className="section">
-                <h1>TSA Leadership &amp; Support</h1>
-                <p className="muted small" style={{ margin: 0 }}>
-                    Connect with state advisors, national leaders, and the official contacts who help guide and support TSA members.
-                </p>
+                <h1>{copy.tsaLeadershipSupport}</h1>
+                <p className="muted small" style={{ margin: 0 }}>{copy.connectWithStateAdvisorsNational}</p>
             </div>
 
             {/* Advisors & organization leadership */}
-            <div className="rs-group-label">Advisors &amp; leadership</div>
+            <div className="rs-group-label">{copy.advisorsLeadership}</div>
             <div className="rs-card">
                 {stateAdvisorLink && (
                     <StateLinkRow
                         link={{
                             ...stateAdvisorLink,
-                            title: 'State Advisor',
-                            desc: 'Contact your state advisor for official guidance.',
+                            title: copy.stateAdvisor,
+                            desc: copy.contactYourStateAdvisorFor,
                         }}
                         onOpenContact={openContact}
                     />
                 )}
                 <Row
                     icon="user"
-                    title="National TSA Staff"
-                    desc="Meet the team behind TSA&rsquo;s national programs and operations."
+                    title={copy.nationalTsaStaff}
+                    desc={copy.meetTheTeamBehindTsas}
                     href="https://tsaweb.org/about/national-tsa-staff"
                 />
                 <Row
                     img={tsaLeadership}
                     mono
-                    title="Board of Directors"
-                    desc="Learn about the board that guides TSA&rsquo;s direction."
+                    title={copy.boardOfDirectors}
+                    desc={copy.learnAboutTheBoardThat}
                     href="https://tsaweb.org/about/tsa-inc.-board-of-directors"
                 />
             </div>
 
             {/* Directories & contact */}
-            <div className="rs-group-label">Directories &amp; contact</div>
+            <div className="rs-group-label">{copy.directoriesContact}</div>
             <div className="rs-card">
                 <Row
                     icon="globe"
                     iconColor="var(--ig-blue)"
-                    title="State Delegations"
-                    desc="Find official TSA websites and contacts by state."
+                    title={copy.stateDelegations}
+                    desc={copy.findOfficialTsaWebsitesAnd}
                     href={STATE_DIRECTORY_URL}
                 />
                 <Row
                     img={tsaLeadership}
                     mono
-                    title="Contact National TSA"
-                    desc="Reach the national office with general questions."
-                    onClick={() => openContact('Contact National TSA', NATIONAL_CONTACT)}
+                    title={copy.contactNationalTsa}
+                    desc={copy.reachTheNationalOfficeWith}
+                    onClick={() => openContact(copy.contactNationalTsa, NATIONAL_CONTACT)}
                 />
             </div>
 

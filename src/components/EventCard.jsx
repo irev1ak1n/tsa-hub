@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { teamSizeLabel } from '../data/events.js';
 import { Icon } from './UI.jsx';
+import copy from '../content/ui/event-card.js';
 
 export default function EventCard({ event: e, added, onAdd, onRemove }) {
     const [expanded, setExpanded] = useState(false);
@@ -39,24 +40,19 @@ export default function EventCard({ event: e, added, onAdd, onRemove }) {
                     </p>
                     {(overflows || expanded) && (
                         <button className="event-more" onClick={() => setExpanded((v) => !v)}>
-                            {expanded ? 'Show less' : 'Show more'}
+                            {expanded ? copy.showLess : copy.showMore}
                         </button>
                     )}
                 </>
             )}
 
             <div className="foot">
-                <Link to={`/events/${e.id}`} className="btn ghost small">
-                    Details
-                </Link>
+                <Link to={`/events/${e.id}`} className="btn ghost small">{copy.details}</Link>
                 {added ? (
-                    <button className="btn navy small" onClick={onRemove}>
-                        ✓ Added (tap to remove)
-                    </button>
+                    <button className="btn navy small" onClick={onRemove}>{copy.addedTapToRemove}</button>
                 ) : (
                     <button className="btn primary small" onClick={onAdd}>
-                        <Icon name="plus" size={14} /> My events
-                    </button>
+                        <Icon name="plus" size={14} />{copy.myEvents}</button>
                 )}
             </div>
         </div>

@@ -2,6 +2,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { Icon } from '../../components/UI.jsx';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { getAboutPage } from '../../data/aboutTsa.js';
+import copy from '../../content/ui/about-tsa-page.js';
 
 function ResourceRow({ title, url }) {
     const inner = (
@@ -41,7 +42,7 @@ export default function AboutTsaPage() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{page.title}</h1>

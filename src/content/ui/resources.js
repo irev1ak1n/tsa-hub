@@ -1,0 +1,27 @@
+// Text shown by screens/resources/Resources.jsx. Bundled defaults; published CMS content replaces
+// these values at runtime (src/cms).
+export default {
+    tsaGuide: "TSA Guide",
+    resources: "Resources",
+    getQuickAnswersUnderstandThe: "Get quick answers, understand the rules, and find official TSA information.",
+    searchResources: "Search resources",
+    search: "Search",
+    aboutTsa: "About TSA",
+    events: "Events",
+    eventGuide: "Event Guide",
+    competitionRulesPreparation: "Competition Rules & Preparation",
+    competitionRequirementsUpdates: "Competition Requirements & Updates",
+    programsInitiatives: "Programs & Initiatives",
+    yourState: "Your State",
+    setYourStateToSee: "Set your state to see resources just for it.",
+    setYourState: "Set your state",
+    weDontHave: "We don’t have ",
+    resourcesYetInTheMeantime: " resources yet. In the meantime, browse the national directory of state delegations.",
+    stateDelegationsDirectory: "State Delegations Directory",
+    changeState: "Change state",
+    nationalTsa: "National TSA",
+    tsaStore: "TSA Store",
+    officialTsaStore: "Official TSA Store",
+    shopOfficialTsaApparelCompetition: "Shop official TSA apparel, competition attire, accessories, and merchandise.",
+    leadershipContacts: "Leadership & Contacts",
+};

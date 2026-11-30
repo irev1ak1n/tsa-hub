@@ -1,3 +1,5 @@
+import copy from '../content/ui/skeleton.js';
+
 export function Skeleton({ w, h, r, className = '', style }) {
     return <span aria-hidden="true" className={`sk ${className}`.trim()} style={{ width: w, height: h, borderRadius: r, ...style }} />;
 }
@@ -25,7 +27,7 @@ export function LoadError({ message, onRetry }) {
     return (
         <div className="sk-notice" role="alert">
             <span>{message}</span>
-            {onRetry && <button type="button" onClick={onRetry}>Try again</button>}
+            {onRetry && <button type="button" onClick={onRetry}>{copy.tryAgain}</button>}
         </div>
     );
 }

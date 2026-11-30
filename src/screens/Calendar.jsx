@@ -9,13 +9,14 @@ import { usePersonalCalendar } from '../hooks/usePersonalCalendar.js';
 import useToday from '../hooks/useToday.js';
 import { MonthView, YearView, WeekView, ScheduleView, ScheduleSkeleton, buildScheduleDates } from './calendar/views.jsx';
 import { DayPanel, ItemDetailsModal, ItemEditorModal } from './calendar/CalendarPanels.jsx';
+import copy from '../content/ui/calendar.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const VIEWS = [
-    { id: 'year', label: 'Year' },
-    { id: 'month', label: 'Month' },
-    { id: 'week', label: 'Week' },
-    { id: 'schedule', label: 'Schedule' },
+    { id: 'year', get label() { return copy.year; } },
+    { id: 'month', get label() { return copy.month; } },
+    { id: 'week', get label() { return copy.week; } },
+    { id: 'schedule', get label() { return copy.schedule; } },
 ];
 const VIEW_STORAGE_KEY = 'tsa-hub-calendar-view';
 
@@ -159,9 +160,9 @@ export default function Calendar() {
     return (
         <div className={`cal-page ${viewMode === 'month' ? 'cal-page--fill' : ''} ${showHelperText ? 'cal-page--has-helper' : ''}`}>
             <div className="section">
-                <div className="rs-eyebrow">Calendar</div>
+                <div className="rs-eyebrow">{copy.calendar}</div>
                 <h1 className="cal-h1">{headerLabel}</h1>
-                <p className="muted small" style={{ margin: 0 }}>Official TSA dates and your personal schedule</p>
+                <p className="muted small" style={{ margin: 0 }}>{copy.officialTsaDatesAndYour}</p>
             </div>
 
             <div className="cal-view-switcher">
@@ -179,20 +180,20 @@ export default function Calendar() {
 
             {(viewMode === 'year' || viewMode === 'month' || viewMode === 'week') && (
                 <div className="cal-nav">
-                    <button type="button" className="cal-nav-btn" onClick={goPrev} aria-label="Previous">
+                    <button type="button" className="cal-nav-btn" onClick={goPrev} aria-label={copy.previous}>
                         <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}>
                             <Icon name="chevron-right" size={20} />
                         </span>
                     </button>
-                    <button type="button" className="cal-today-btn" onClick={goToday}>Today</button>
-                    <button type="button" className="cal-nav-btn" onClick={goNext} aria-label="Next">
+                    <button type="button" className="cal-today-btn" onClick={goToday}>{copy.today}</button>
+                    <button type="button" className="cal-nav-btn" onClick={goNext} aria-label={copy.next}>
                         <Icon name="chevron-right" size={20} />
                     </button>
                 </div>
             )}
             {viewMode === 'schedule' && (
                 <div className="cal-nav">
-                    <button type="button" className="cal-today-btn" onClick={goToday} style={{ flex: 'none', padding: '0 20px' }}>Today</button>
+                    <button type="button" className="cal-today-btn" onClick={goToday} style={{ flex: 'none', padding: '0 20px' }}>{copy.today}</button>
                 </div>
             )}
 
@@ -200,7 +201,7 @@ export default function Calendar() {
                 <div className="notice" style={{ marginBottom: 12 }}>
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
-                    <button type="button" className="cal-add-inline" onClick={clearError} aria-label="Dismiss">×</button>
+                    <button type="button" className="cal-add-inline" onClick={clearError} aria-label={copy.dismiss}>×</button>
                 </div>
             )}
 
@@ -229,9 +230,7 @@ export default function Calendar() {
             )}
 
             {showHelperText && (
-                <p className="cal-helper-text muted small">
-                    You can add your own events and reminders by tapping any day or the + button. Everything you add stays saved on this device.
-                </p>
+                <p className="cal-helper-text muted small">{copy.youCanAddYourOwn}</p>
             )}
 
             {viewMode === 'week' && (
@@ -259,7 +258,7 @@ export default function Calendar() {
             )}
 
             <div className="cal-fab-anchor">
-                <button type="button" className="cal-fab" onClick={() => openCreate()} aria-label="Add event or reminder">
+                <button type="button" className="cal-fab" onClick={() => openCreate()} aria-label={copy.addEventOrReminder}>
                     <Icon name="plus" size={22} />
                 </button>
             </div>

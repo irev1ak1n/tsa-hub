@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useEventImage } from '../../data/eventImages.js';
 import { useImageLoad } from '../../hooks/useImageLoad.js';
 import { Skeleton, LoadingRegion } from '../../components/Skeleton.jsx';
+import copy from '../../content/ui/events-shared.js';
 
 // Combined division badge, MS before HS (e.g. "MS/HS").
 export function divisionLabel(divs) {
@@ -12,9 +13,9 @@ export function divisionLabel(divs) {
 // (e.g. "Dragster" vs "Dragster Design"). Map those variants to one canonical
 // group so they merge into a single MS/HS tile. `name` is what the tile shows.
 export const MERGE_GROUPS = [
-    { key: 'structural', name: 'Structural Engineering', variants: ['structural engineering', 'structural design and engineering'] },
+    { key: 'structural', get name() { return copy.structuralEngineering; }, variants: ['structural engineering', 'structural design and engineering'] },
     { key: 'dragster', name: 'Dragster', variants: ['dragster', 'dragster design'] },
-    { key: 'tech-bowl', name: 'Technology Bowl', variants: ['tech bowl', 'technology bowl'] },
+    { key: 'tech-bowl', get name() { return copy.technologyBowl; }, variants: ['tech bowl', 'technology bowl'] },
     { key: 'biotechnology', name: 'Biotechnology', variants: ['biotechnology', 'biotechnology design'] },
 ];
 
@@ -117,7 +118,7 @@ export function EventGrid({ events, animKey = '', onSelect }) {
 
 export function EventGridSkeleton({ count = 18 }) {
     return (
-        <LoadingRegion className="ev-grid" label="Loading events">
+        <LoadingRegion className="ev-grid" label={copy.loadingEvents}>
             {Array.from({ length: count }, (_, i) => (
                 <div className="ev-tile ev-tile-sk" key={i}>
                     <Skeleton className="sk-fill" />

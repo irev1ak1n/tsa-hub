@@ -7,6 +7,8 @@ import { useImageLoad } from '../hooks/useImageLoad.js';
 import { Skeleton, LoadError } from './Skeleton.jsx';
 import AddMyEventModal from './AddMyEventModal.jsx';
 import EventInfoModal from '../screens/events/EventInfoModal.jsx';
+import copy from '../content/ui/home-my-events.js';
+import { fill } from '../content/fill.js';
 
 // One saved event's card — reuses the same event data/image resolution as
 // the rest of the app (getEvent + useEventImage). Clicking it opens the
@@ -41,7 +43,7 @@ function MyEventCard({ event, onOpen, onRemove }) {
                 type="button"
                 className="myev-card-menu-btn"
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMenuOpen((m) => !m); }}
-                aria-label={`Options for ${event.name}`}
+                aria-label={fill(copy.optionsFor0, [event.name])}
                 aria-expanded={menuOpen}
             >
                 •••
@@ -51,9 +53,7 @@ function MyEventCard({ event, onOpen, onRemove }) {
                 <>
                     <div className="myev-card-menu-backdrop" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMenuOpen(false); }} />
                     <div className="myev-card-menu" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                        <button type="button" onClick={() => { setMenuOpen(false); onRemove(); }}>
-                            Remove
-                        </button>
+                        <button type="button" onClick={() => { setMenuOpen(false); onRemove(); }}>{copy.remove}</button>
                     </div>
                 </>
             )}
@@ -179,7 +179,7 @@ export default function HomeMyEvents() {
     return (
         <div className="section">
             <div className="section-head">
-                <h2>My Events</h2>
+                <h2>{copy.myEvents}</h2>
             </div>
 
             <div className={`myev-carousel${slides.length === 1 ? ' myev-carousel--empty' : ''}`}>
@@ -188,7 +188,7 @@ export default function HomeMyEvents() {
                     className="myev-arrow myev-arrow-left"
                     onClick={() => scrollToIndex(activeIndex - 1)}
                     disabled={activeIndex === 0}
-                    aria-label="Previous event"
+                    aria-label={copy.previousEvent}
                 >
                     <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}>
                         <Icon name="chevron-right" size={18} />
@@ -203,13 +203,13 @@ export default function HomeMyEvents() {
                             className={`myev-slide${i === activeIndex ? ' is-active' : ''}`}
                         >
                             {s.kind === 'pending' ? (
-                                <div className="myev-card" role="status" aria-busy="true" aria-label="Loading event">
+                                <div className="myev-card" role="status" aria-busy="true" aria-label={copy.loadingEvent}>
                                     <Skeleton className="sk-fill" />
                                 </div>
                             ) : s.kind === 'add' ? (
                                 <button type="button" className="myev-add-card" onClick={() => setAddOpen(true)}>
                                     <span className="myev-add-circle"><Icon name="plus" size={28} /></span>
-                                    <span className="myev-add-label">Add Event</span>
+                                    <span className="myev-add-label">{copy.addEvent}</span>
                                 </button>
                             ) : (
                                 <MyEventCard
@@ -227,7 +227,7 @@ export default function HomeMyEvents() {
                     className="myev-arrow myev-arrow-right"
                     onClick={() => scrollToIndex(activeIndex + 1)}
                     disabled={activeIndex === slides.length - 1}
-                    aria-label="Next event"
+                    aria-label={copy.nextEvent}
                 >
                     <Icon name="chevron-right" size={18} />
                 </button>
@@ -235,7 +235,7 @@ export default function HomeMyEvents() {
 
             {eventsError && myEvents.length > 0 && events.length === 0 && (
                 <div style={{ marginTop: 12 }}>
-                    <LoadError message="We couldn't load your saved events." onRetry={reloadEvents} />
+                    <LoadError message={copy.weCouldntLoadYourSaved} onRetry={reloadEvents} />
                 </div>
             )}
 

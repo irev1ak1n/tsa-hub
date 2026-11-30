@@ -1,6 +1,7 @@
 import { useApp } from '../../context/AppContext.jsx';
 import { getStateTsa } from '../../data/stateTsa.js';
 import { Row, StateLinkRow, BackLink } from './resourcesShared.jsx';
+import copy from '../../content/ui/student-leadership.js';
 
 export default function StudentLeadership() {
     const { prefs } = useApp();
@@ -15,28 +16,26 @@ export default function StudentLeadership() {
             <BackLink />
 
             <div className="section">
-                <h1>Student Leadership</h1>
-                <p className="muted small" style={{ margin: 0 }}>
-                    Meet the state and national student officers who lead TSA.
-                </p>
+                <h1>{copy.studentLeadership}</h1>
+                <p className="muted small" style={{ margin: 0 }}>{copy.meetTheStateAndNational}</p>
             </div>
 
-            <div className="rs-group-label">Officer teams</div>
+            <div className="rs-group-label">{copy.officerTeams}</div>
             <div className="rs-card">
                 {stateOfficerLink && (
                     <StateLinkRow
                         link={{
                             ...stateOfficerLink,
-                            title: 'State Officer Team',
-                            desc: 'Meet your state\u2019s elected student officers.',
+                            title: copy.stateOfficerTeam,
+                            desc: copy.meetYourStatesElectedStudent,
                         }}
                         onOpenContact={() => {}}
                     />
                 )}
                 <Row
                     icon="users"
-                    title="National Officer Team"
-                    desc="Meet TSA&rsquo;s elected national student officers."
+                    title={copy.nationalOfficerTeam}
+                    desc={copy.meetTsasElectedNationalStudent}
                     href="https://tsaweb.org/about/national-tsa-officers"
                 />
             </div>

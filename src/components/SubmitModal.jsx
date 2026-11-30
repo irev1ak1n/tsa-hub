@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PrivacyNote from './PrivacyNote.jsx';
 import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../utils/drafts.js';
+import copy from '../content/ui/submit-modal.js';
 
 // Shared submit modal: a textarea + submit. `onSubmit` returns { ok }.
 // Used for Send Feedback and Report Incorrect Information, from both
@@ -48,7 +49,7 @@ export default function SubmitModal({ title, hint, placeholder, doneText, onSubm
             >
                 <div className="rs-modal-head">
                     <h3>{title}</h3>
-                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rs-modal-body">
                     {status === 'done' ? (
@@ -67,19 +68,17 @@ export default function SubmitModal({ title, hint, placeholder, doneText, onSubm
                                 disabled={status === 'sending'}
                             />
                             {status === 'error' && (
-                                <p className="fb-error">Couldn&rsquo;t send right now. Please try again.</p>
+                                <p className="fb-error">{copy.couldntSendRightNowPlease}</p>
                             )}
                             <div className="fb-actions">
-                                <button type="button" className="btn ghost small" onClick={discard}>
-                                    Cancel
-                                </button>
+                                <button type="button" className="btn ghost small" onClick={discard}>{copy.cancel}</button>
                                 <button
                                     type="button"
                                     className="btn primary small"
                                     onClick={send}
                                     disabled={!text.trim() || status === 'sending'}
                                 >
-                                    {status === 'sending' ? 'Sending…' : 'Send'}
+                                    {status === 'sending' ? copy.sending : copy.send}
                                 </button>
                             </div>
                         </>

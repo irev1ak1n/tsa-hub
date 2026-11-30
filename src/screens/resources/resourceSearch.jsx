@@ -15,6 +15,7 @@ import instagramIcon from '../../assets/img/social-media/instagram.png';
 import facebookIcon from '../../assets/img/social-media/facebook.png';
 import storeIcon from '../../assets/img/store.png';
 import tsaLeadership from '../../assets/img/tsa-leadership.png';
+import copy from '../../content/ui/resource-search.js';
 
 // Inline YouTube logo (red).
 const YOUTUBE_SVG =
@@ -24,16 +25,16 @@ const YOUTUBE_SVG =
 // National TSA — official website, socials, and store. Shared by the Resources
 // page (rendered as a section) and the search index.
 export const NATIONAL_TSA = [
-    { icon: 'globe', iconColor: 'var(--ig-blue)', title: 'Official TSA Website', desc: 'National programs, competitions, membership, and announcements.', url: 'https://tsaweb.org/' },
-    { img: instagramIcon, title: 'Official TSA Instagram', desc: 'National event highlights, news, and student stories.', url: 'https://www.instagram.com/nationaltsa' },
-    { img: facebookIcon, title: 'Official TSA Facebook', desc: 'Organization updates, photos, and community news.', url: 'https://www.facebook.com/nationalTSA/' },
-    { svg: YOUTUBE_SVG, title: 'Official TSA YouTube', desc: 'Videos, conference highlights, and organization content.', url: 'https://youtube.com/@national_tsa' },
+    { icon: 'globe', iconColor: 'var(--ig-blue)', get title() { return copy.officialTsaWebsite; }, get desc() { return copy.nationalProgramsCompetitionsMembershipAnd; }, url: 'https://tsaweb.org/' },
+    { img: instagramIcon, get title() { return copy.officialTsaInstagram; }, get desc() { return copy.nationalEventHighlightsNewsAnd; }, url: 'https://www.instagram.com/nationaltsa' },
+    { img: facebookIcon, get title() { return copy.officialTsaFacebook; }, get desc() { return copy.organizationUpdatesPhotosAndCommunity; }, url: 'https://www.facebook.com/nationalTSA/' },
+    { svg: YOUTUBE_SVG, get title() { return copy.officialTsaYoutube; }, get desc() { return copy.videosConferenceHighlightsAndOrganization; }, url: 'https://youtube.com/@national_tsa' },
 ];
 
 // The two leadership navigation cards (each links to its own dedicated page).
 export const LEADERSHIP_NAV = [
-    { icon: 'help', title: 'Student Leadership', desc: 'Meet state and national student officers.', to: '/resources/student-leadership' },
-    { img: tsaLeadership, title: 'TSA Leadership & Support', desc: 'Find advisors, national leaders, and official contacts.', to: '/resources/leadership-support' },
+    { icon: 'help', get title() { return copy.studentLeadership; }, get desc() { return copy.meetStateAndNationalStudent; }, to: '/resources/student-leadership' },
+    { img: tsaLeadership, get title() { return copy.tsaLeadershipSupport; }, get desc() { return copy.findAdvisorsNationalLeadersAnd; }, to: '/resources/leadership-support' },
 ];
 
 // Extra search words per item (keyed by lowercased title).
@@ -130,15 +131,15 @@ export function buildResourceIndex(stateInfo) {
     const stateName = canonicalStateName(stateInfo);
 
     ABOUT_TSA.forEach((p) =>
-        items.push({ group: 'About TSA', title: p.title, icon: p.icon, to: `/resources/about/${p.id}` }));
+        items.push({ group: copy.aboutTsa, title: p.title, icon: p.icon, to: `/resources/about/${p.id}` }));
 
-    items.push({ group: 'Events', title: 'Event Guide', subtitle: 'Explore each competitive event’s current theme, requirements, submissions, resources, team details, and other important information.', icon: 'file-text', to: '/resources/events/themes' });
+    items.push({ group: 'Events', title: copy.eventGuide, subtitle: copy.exploreEachCompetitiveEventsCurrent, icon: 'file-text', to: '/resources/events/themes' });
 
     EVENTS.forEach((ev) => {
         items.push({
             group: 'Events',
             title: `${ev.name} Theme`,
-            subtitle: `${ev.division === 'MS' ? 'Middle School' : 'High School'} · current annual theme, problem statement, and challenge details`,
+            subtitle: `${ev.division === 'MS' ? copy.middleSchool : copy.highSchool} · current annual theme, problem statement, and challenge details`,
             icon: 'file-text',
             to: `/resources/events/${ev.id}`,
         });
@@ -154,20 +155,20 @@ export function buildResourceIndex(stateInfo) {
     });
 
     COMPETITION_RULES.forEach((cat) => {
-        items.push({ group: 'Competition Rules', title: cat.title, subtitle: cat.description, icon: cat.icon, to: `/resources/competition-rules/${cat.id}` });
+        items.push({ group: copy.competitionRules, title: cat.title, subtitle: cat.description, icon: cat.icon, to: `/resources/competition-rules/${cat.id}` });
         (cat.topics || []).forEach((t) =>
             items.push({ group: cat.title, title: t.title, subtitle: t.description, icon: 'file-text', to: `/resources/competition-rules/${cat.id}/${t.id}` }));
     });
 
     PROGRAMS.forEach((p) =>
-        items.push({ group: 'Programs & Initiatives', title: p.title, icon: p.icon, to: `/resources/programs/${p.id}` }));
+        items.push({ group: copy.programsInitiatives, title: p.title, icon: p.icon, to: `/resources/programs/${p.id}` }));
 
     COMPETITION_REQUIREMENTS.forEach((r) =>
-        items.push({ group: 'Competition Requirements & Updates', title: r.title, icon: r.icon, to: `/resources/competition-requirements/${r.id}` }));
+        items.push({ group: copy.competitionRequirementsUpdates, title: r.title, icon: r.icon, to: `/resources/competition-requirements/${r.id}` }));
 
     if (stateInfo) {
         (stateInfo.links || []).filter((l) => l.url).forEach((l) =>
-            items.push({ group: stateInfo.name || 'Your State', title: l.title, subtitle: l.desc, icon: l.icon, img: l.img, href: l.url, state: stateName, type: linkType(l, true) }));
+            items.push({ group: stateInfo.name || copy.yourState, title: l.title, subtitle: l.desc, icon: l.icon, img: l.img, href: l.url, state: stateName, type: linkType(l, true) }));
 
         // The advisor link never has a `url` (contact info opens a modal on
         // the Leadership & Support page instead), so the filter above always
@@ -176,17 +177,17 @@ export function buildResourceIndex(stateInfo) {
         // the page that actually renders the contact modal.
         const advisorLink = (stateInfo.links || []).find((l) => l.role === 'advisor');
         if (advisorLink) {
-            items.push({ group: stateInfo.name || 'Your State', title: 'State Advisor', subtitle: advisorLink.desc, icon: advisorLink.icon, state: stateName, type: 'advisor', to: '/resources/leadership-support' });
+            items.push({ group: stateInfo.name || copy.yourState, title: copy.stateAdvisor, subtitle: advisorLink.desc, icon: advisorLink.icon, state: stateName, type: 'advisor', to: '/resources/leadership-support' });
         }
     }
 
     NATIONAL_TSA.forEach((r) =>
-        items.push({ group: 'National TSA', title: r.title, subtitle: r.desc, icon: r.icon, img: r.img, svg: r.svg, iconColor: r.iconColor, href: r.url, type: linkType(r, false) }));
+        items.push({ group: copy.nationalTsa, title: r.title, subtitle: r.desc, icon: r.icon, img: r.img, svg: r.svg, iconColor: r.iconColor, href: r.url, type: linkType(r, false) }));
 
-    items.push({ group: 'TSA Store', title: 'Official TSA Store', subtitle: 'Apparel, competition attire, accessories, and merchandise.', img: storeIcon, href: 'https://tsastore.mybrightsites.com/' });
+    items.push({ group: copy.tsaStore, title: copy.officialTsaStore, subtitle: copy.apparelCompetitionAttireAccessoriesAnd, img: storeIcon, href: 'https://tsastore.mybrightsites.com/' });
 
     LEADERSHIP_NAV.forEach((n) =>
-        items.push({ group: 'Leadership & Contacts', title: n.title, subtitle: n.desc, icon: n.icon, img: n.img, to: n.to }));
+        items.push({ group: copy.leadershipContacts, title: n.title, subtitle: n.desc, icon: n.icon, img: n.img, to: n.to }));
 
     return items;
 }
@@ -351,7 +352,7 @@ export function SearchResults({ results, query, onPick }) {
     return (
         <>
             <div className="rs-group-label">
-                {results.length} result{results.length === 1 ? '' : 's'} for &ldquo;{query.trim()}&rdquo;
+                {results.length}{copy.result}{results.length === 1 ? '' : 's'}{copy.for}{query.trim()}&rdquo;
             </div>
             {results.length > 0 ? (
                 <div className="rs-card">
@@ -363,7 +364,7 @@ export function SearchResults({ results, query, onPick }) {
                 <div className="rs-card">
                     <span className="rs-row is-disabled" aria-disabled="true">
                         <span className="rs-text">
-                            <span className="rs-desc">Nothing matches your search. Try a different word.</span>
+                            <span className="rs-desc">{copy.nothingMatchesYourSearchTry}</span>
                         </span>
                     </span>
                 </div>

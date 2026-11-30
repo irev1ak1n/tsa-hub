@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { getConference2026Topic } from '../../data/conference2026.js';
+import copy from '../../content/ui/conference-topic-page.js';
+import { fill } from '../../content/fill.js';
 
 // National officer photos: src/screens/resources/conference/ -> assets/img/...
 const OFFICER_IMAGES = import.meta.glob('../../assets/img/national-officers/*.webp', { eager: true });
@@ -34,7 +36,7 @@ function Collapsible({ items }) {
             </ul>
             {items.length > preview && (
                 <button type="button" className="cf26-back-toc" onClick={() => setOpen(!open)}>
-                    {open ? 'Show less' : `Show all (${items.length})`}
+                    {open ? copy.showLess : fill(copy.showAll0, [items.length])}
                 </button>
             )}
         </>
@@ -138,7 +140,7 @@ export default function ConferenceTopicPage() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources/national-conference/2026" label="Back" />
+            <BackLink to="/resources/national-conference/2026" label={copy.back} />
 
             <div className="section">
                 <h1>{data.title}</h1>

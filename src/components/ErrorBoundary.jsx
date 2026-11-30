@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import copy from '../content/ui/error-boundary.js';
 
 // Last-resort screen so an unexpected render error shows a way out instead of
 // a blank white page. Reuses the 404 page styling.
@@ -17,12 +18,10 @@ export default class ErrorBoundary extends Component {
         if (!this.state.failed) return this.props.children;
         return (
             <div className="nf-page" role="alert">
-                <h1 className="nf-title">Something went wrong</h1>
-                <p className="nf-text">TSA Hub hit an unexpected problem. Reloading usually fixes it.</p>
+                <h1 className="nf-title">{copy.somethingWentWrong}</h1>
+                <p className="nf-text">{copy.tsaHubHitAnUnexpected}</p>
                 <div className="nf-actions">
-                    <button type="button" className="btn primary" onClick={() => window.location.assign('/')}>
-                        Reload TSA Hub
-                    </button>
+                    <button type="button" className="btn primary" onClick={() => window.location.assign('/')}>{copy.reloadTsaHub}</button>
                 </div>
             </div>
         );

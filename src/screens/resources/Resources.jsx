@@ -11,6 +11,7 @@ import { PROGRAMS } from '../../data/programs.js';
 import { Row, StateLinkRow, ContactModal, StatePicker, LEADERSHIP_ROLES } from './resourcesShared.jsx';
 import { NATIONAL_TSA, LEADERSHIP_NAV } from './resourceSearch.jsx';
 import storeIcon from '../../assets/img/store.png';
+import copy from '../../content/ui/resources.js';
 
 
 // ---------------------------------------------------------------------------
@@ -135,19 +136,19 @@ export default function Resources() {
     return (
         <>
             <div className="section">
-                <div className="rs-eyebrow">TSA Guide</div>
-                <h1 className="rs-h1">Resources</h1>
-                <p className="rs-sub">Get quick answers, understand the rules, and find official TSA information.</p>
+                <div className="rs-eyebrow">{copy.tsaGuide}</div>
+                <h1 className="rs-h1">{copy.resources}</h1>
+                <p className="rs-sub">{copy.getQuickAnswersUnderstandThe}</p>
             </div>
 
             {/* SEARCH (opens the dedicated search page) ----------------------- */}
-            <Link to="/resources/search" className="rs-search rs-search-trigger" aria-label="Search resources">
+            <Link to="/resources/search" className="rs-search rs-search-trigger" aria-label={copy.searchResources}>
                 <Icon name="search" size={18} />
-                <span className="rs-search-placeholder">Search</span>
+                <span className="rs-search-placeholder">{copy.search}</span>
             </Link>
 
             {/* ABOUT TSA ------------------------------------------------------ */}
-            <div className="rs-group-label">About TSA</div>
+            <div className="rs-group-label">{copy.aboutTsa}</div>
             <div className="rs-card">
                 {ABOUT_TSA.map((p) => (
                     <Link key={p.id} to={`/resources/about/${p.id}`} className="rs-row">
@@ -161,12 +162,12 @@ export default function Resources() {
             </div>
 
             {/* EVENTS ----------------------------------------------------------- */}
-            <div className="rs-group-label">Events</div>
+            <div className="rs-group-label">{copy.events}</div>
             <div className="rs-card">
                 <Link to="/resources/events/themes" className="rs-row">
                     <span className="rs-ico"><Icon name="file-text" size={20} /></span>
                     <span className="rs-text">
-                        <span className="rs-title">Event Guide</span>
+                        <span className="rs-title">{copy.eventGuide}</span>
                     </span>
                     <Icon name="chevron-right" size={18} />
                 </Link>
@@ -176,7 +177,7 @@ export default function Resources() {
             <NationalConferenceSection />
 
             {/* COMPETITION RULES & PREPARATION -------------------------------- */}
-            <div className="rs-group-label">Competition Rules &amp; Preparation</div>
+            <div className="rs-group-label">{copy.competitionRulesPreparation}</div>
             <div className="rs-card">
                 {rules.map((cat) => (
                     <Link key={cat.id} to={`/resources/competition-rules/${cat.id}`} className="rs-row">
@@ -190,7 +191,7 @@ export default function Resources() {
             </div>
 
             {/* COMPETITION REQUIREMENTS & UPDATES ----------------------------- */}
-            <div className="rs-group-label">Competition Requirements &amp; Updates</div>
+            <div className="rs-group-label">{copy.competitionRequirementsUpdates}</div>
             <div className="rs-card">
                 {COMPETITION_REQUIREMENTS.map((item) => (
                     <Link key={item.id} to={`/resources/competition-requirements/${item.id}`} className="rs-row">
@@ -204,7 +205,7 @@ export default function Resources() {
             </div>
 
             {/* PROGRAMS & INITIATIVES ----------------------------------------- */}
-            <div className="rs-group-label">Programs &amp; Initiatives</div>
+            <div className="rs-group-label">{copy.programsInitiatives}</div>
             <div className="rs-card">
                 {PROGRAMS.map((p) => (
                     <Link key={p.id} to={`/resources/programs/${p.id}`} className="rs-row">
@@ -218,17 +219,13 @@ export default function Resources() {
             </div>
 
             {/* YOUR STATE ---------------------------------------------------- */}
-            <div id="your-state" className="rs-group-label">{state ? (stateInfo?.name || `${state} TSA`) : 'Your State'}</div>
+            <div id="your-state" className="rs-group-label">{state ? (stateInfo?.name || `${state} TSA`) : copy.yourState}</div>
             <div className="rs-card">
                 {!state ? (
                     <div className="rs-state-prompt">
-                        <p className="rs-state-prompt-text">
-                            Set your state to see resources just for it.
-                        </p>
+                        <p className="rs-state-prompt-text">{copy.setYourStateToSee}</p>
                         <button type="button" className="rs-state-btn" onClick={() => setShowPicker(true)}>
-                            <Icon name="globe" size={18} />
-                            Set your state
-                        </button>
+                            <Icon name="globe" size={18} />{copy.setYourState}</button>
                     </div>
                 ) : (
                     <>
@@ -238,26 +235,21 @@ export default function Resources() {
                             ))
                         ) : (
                             <div className="rs-state-prompt">
-                                <p className="rs-state-prompt-text">
-                                    We don&rsquo;t have {state} resources yet. In the meantime, browse the national
-                                    directory of state delegations.
-                                </p>
+                                <p className="rs-state-prompt-text">{copy.weDontHave}{state}{copy.resourcesYetInTheMeantime}</p>
                                 <a className="rs-row" href={STATE_DIRECTORY_URL} target="_blank" rel="noreferrer">
                                     <span className="rs-ico"><Icon name="globe" size={20} /></span>
-                                    <span className="rs-text"><span className="rs-title">State Delegations Directory</span></span>
+                                    <span className="rs-text"><span className="rs-title">{copy.stateDelegationsDirectory}</span></span>
                                     <Icon name="chevron-right" size={18} />
                                 </a>
                             </div>
                         )}
-                        <button type="button" className="rs-change-state" onClick={() => setShowPicker(true)}>
-                            Change state
-                        </button>
+                        <button type="button" className="rs-change-state" onClick={() => setShowPicker(true)}>{copy.changeState}</button>
                     </>
                 )}
             </div>
 
             {/* NATIONAL TSA --------------------------------------------------- */}
-            <div className="rs-group-label">National TSA</div>
+            <div className="rs-group-label">{copy.nationalTsa}</div>
             <div className="rs-card">
                 {NATIONAL_TSA.map((row) => (
                     <Row
@@ -274,19 +266,19 @@ export default function Resources() {
             </div>
 
             {/* TSA STORE ------------------------------------------------------ */}
-            <div className="rs-group-label">TSA Store</div>
+            <div className="rs-group-label">{copy.tsaStore}</div>
             <div className="rs-card">
                 <Row
                     img={storeIcon}
                     mono
-                    title="Official TSA Store"
-                    desc="Shop official TSA apparel, competition attire, accessories, and merchandise."
+                    title={copy.officialTsaStore}
+                    desc={copy.shopOfficialTsaApparelCompetition}
                     href="https://tsastore.mybrightsites.com/"
                 />
             </div>
 
             {/* LEADERSHIP & CONTACTS (two nav cards -> dedicated pages) ------- */}
-            <div className="rs-group-label">Leadership &amp; Contacts</div>
+            <div className="rs-group-label">{copy.leadershipContacts}</div>
             <div className="rs-card">
                 {LEADERSHIP_NAV.map((item) => (
                     <Link key={item.to} to={item.to} className="rs-row">

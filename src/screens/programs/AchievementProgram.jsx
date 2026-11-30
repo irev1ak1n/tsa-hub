@@ -1,6 +1,7 @@
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { ACHIEVEMENT_PROGRAM as DATA } from '../../data/achievementProgram.js';
+import copy from '../../content/ui/achievement-program.js';
 
 function ResourceRow({ title, url }) {
     const inner = (
@@ -24,7 +25,7 @@ export default function AchievementProgram() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{title}</h1>

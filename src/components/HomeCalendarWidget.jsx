@@ -9,6 +9,7 @@ import { usePersonalCalendar } from '../hooks/usePersonalCalendar.js';
 import useToday from '../hooks/useToday.js';
 import { ItemDetailsModal, ItemEditorModal } from '../screens/calendar/CalendarPanels.jsx';
 import { Skeleton, LoadingRegion } from './Skeleton.jsx';
+import copy from '../content/ui/home-calendar-widget.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -22,7 +23,7 @@ const OFFICIAL_EVENTS = [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
 // reminder, dot carries the same color the full Calendar page uses for it.
 function DayItemRow({ item, onClick }) {
     const { bg } = resolveItemColor(item);
-    const timeLabel = item.allDay ? 'All day' : item.startTime ? formatTime(item.startTime) : '';
+    const timeLabel = item.allDay ? copy.allDay : item.startTime ? formatTime(item.startTime) : '';
     return (
         <button type="button" className="home-cal-item" onClick={onClick}>
             <span className="home-cal-item-icon" style={{ color: bg }}>
@@ -45,17 +46,17 @@ function AddChoiceSheet({ open, onClose, onChoose }) {
         <div className="rec-modal-backdrop" onClick={onClose}>
             <div className="rec-modal home-cal-choice-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="rec-modal-head">
-                    <h3 className="rec-modal-title">Add to calendar</h3>
-                    <button className="rec-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <h3 className="rec-modal-title">{copy.addToCalendar}</h3>
+                    <button className="rec-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rec-modal-body">
                     <button type="button" className="home-cal-choice-btn" onClick={() => onChoose('event')}>
                         <Icon name="cal" size={18} />
-                        <span>Add Event</span>
+                        <span>{copy.addEvent}</span>
                     </button>
                     <button type="button" className="home-cal-choice-btn" onClick={() => onChoose('reminder')}>
                         <Icon name="bell" size={18} />
-                        <span>Add Reminder</span>
+                        <span>{copy.addReminder}</span>
                     </button>
                 </div>
             </div>
@@ -161,18 +162,18 @@ export default function HomeCalendarWidget() {
                         <span className="home-cal-selected-date">
                             {MONTHS_SHORT[selectedDate.getMonth()]} {selectedDate.getDate()}
                         </span>
-                        <button type="button" className="home-cal-add-btn" onClick={() => setAddChoiceOpen(true)} aria-label="Add event or reminder">
+                        <button type="button" className="home-cal-add-btn" onClick={() => setAddChoiceOpen(true)} aria-label={copy.addEventOrReminder}>
                             <Icon name="plus" size={16} />
                         </button>
                     </div>
                     <div className="home-cal-items-list">
                         {personalLoading ? (
-                            <LoadingRegion label="Loading your calendar">
+                            <LoadingRegion label={copy.loadingYourCalendar}>
                                 <div className="home-cal-item"><Skeleton w={14} h={14} r={999} /><Skeleton w="70%" h={12} /></div>
                                 <div className="home-cal-item"><Skeleton w={14} h={14} r={999} /><Skeleton w="55%" h={12} /></div>
                             </LoadingRegion>
                         ) : selectedItems.length === 0 ? (
-                            <p className="home-cal-empty">No events or reminders for this day.</p>
+                            <p className="home-cal-empty">{copy.noEventsOrRemindersFor}</p>
                         ) : (
                             selectedItems.map((item) => (
                                 <DayItemRow key={item.id} item={item} onClick={() => setOpenItemId(item.id)} />

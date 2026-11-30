@@ -41,11 +41,9 @@ import NotFound from './screens/NotFound.jsx';
 import Help from './screens/help/Help.jsx';
 import HelpArticle from './screens/help/HelpArticle.jsx';
 
-export default function App() {
+// The route table on its own, so tests can render any page in a static router.
+export function AppRoutes() {
     return (
-        <ErrorBoundary>
-        <AppProvider>
-            <BrowserRouter>
                 <Routes>
                     <Route element={<Layout />}>
                         <Route path="/" element={<Dashboard />} />
@@ -95,6 +93,15 @@ export default function App() {
                         <Route path="*" element={<NotFound />} />
                     </Route>
                 </Routes>
+    );
+}
+
+export default function App() {
+    return (
+        <ErrorBoundary>
+        <AppProvider>
+            <BrowserRouter>
+                <AppRoutes />
             </BrowserRouter>
         </AppProvider>
         </ErrorBoundary>

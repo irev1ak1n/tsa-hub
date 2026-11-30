@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { BackLink } from './resourcesShared.jsx';
 import { getCompetitionRequirement } from '../../data/competitionRequirements.js';
+import copy from '../../content/ui/competition-requirement-page.js';
 
 // Render one paragraph: a plain string, or an array of spans where each span
 // is a string, { b: 'bold' }, or { link: 'text', url }.
@@ -107,11 +108,9 @@ export default function CompetitionRequirementPage() {
             <>
                 <BackLink to="/resources" />
                 <div className="section">
-                    <h1>Not found</h1>
+                    <h1>{copy.notFound}</h1>
                 </div>
-                <p className="muted small" style={{ margin: 0 }}>
-                    We couldn&rsquo;t find that page.
-                </p>
+                <p className="muted small" style={{ margin: 0 }}>{copy.weCouldntFindThatPage}</p>
             </>
         );
     }
@@ -133,9 +132,7 @@ export default function CompetitionRequirementPage() {
             {hasTables && <Tables item={item} />}
             {hasSections && <TextSections sections={item.sections} />}
             {!hasTables && !hasSections && (
-                <p className="muted small" style={{ margin: 0 }}>
-                    This section is coming soon.
-                </p>
+                <p className="muted small" style={{ margin: 0 }}>{copy.thisSectionIsComingSoon}</p>
             )}
         </>
     );

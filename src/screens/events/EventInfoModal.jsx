@@ -4,33 +4,35 @@ import { COMPETITION_REQUIREMENTS } from '../../data/competitionRequirements.js'
 import { EVENT_THEMES, hasFullDetails } from '../../data/eventThemes.js';
 import { getRelatedEvents } from '../../data/eventDetailAdapter.js';
 import { Icon } from '../../components/UI.jsx';
+import copy from '../../content/ui/event-info-modal.js';
+import { fill } from '../../content/fill.js';
 
 const CAREER_LABELS = {
-    software: 'Software & App Development',
-    'data-science': 'AI, Data & Analytics',
-    cybersecurity: 'Cybersecurity & IT',
-    robotics: 'Robotics & Automation',
-    aerospace: 'Aerospace & Aviation',
-    'mechanical-eng': 'Mechanical & Electrical Engineering',
-    'civil-eng': 'Civil Engineering & Architecture',
-    manufacturing: 'Manufacturing & Product Design',
-    transportation: 'Transportation & Automotive',
-    'game-dev': 'Game Development & Interactive Media',
-    design: 'Web & Graphic Design',
-    'media-film': 'Film, Video & Audio Production',
-    fashion: 'Fashion & Apparel Design',
-    marketing: 'Marketing & Advertising',
-    business: 'Business & Leadership',
-    education: 'Education & Communications',
-    medicine: 'Medicine & Healthcare',
-    biotech: 'Biotechnology & Life Sciences',
-    'research-science': 'Science & Research',
-    government: 'Government & Public Safety',
-    ai: 'AI, Data & Analytics',
-    'electrical-eng': 'Mechanical & Electrical Engineering',
-    architecture: 'Civil Engineering & Architecture',
-    'web-dev': 'Web & Graphic Design',
-    'product-design': 'Manufacturing & Product Design',
+    get software() { return copy.softwareAppDevelopment; },
+    get 'data-science'() { return copy.aiDataAnalytics; },
+    get cybersecurity() { return copy.cybersecurityIt; },
+    get robotics() { return copy.roboticsAutomation; },
+    get aerospace() { return copy.aerospaceAviation; },
+    get 'mechanical-eng'() { return copy.mechanicalElectricalEngineering; },
+    get 'civil-eng'() { return copy.civilEngineeringArchitecture; },
+    get manufacturing() { return copy.manufacturingProductDesign; },
+    get transportation() { return copy.transportationAutomotive; },
+    get 'game-dev'() { return copy.gameDevelopmentInteractiveMedia; },
+    get design() { return copy.webGraphicDesign; },
+    get 'media-film'() { return copy.filmVideoAudioProduction; },
+    get fashion() { return copy.fashionApparelDesign; },
+    get marketing() { return copy.marketingAdvertising; },
+    get business() { return copy.businessLeadership; },
+    get education() { return copy.educationCommunications; },
+    get medicine() { return copy.medicineHealthcare; },
+    get biotech() { return copy.biotechnologyLifeSciences; },
+    get 'research-science'() { return copy.scienceResearch; },
+    get government() { return copy.governmentPublicSafety; },
+    get ai() { return copy.aiDataAnalytics; },
+    get 'electrical-eng'() { return copy.mechanicalElectricalEngineering; },
+    get architecture() { return copy.civilEngineeringArchitecture; },
+    get 'web-dev'() { return copy.webGraphicDesign; },
+    get 'product-design'() { return copy.manufacturingProductDesign; },
 };
 
 function fmtSize(ts) {
@@ -44,13 +46,13 @@ function teamSizeText(el) {
     if (!el) return 'Varies';
     const ts = fmtSize(el.teamSize);
     if (el.individualOk && (ts == null || ts === '1')) {
-        return ts && ts !== '1' ? `Solo or up to ${ts}` : 'Individual';
+        return ts && ts !== '1' ? fill(copy.soloOrUpTo0, [ts]) : 'Individual';
     }
     if (ts && el.individualOk) return `${ts} (or solo)`;
     if (ts === '1') return 'Individual';
-    if (ts) return `Team of ${ts}`;
-    if (el.individualOk) return 'Team or solo';
-    return 'Team event';
+    if (ts) return fill(copy.teamOf0, [ts]);
+    if (el.individualOk) return copy.teamOrSolo;
+    return copy.teamEvent;
 }
 
 function normName(s) {
@@ -60,7 +62,7 @@ function normName(s) {
 function preconferenceText(eventName, division) {
     const page = COMPETITION_REQUIREMENTS.find((r) => r.id === 'preconference-submissions');
     if (!page || !page.tables) return 'None';
-    const wantHeading = division === 'HS' ? 'High School' : 'Middle School';
+    const wantHeading = division === 'HS' ? copy.highSchool : copy.middleSchool;
     const table = page.tables.find((t) => t.heading === wantHeading);
     if (!table) return 'None';
     const target = normName(eventName);
@@ -85,7 +87,7 @@ function preconferenceText(eventName, division) {
 function needsStateAdvisorApproval(eventName, division) {
     const page = COMPETITION_REQUIREMENTS.find((r) => r.id === 'state-advisor-approval-events');
     if (!page || !page.tables) return false;
-    const wantHeading = division === 'HS' ? 'High School' : 'Middle School';
+    const wantHeading = division === 'HS' ? copy.highSchool : copy.middleSchool;
     const table = page.tables.find((t) => t.heading === wantHeading);
     if (!table) return false;
     const target = normName(eventName);
@@ -136,7 +138,7 @@ function ThemeBlock({ theme, onOpenPage }) {
     return (
         <div className="eth-theme-block">
             {noTheme ? (
-                <p className="eth-theme-no-theme">No theme or problem has been published by National TSA for the 2026-2027 season.</p>
+                <p className="eth-theme-no-theme">{copy.noThemeOrProblemHas}</p>
             ) : (
                 <>
                     {headline && <div className="eth-modal-headline">{headline}</div>}
@@ -144,7 +146,7 @@ function ThemeBlock({ theme, onOpenPage }) {
                     {showAccessBtn && (
                         <button type="button" className="eth-access-btn" onClick={() => onOpenPage(theme._id)}>
                             <Icon name="file-text" size={15} />
-                            <span>Access full details</span>
+                            <span>{copy.accessFullDetails}</span>
                             <Icon name="chevron-right" size={15} />
                         </button>
                     )}
@@ -180,14 +182,14 @@ export default function EventInfoModal({ event, onClose }) {
             <div className="rec-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="rec-modal-head">
                     <h3 className="rec-modal-title">{event.name}</h3>
-                    <button className="rec-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <button className="rec-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rec-modal-body">
 
                     {/* Description */}
                     {overview && (
                         <div className="rec-modal-section" style={{ marginTop: 0 }}>
-                            <div className="rec-modal-section-title">Description</div>
+                            <div className="rec-modal-section-title">{copy.description}</div>
                             <p className="rec-modal-desc" style={{ margin: 0 }}>{overview}</p>
                         </div>
                     )}
@@ -195,12 +197,12 @@ export default function EventInfoModal({ event, onClose }) {
                     {/* Theme & Problem — one or two divisions */}
                     {themes.length > 0 && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Theme &amp; Problem</div>
+                            <div className="rec-modal-section-title">{copy.themeProblem}</div>
                             <div>
                                 {themes.map((theme) => (
                                     <div key={theme._id} className="eth-theme-block">
                                         {multiDiv && (
-                                            <div className="eth-div-label">{theme.division === 'HS' ? 'High School' : 'Middle School'}</div>
+                                            <div className="eth-div-label">{theme.division === 'HS' ? copy.highSchool : copy.middleSchool}</div>
                                         )}
                                         <ThemeBlock theme={theme} onOpenPage={openThemePage} />
                                     </div>
@@ -211,22 +213,22 @@ export default function EventInfoModal({ event, onClose }) {
 
                     {/* Facts */}
                     <div className="rec-fact">
-                        <span className="rec-fact-label">Team Size</span>
+                        <span className="rec-fact-label">{copy.teamSize}</span>
                         <span className="rec-fact-value">{teamSizeText(el)}</span>
                     </div>
                     <div className="rec-fact">
-                        <span className="rec-fact-label">Preconference Submission</span>
+                        <span className="rec-fact-label">{copy.preconferenceSubmission}</span>
                         <span className="rec-fact-value">{preconferenceText(event.name, event.division)}</span>
                     </div>
                     <div className="rec-fact">
-                        <span className="rec-fact-label">State Advisor Approval</span>
-                        <span className="rec-fact-value">{needsStateAdvisorApproval(event.name, event.division) ? 'Yes' : 'No'}</span>
+                        <span className="rec-fact-label">{copy.stateAdvisorApproval}</span>
+                        <span className="rec-fact-value">{needsStateAdvisorApproval(event.name, event.division) ? copy.yes : copy.no}</span>
                     </div>
 
                     {/* Related Careers */}
                     {relatedCareers.length > 0 && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Related Careers</div>
+                            <div className="rec-modal-section-title">{copy.relatedCareers}</div>
                             <div className="rec-tags">
                                 {relatedCareers.map((c) => <span className="rec-tag" key={c}>{c}</span>)}
                             </div>
@@ -236,7 +238,7 @@ export default function EventInfoModal({ event, onClose }) {
                     {/* Related Events */}
                     {related.length > 0 && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Related Events</div>
+                            <div className="rec-modal-section-title">{copy.relatedEvents}</div>
                             <div className="rec-tags">
                                 {related.map((r) => (
                                     <Link to={`/resources/events/${r.id}`} className="rec-tag rec-tag-link" key={r.id} onClick={onClose}>{r.name}</Link>

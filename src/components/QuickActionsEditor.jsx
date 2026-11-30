@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from './UI.jsx';
 import { RowIcon } from '../screens/resources/resourcesShared.jsx';
 import { QUICK_ACTIONS_REGISTRY, DEFAULT_QUICK_ACTION_IDS, MAX_QUICK_ACTIONS, getQuickAction } from '../data/quickActions.js';
+import copy from '../content/ui/quick-actions-editor.js';
 
 // Customize which actions appear in Home's 3x3 Quick Actions grid. Every
 // selectable action here comes from the same registry Dashboard renders
@@ -55,16 +56,16 @@ export default function QuickActionsEditor({ selectedIds, onSave, onClose }) {
                 className="rs-modal qae-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Customize Quick Actions"
+                aria-label={copy.customizeQuickActions}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="rs-modal-head">
-                    <h3>Customize Quick Actions</h3>
-                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <h3>{copy.customizeQuickActions}</h3>
+                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
 
                 <div className="rs-modal-body qae-body">
-                    <p className="qae-count">{draft.length} / {MAX_QUICK_ACTIONS} selected</p>
+                    <p className="qae-count">{draft.length} / {MAX_QUICK_ACTIONS}{copy.selected}</p>
 
                     {selectedActions.length > 0 && (
                         <div className="qae-selected-list">
@@ -104,10 +105,10 @@ export default function QuickActionsEditor({ selectedIds, onSave, onClose }) {
                         <Icon name="search" size={16} />
                         <input
                             className="rs-search-input"
-                            placeholder="Search actions"
+                            placeholder={copy.searchActions}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            aria-label="Search actions"
+                            aria-label={copy.searchActions}
                         />
                     </div>
 
@@ -130,13 +131,13 @@ export default function QuickActionsEditor({ selectedIds, onSave, onClose }) {
                                 </button>
                             );
                         })}
-                        {filtered.length === 0 && <p className="rs-state-empty">No actions match your search.</p>}
+                        {filtered.length === 0 && <p className="rs-state-empty">{copy.noActionsMatchYourSearch}</p>}
                     </div>
                 </div>
 
                 <div className="qae-footer">
-                    <button type="button" className="rs-change-state" onClick={reset}>Reset to default</button>
-                    <button type="button" className="btn primary small" onClick={save}>Save</button>
+                    <button type="button" className="rs-change-state" onClick={reset}>{copy.resetToDefault}</button>
+                    <button type="button" className="btn primary small" onClick={save}>{copy.save}</button>
                 </div>
             </div>
         </div>

@@ -11,6 +11,8 @@ import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../../utils/dra
 import { isNativeApp } from '../../native/platform.js';
 import { addEvent as addToDeviceCalendar } from '../../services/deviceCalendarService.js';
 import { safeHttpUrl } from '../../utils/safeUrl.js';
+import copy from '../../content/ui/calendar-panels.js';
+import { fill } from '../../content/fill.js';
 
 const WEEKDAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -29,7 +31,7 @@ function formatDateRange(item) {
         label += ` · ${formatTime(item.startTime)}`;
         if (item.endTime) label += ` - ${formatTime(item.endTime)}`;
     } else if (item.allDay) {
-        label += ' · All day';
+        label += copy.allDay;
     }
     return label;
 }
@@ -49,21 +51,20 @@ export function DayPanel({ date, items, onClose, onOpenItem, onAdd }) {
                         <div className="cal-panel-weekday">{WEEKDAYS_FULL[date.getDay()]}</div>
                         <h3 className="rec-modal-title">{MONTHS[date.getMonth()]} {date.getDate()}, {date.getFullYear()}</h3>
                     </div>
-                    <button className="rec-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <button className="rec-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
 
                 <div className="rec-modal-body">
                     <button type="button" className="cal-add-btn" onClick={onAdd}>
-                        <Icon name="plus" size={14} /> Add for this day
-                    </button>
+                        <Icon name="plus" size={14} />{copy.addForThisDay}</button>
 
                     {items.length === 0 && (
-                        <p className="cal-empty" style={{ marginTop: 14 }}>Nothing scheduled for this day.</p>
+                        <p className="cal-empty" style={{ marginTop: 14 }}>{copy.nothingScheduledForThisDay}</p>
                     )}
 
                     {official.length > 0 && (
                         <div className="cal-panel-group">
-                            <div className="cal-panel-group-title">Official TSA</div>
+                            <div className="cal-panel-group-title">{copy.officialTsa}</div>
                             {official.map((it) => (
                                 <ItemRow key={it.id} item={it} onClick={() => onOpenItem(it)} />
                             ))}
@@ -71,7 +72,7 @@ export function DayPanel({ date, items, onClose, onOpenItem, onAdd }) {
                     )}
                     {personal.length > 0 && (
                         <div className="cal-panel-group">
-                            <div className="cal-panel-group-title">Personal</div>
+                            <div className="cal-panel-group-title">{copy.personal}</div>
                             {personal.map((it) => (
                                 <ItemRow key={it.id} item={it} onClick={() => onOpenItem(it)} />
                             ))}
@@ -79,7 +80,7 @@ export function DayPanel({ date, items, onClose, onOpenItem, onAdd }) {
                     )}
                     {reminders.length > 0 && (
                         <div className="cal-panel-group">
-                            <div className="cal-panel-group-title">Reminders</div>
+                            <div className="cal-panel-group-title">{copy.reminders}</div>
                             {reminders.map((it) => (
                                 <ItemRow key={it.id} item={it} onClick={() => onOpenItem(it)} />
                             ))}
@@ -93,7 +94,7 @@ export function DayPanel({ date, items, onClose, onOpenItem, onAdd }) {
 
 function ItemRow({ item, onClick }) {
     const { bg } = resolveItemColor(item);
-    const timeLabel = item.allDay ? 'All day' : item.startTime ? `${formatTime(item.startTime)}${item.endTime ? ` - ${formatTime(item.endTime)}` : ''}` : '';
+    const timeLabel = item.allDay ? copy.allDay2 : item.startTime ? `${formatTime(item.startTime)}${item.endTime ? ` - ${formatTime(item.endTime)}` : ''}` : '';
     return (
         <button type="button" className={`cal-item-row ${item.completed ? 'is-completed' : ''}`} onClick={onClick}>
             <span className="cal-item-row-dot" style={{ background: bg }} />
@@ -123,7 +124,7 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
         setAddingToCalendar(true);
         const result = await addToDeviceCalendar(item);
         setAddingToCalendar(false);
-        setCalendarNote(result.ok ? 'Calendar file downloaded. Open it to add this to your calendar app.' : "Couldn't create a calendar file for this item.");
+        setCalendarNote(result.ok ? copy.calendarFileDownloadedOpenIt : copy.couldntCreateACalendarFile);
     }
 
     return (
@@ -134,54 +135,54 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
                         <span className="cal-title-dot" style={{ background: bg }} />
                         {item.title}
                     </h3>
-                    <button className="rec-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <button className="rec-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rec-modal-body">
                     <div className="rec-modal-section" style={{ marginTop: 0 }}>
                         <div className="rec-fact">
-                            <span className="rec-fact-label">Date</span>
+                            <span className="rec-fact-label">{copy.date}</span>
                             <span className="rec-fact-value">{formatDateRange(item)}</span>
                         </div>
                         <div className="rec-fact">
-                            <span className="rec-fact-label">Type</span>
+                            <span className="rec-fact-label">{copy.type}</span>
                             <span className="rec-fact-value">{KIND_LABEL[item.kind]}{item.category ? ` · ${item.category}` : ''}</span>
                         </div>
                         {item.location && (
                             <div className="rec-fact">
-                                <span className="rec-fact-label">Location</span>
+                                <span className="rec-fact-label">{copy.location}</span>
                                 <span className="rec-fact-value">{item.location}</span>
                             </div>
                         )}
                         {item.kind === 'personal-reminder' && (
                             <div className="rec-fact">
-                                <span className="rec-fact-label">Status</span>
-                                <span className="rec-fact-value">{item.completed ? 'Completed' : 'Not completed'}</span>
+                                <span className="rec-fact-label">{copy.status}</span>
+                                <span className="rec-fact-value">{item.completed ? copy.completed : copy.notCompleted}</span>
                             </div>
                         )}
                         {item.kind !== 'official' && item.reminder?.enabled && (
                             <div className="rec-fact">
-                                <span className="rec-fact-label">Reminder</span>
-                                <span className="rec-fact-value">{reminderLabel(item.reminder.minutesBefore) || 'On'}</span>
+                                <span className="rec-fact-label">{copy.reminder}</span>
+                                <span className="rec-fact-value">{reminderLabel(item.reminder.minutesBefore) || copy.on}</span>
                             </div>
                         )}
                     </div>
 
                     {item.description && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">{item.kind === 'official' ? 'Description' : 'Notes'}</div>
+                            <div className="rec-modal-section-title">{item.kind === 'official' ? copy.description : copy.notes}</div>
                             <p className="rec-modal-desc" style={{ margin: 0 }}>{item.description}</p>
                         </div>
                     )}
 
                     {item.kind === 'official' && safeHttpUrl(item.sourceUrl) && (() => {
-                        const provider = item.raw?.source?.provider || 'National TSA';
+                        const provider = item.raw?.source?.provider || copy.nationalTsa;
                         return (
                             <div className="rec-modal-section">
-                                <div className="rec-modal-section-title">Official Resources</div>
+                                <div className="rec-modal-section-title">{copy.officialResources}</div>
                                 <a href={safeHttpUrl(item.sourceUrl)} target="_blank" rel="noreferrer" className="eth-resource-row">
                                     <span className="eth-resource-ico"><Icon name="external-link" size={14} /></span>
                                     <span className="eth-resource-text">
-                                        <span className="eth-resource-title">{`View on ${provider}`}</span>
+                                        <span className="eth-resource-title">{fill(copy.viewOn0, [provider])}</span>
                                         <span className="eth-resource-label">{provider}</span>
                                     </span>
                                     <Icon name="external-link" size={14} />
@@ -200,8 +201,7 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
 
                     <div className="rec-modal-section">
                         <button type="button" className="btn ghost" onClick={handleAddToDeviceCalendar} disabled={addingToCalendar}>
-                            <Icon name="download" size={15} /> Add to device calendar
-                        </button>
+                            <Icon name="download" size={15} />{copy.addToDeviceCalendar}</button>
                         {calendarNote && <p className="cal-inline-note">{calendarNote}</p>}
                     </div>
 
@@ -209,21 +209,18 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
                         <div className="cal-modal-actions">
                             {item.kind === 'personal-reminder' && (
                                 <button type="button" className="btn ghost" onClick={() => onToggleComplete(item)}>
-                                    <Icon name="check" size={15} /> {item.completed ? 'Mark incomplete' : 'Mark complete'}
+                                    <Icon name="check" size={15} /> {item.completed ? copy.markIncomplete : copy.markComplete}
                                 </button>
                             )}
                             <button type="button" className="btn ghost" onClick={() => onEdit(item)}>
-                                <Icon name="edit" size={15} /> Edit
-                            </button>
+                                <Icon name="edit" size={15} />{copy.edit}</button>
                             {!confirmingDelete ? (
                                 <button type="button" className="btn ghost cal-danger" onClick={() => setConfirmingDelete(true)}>
-                                    <Icon name="trash" size={15} /> Delete
-                                </button>
+                                    <Icon name="trash" size={15} />{copy.delete}</button>
                             ) : (
-                                <span className="cal-confirm-delete">
-                                    Delete this {item.kind === 'personal-reminder' ? 'reminder' : 'event'}?
-                                    <button type="button" className="btn ghost" onClick={() => setConfirmingDelete(false)}>Cancel</button>
-                                    <button type="button" className="btn ghost cal-danger" onClick={() => onDelete(item)}>Delete</button>
+                                <span className="cal-confirm-delete">{copy.deleteThis}{item.kind === 'personal-reminder' ? 'reminder' : 'event'}?
+                                    <button type="button" className="btn ghost" onClick={() => setConfirmingDelete(false)}>{copy.cancel}</button>
+                                    <button type="button" className="btn ghost cal-danger" onClick={() => onDelete(item)}>{copy.delete2}</button>
                                 </span>
                             )}
                         </div>
@@ -261,24 +258,24 @@ function OfficialReminderControl({ existing, onSet, onRemove }) {
 
     return (
         <div className="rec-modal-section">
-            <div className="rec-modal-section-title">Personal reminder</div>
+            <div className="rec-modal-section-title">{copy.personalReminder}</div>
             {existing ? (
                 <div className="cal-official-reminder">
-                    <span>Reminder set for {reminderLabel(existing.reminder.minutesBefore) || 'on'}.</span>
-                    <button type="button" className="btn ghost" onClick={onRemove}>Remove</button>
+                    <span>{copy.reminderSetFor}{reminderLabel(existing.reminder.minutesBefore) || 'on'}.</span>
+                    <button type="button" className="btn ghost" onClick={onRemove}>{copy.remove}</button>
                 </div>
             ) : (
                 <div className="cal-official-reminder">
-                    <select value={minutesBefore} onChange={(e) => setMinutesBefore(Number(e.target.value))} aria-label="Remind me">
+                    <select value={minutesBefore} onChange={(e) => setMinutesBefore(Number(e.target.value))} aria-label={copy.remindMe}>
                         {OFFICIAL_REMINDER_OPTIONS.map((o) => <option key={o.id} value={o.minutesBefore}>{o.label}</option>)}
                     </select>
-                    <button type="button" className="btn ghost" onClick={handleSet}>Remind me</button>
+                    <button type="button" className="btn ghost" onClick={handleSet}>{copy.remindMe}</button>
                 </div>
             )}
             {status === 'denied' && <p className="cal-inline-note">
                     {isNativeApp()
-                        ? "Notifications are turned off for TSA Hub, so this reminder is saved but won't alert you. Turn them on in Settings > Notifications > TSA Hub."
-                        : "Notifications are blocked for this site, so this reminder is saved but won't be able to alert you here. Allow notifications in your browser's site settings to change that."}
+                        ? copy.notificationsAreTurnedOffFor
+                        : copy.notificationsAreBlockedForThis}
                 </p>}
         </div>
     );
@@ -331,7 +328,7 @@ function draftFromItem(raw) {
 function ColorPicker({ value, onChange }) {
     return (
         <div className="cal-field">
-            <span>Event color</span>
+            <span>{copy.eventColor}</span>
             <div className="cal-color-row">
                 {PRESET_EVENT_COLORS.map((c) => (
                     <button
@@ -344,8 +341,8 @@ function ColorPicker({ value, onChange }) {
                         title={c.label}
                     />
                 ))}
-                <label className="cal-swatch cal-swatch-custom" style={{ background: value }} title="Custom color">
-                    <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Custom color" />
+                <label className="cal-swatch cal-swatch-custom" style={{ background: value }} title={copy.customColor}>
+                    <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={copy.customColor} />
                 </label>
             </div>
         </div>
@@ -374,30 +371,30 @@ function ReminderField({ reminder, onChange }) {
     return (
         <div className="cal-field">
             <label className="cal-field">
-                <span>Reminder</span>
+                <span>{copy.reminder}</span>
                 <select value={selectValue} onChange={(e) => handleChange(e.target.value)}>
-                    <option value="none">No reminder</option>
+                    <option value="none">{copy.noReminder}</option>
                     {REMINDER_OPTIONS.map((o) => <option key={o.id} value={o.minutesBefore}>{o.label}</option>)}
                 </select>
             </label>
             {reminder.enabled && status === 'default' && notificationsSupported() && (
-                <p className="cal-inline-note">Allow notifications so TSA Hub can remind you before your events.</p>
+                <p className="cal-inline-note">{copy.allowNotificationsSoTsaHub}</p>
             )}
             {reminder.enabled && status === 'denied' && (
                 <p className="cal-inline-note">
                     {isNativeApp()
-                        ? "Notifications are turned off for TSA Hub, so this reminder is saved but won't alert you. Turn them on in Settings > Notifications > TSA Hub."
-                        : "Notifications are blocked for this site, so this reminder is saved but won't be able to alert you here. Allow notifications in your browser's site settings to change that."}
+                        ? copy.notificationsAreTurnedOffFor
+                        : copy.notificationsAreBlockedForThis}
                 </p>
             )}
             {reminder.enabled && !notificationsSupported() && (
-                <p className="cal-inline-note">This browser doesn't support notifications, so this reminder is saved but won't alert you here.</p>
+                <p className="cal-inline-note">{copy.thisBrowserDoesntSupportNotifications}</p>
             )}
             {reminder.enabled && status === 'granted' && (
                 <p className="cal-inline-note">
                     {isNativeApp()
-                        ? "You'll get a notification at that time, even if TSA Hub is closed."
-                        : "While TSA Hub is open in this tab, you'll get a notification at that time. The TSA Hub iOS app can remind you even when it's closed."}
+                        ? copy.youllGetANotificationAt
+                        : copy.whileTsaHubIsOpen}
                 </p>
             )}
         </div>
@@ -450,13 +447,13 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
     }
 
     function validate() {
-        if (!draft.title.trim()) return 'Give it a title.';
-        if (!draft.startDate) return 'Pick a start date.';
+        if (!draft.title.trim()) return copy.giveItATitle;
+        if (!draft.startDate) return copy.pickAStartDate;
         const end = draft.endDate || draft.startDate;
-        if (end < draft.startDate) return 'End date can\'t be before the start date.';
+        if (end < draft.startDate) return copy.endDateCantBeBefore;
         if (draft.type === 'event' && !draft.allDay) {
-            if (!draft.startTime || !draft.endTime) return 'Set a start and end time, or switch to all day.';
-            if (end === draft.startDate && draft.endTime <= draft.startTime) return 'End time must be after start time.';
+            if (!draft.startTime || !draft.endTime) return copy.setAStartAndEnd;
+            if (end === draft.startDate && draft.endTime <= draft.startTime) return copy.endTimeMustBeAfter;
         }
         return '';
     }
@@ -477,7 +474,7 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
             await onSave(clean);
             clearDraft('calendar');
         } catch {
-            setErr('Couldn\u2019t save this. Your changes are still here, so try again.');
+            setErr(copy.couldntSaveThisYourChanges);
         } finally {
             saving.current = false;
         }
@@ -487,43 +484,43 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
         <div className="rec-modal-backdrop" onClick={onCancel}>
             <div className="rec-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="rec-modal-head">
-                    <h3 className="rec-modal-title">{editing ? 'Edit' : 'New'} {draft.type === 'reminder' ? 'reminder' : 'event'}</h3>
-                    <button className="rec-modal-close" onClick={onCancel} aria-label="Close">×</button>
+                    <h3 className="rec-modal-title">{editing ? copy.edit2 : copy.new} {draft.type === 'reminder' ? 'reminder' : 'event'}</h3>
+                    <button className="rec-modal-close" onClick={onCancel} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rec-modal-body">
                     {!editing && (
                         <div className="cal-segmented">
-                            <button type="button" className={draft.type === 'event' ? 'is-active' : ''} onClick={() => set({ type: 'event', allDay: true })}>Event</button>
-                            <button type="button" className={draft.type === 'reminder' ? 'is-active' : ''} onClick={() => set({ type: 'reminder', allDay: false })}>Reminder</button>
+                            <button type="button" className={draft.type === 'event' ? 'is-active' : ''} onClick={() => set({ type: 'event', allDay: true })}>{copy.event}</button>
+                            <button type="button" className={draft.type === 'reminder' ? 'is-active' : ''} onClick={() => set({ type: 'reminder', allDay: false })}>{copy.reminder}</button>
                         </div>
                     )}
 
                     <label className="cal-field">
-                        <span>Title</span>
+                        <span>{copy.title}</span>
                         <input
                             type="text"
                             value={draft.title}
                             onChange={(e) => set({ title: e.target.value })}
-                            placeholder={draft.type === 'reminder' ? 'e.g. Finish presentation' : 'e.g. Team meeting'}
+                            placeholder={draft.type === 'reminder' ? copy.eGFinishPresentation : copy.eGTeamMeeting}
                             autoFocus
                         />
                     </label>
 
                     {draft.type === 'event' && (
                         <label className="cal-field cal-field-row">
-                            <span>All day</span>
+                            <span>{copy.allDay2}</span>
                             <input type="checkbox" checked={draft.allDay} onChange={(e) => set({ allDay: e.target.checked })} />
                         </label>
                     )}
 
                     <div className="cal-field-grid">
                         <label className="cal-field">
-                            <span>Start date</span>
+                            <span>{copy.startDate}</span>
                             <input type="date" value={draft.startDate} onChange={(e) => set({ startDate: e.target.value, endDate: draft.endDate < e.target.value ? e.target.value : draft.endDate })} />
                         </label>
                         {draft.type === 'event' && (
                             <label className="cal-field">
-                                <span>End date</span>
+                                <span>{copy.endDate}</span>
                                 <input type="date" value={draft.endDate} min={draft.startDate} onChange={(e) => set({ endDate: e.target.value })} />
                             </label>
                         )}
@@ -532,11 +529,11 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
                     {draft.type === 'event' && !draft.allDay && (
                         <div className="cal-field-grid">
                             <label className="cal-field">
-                                <span>Start time</span>
+                                <span>{copy.startTime}</span>
                                 <input type="time" value={draft.startTime} onChange={(e) => set({ startTime: e.target.value })} />
                             </label>
                             <label className="cal-field">
-                                <span>End time</span>
+                                <span>{copy.endTime}</span>
                                 <input type="time" value={draft.endTime} onChange={(e) => set({ endTime: e.target.value })} />
                             </label>
                         </div>
@@ -544,7 +541,7 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
 
                     {draft.type === 'reminder' && (
                         <label className="cal-field">
-                            <span>Time (optional)</span>
+                            <span>{copy.timeOptional}</span>
                             <input type="time" value={draft.startTime} onChange={(e) => set({ startTime: e.target.value })} />
                         </label>
                     )}
@@ -556,13 +553,13 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
 
                     {draft.type === 'event' && (
                         <label className="cal-field">
-                            <span>Location (optional)</span>
-                            <input type="text" value={draft.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Room 204" />
+                            <span>{copy.locationOptional}</span>
+                            <input type="text" value={draft.location} onChange={(e) => set({ location: e.target.value })} placeholder={copy.eGRoom204} />
                         </label>
                     )}
 
                     <label className="cal-field">
-                        <span>Notes (optional)</span>
+                        <span>{copy.notesOptional}</span>
                         <textarea rows={3} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
                     </label>
 
@@ -572,7 +569,7 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
 
                     {editing && draft.type === 'reminder' && (
                         <label className="cal-field cal-field-row">
-                            <span>Completed</span>
+                            <span>{copy.completed}</span>
                             <input type="checkbox" checked={draft.completed} onChange={(e) => set({ completed: e.target.checked })} />
                         </label>
                     )}
@@ -580,8 +577,8 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
                     {err && <p className="cal-form-error">{err}</p>}
 
                     <div className="cal-modal-actions" style={{ marginTop: 6 }}>
-                        <button type="button" className="btn ghost" onClick={handleDiscard}>Cancel</button>
-                        <button type="button" className="btn primary" onClick={handleSave}>Save</button>
+                        <button type="button" className="btn ghost" onClick={handleDiscard}>{copy.cancel}</button>
+                        <button type="button" className="btn primary" onClick={handleSave}>{copy.save}</button>
                     </div>
                 </div>
             </div>

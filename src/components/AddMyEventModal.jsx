@@ -4,6 +4,7 @@ import { EVENTS } from '../data/events.js';
 import { matchesQuery } from '../data/eventSearch.js';
 import { useApp } from '../context/AppContext.jsx';
 import { Skeleton, LoadingRegion, LoadError } from './Skeleton.jsx';
+import copy from '../content/ui/add-my-event-modal.js';
 
 // Reuses the exact same event catalog (EVENTS) and search logic
 // (matchesQuery) as the main Events search page — never a second copy of
@@ -26,12 +27,12 @@ export default function AddMyEventModal({ onClose }) {
                 className="rs-modal qae-modal myev-add-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Add to My Events"
+                aria-label={copy.addToMyEvents}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="rs-modal-head">
-                    <h3>Add to My Events</h3>
-                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <h3>{copy.addToMyEvents}</h3>
+                    <button type="button" className="rs-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
 
                 <div className="rs-modal-body qae-body">
@@ -39,16 +40,16 @@ export default function AddMyEventModal({ onClose }) {
                         <Icon name="search" size={16} />
                         <input
                             className="rs-search-input"
-                            placeholder="Search TSA events"
+                            placeholder={copy.searchTsaEvents}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             autoFocus
-                            aria-label="Search TSA events"
+                            aria-label={copy.searchTsaEvents}
                         />
                     </div>
 
                     {eventsLoading ? (
-                        <LoadingRegion className="myev-modal-list" label="Loading events">
+                        <LoadingRegion className="myev-modal-list" label={copy.loadingEvents}>
                             {Array.from({ length: 7 }, (_, i) => (
                                 <div className="myev-modal-row" key={i}>
                                     <Skeleton w={30} h={20} r={999} />
@@ -61,7 +62,7 @@ export default function AddMyEventModal({ onClose }) {
                             ))}
                         </LoadingRegion>
                     ) : eventsError ? (
-                        <LoadError message="We couldn't load events right now." onRetry={reloadEvents} />
+                        <LoadError message={copy.weCouldntLoadEventsRight} onRetry={reloadEvents} />
                     ) : (
                     <div className="myev-modal-list">
                         {list.map((event) => {
@@ -84,7 +85,7 @@ export default function AddMyEventModal({ onClose }) {
                                 </button>
                             );
                         })}
-                        {list.length === 0 && <p className="rs-state-empty">No events match your search.</p>}
+                        {list.length === 0 && <p className="rs-state-empty">{copy.noEventsMatchYourSearch}</p>}
                     </div>
                     )}
                 </div>

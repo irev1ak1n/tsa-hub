@@ -2,6 +2,7 @@ import { Link, useParams, Navigate } from 'react-router-dom';
 import { Icon } from '../components/UI.jsx';
 import { BackLink } from './resources/resourcesShared.jsx';
 import { getRuleCategory } from '../data/competitionRules.js';
+import copy from '../content/ui/competition-rule-category.js';
 
 // Level 2: one category -> list of its topic rows.
 export default function CompetitionRuleCategory() {
@@ -12,14 +13,14 @@ export default function CompetitionRuleCategory() {
 
     return (
         <>
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{cat.title}</h1>
                 {cat.intro && <p className="muted small" style={{ margin: 0 }}>{cat.intro}</p>}
             </div>
 
-            <div className="rs-group-label">Topics</div>
+            <div className="rs-group-label">{copy.topics}</div>
             <div className="rs-card">
                 {cat.topics.map((topic) => (
                     <Link

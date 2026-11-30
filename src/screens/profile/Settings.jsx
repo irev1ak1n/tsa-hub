@@ -5,6 +5,7 @@ import { Icon } from '../../components/UI.jsx';
 import { submitFeedback } from '../../services/feedbackService.js';
 import SubmitModal from '../../components/SubmitModal.jsx';
 import ReportModal from '../../components/ReportModal.jsx';
+import copy from '../../content/ui/settings.js';
 
 // One settings row. If `onClick` is passed the WHOLE row is clickable
 // (button), not just the chevron. `onEdit`/plain rows are unchanged.
@@ -20,14 +21,12 @@ function Row({ icon, label, value, onEdit, soon, onClick }) {
                 {label}
                 {value && <span className="set-sub">{value}</span>}
             </span>
-            {soon && <span className="set-soon">Soon</span>}
+            {soon && <span className="set-soon">{copy.soon}</span>}
             {onEdit && (
                 <button
                     className="link linkbtn pf-change"
                     onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                >
-                    Change
-                </button>
+                >{copy.change}</button>
             )}
             {(onClick || onEdit) && <Icon name="chevron-right" size={18} />}
         </>
@@ -53,24 +52,24 @@ export default function Settings() {
     return (
         <>
             <div className="section">
-                <div className="rs-eyebrow">SYSTEM & STYLE</div>
-                <h1 className="cal-h1">Settings</h1>
+                <div className="rs-eyebrow">{copy.systemStyle}</div>
+                <h1 className="cal-h1">{copy.settings}</h1>
             </div>
 
             {/* Appearance */}
             <div className="set-card">
-                <div className="set-card-title">Appearance</div>
+                <div className="set-card-title">{copy.appearance}</div>
                 <div className="set-row set-toggle-row">
                     <span className="set-label">
-                        <span className="set-uplabel">THEME</span>
-                        <span className="set-theme-value">{dark ? 'Dark mode' : 'Light mode'}</span>
+                        <span className="set-uplabel">{copy.theme}</span>
+                        <span className="set-theme-value">{dark ? copy.darkMode : copy.lightMode}</span>
                     </span>
                     <button
                         type="button"
                         className={`set-theme-switch ${dark ? 'is-dark' : 'is-light'}`}
                         role="switch"
                         aria-checked={dark}
-                        aria-label="Toggle theme"
+                        aria-label={copy.toggleTheme}
                         onClick={toggleTheme}
                     >
                         <span className="set-theme-knob"><Icon name="spark" size={13} /></span>
@@ -80,27 +79,27 @@ export default function Settings() {
 
             {/* Support */}
             <div className="set-card">
-                <div className="set-card-title">Support</div>
-                <Row icon="help" label="Help Center" onClick={() => navigate('/help')} />
-                <Row icon="chat" label="Send Feedback" onClick={() => setModal('feedback')} />
-                <Row icon="info" label="Report Incorrect Information" onClick={() => setModal('report')} />
+                <div className="set-card-title">{copy.support}</div>
+                <Row icon="help" label={copy.helpCenter} onClick={() => navigate('/help')} />
+                <Row icon="chat" label={copy.sendFeedback} onClick={() => setModal('feedback')} />
+                <Row icon="info" label={copy.reportIncorrectInformation} onClick={() => setModal('report')} />
             </div>
 
             {/* About */}
             <div className="set-card">
-                <div className="set-card-title">About</div>
-                <Row icon="shield" label="Privacy Policy" onClick={() => navigate('/privacy')} />
-                <Row icon="file-text" label="Terms and Policies" onClick={() => navigate('/terms')} />
+                <div className="set-card-title">{copy.about}</div>
+                <Row icon="shield" label={copy.privacyPolicy} onClick={() => navigate('/privacy')} />
+                <Row icon="file-text" label={copy.termsAndPolicies} onClick={() => navigate('/terms')} />
             </div>
 
-            <p className="small muted set-version">TSA Hub v0.1.0</p>
+            <p className="small muted set-version">{copy.tsaHubV010}</p>
 
             {modal === 'feedback' && (
                 <SubmitModal
-                    title="Send Feedback"
-                    hint="Found an issue or have a suggestion? We&rsquo;d love to hear it."
-                    placeholder="Type your feedback…"
-                    doneText="Thanks! Your feedback was sent."
+                    title={copy.sendFeedback}
+                    hint={copy.foundAnIssueOrHave}
+                    placeholder={copy.typeYourFeedback}
+                    doneText={copy.thanksYourFeedbackWasSent}
                     onSubmit={submitFeedback}
                     onClose={() => setModal(null)}
                 />

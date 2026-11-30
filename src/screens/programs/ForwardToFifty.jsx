@@ -1,5 +1,6 @@
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { FORWARD_TO_FIFTY as DATA } from '../../data/forwardToFifty.js';
+import copy from '../../content/ui/forward-to-fifty.js';
 
 // Dedicated page: Forward to Fifty (single scrollable page).
 export default function ForwardToFifty() {
@@ -7,7 +8,7 @@ export default function ForwardToFifty() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{title}</h1>

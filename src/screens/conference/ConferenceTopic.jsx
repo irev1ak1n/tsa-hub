@@ -2,6 +2,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { getConferenceTopic } from '../../data/nationalConference.js';
 import { getConferenceContent } from '../../data/conferenceContent.js';
+import copy from '../../content/ui/conference-topic.js';
 
 // A labelled sub-block (e.g. Shirt / Pants / Shoes) with optional body text and
 // an optional "Not allowed" list.
@@ -12,7 +13,7 @@ function AttireItem({ item }) {
             {item.text && <p className="rk-scholar-text">{item.text}</p>}
             {item.notAllowed && item.notAllowed.length > 0 && (
                 <>
-                    <div className="cf-not-allowed">Not allowed</div>
+                    <div className="cf-not-allowed">{copy.notAllowed}</div>
                     <ul className="rk-list">
                         {item.notAllowed.map((na, i) => (
                             <li key={i} className="rk-list-item">{na}</li>
@@ -35,14 +36,14 @@ export default function ConferenceTopic() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{content?.title || meta.title}</h1>
             </div>
 
             {!content ? (
-                <p className="aw-intro">Content for this topic will be added soon.</p>
+                <p className="aw-intro">{copy.contentForThisTopicWill}</p>
             ) : (
                 <>
                     {(content.intro || []).map((para, i) => (

@@ -14,6 +14,7 @@ import HomeLeadershipLinks from '../components/HomeLeadershipLinks.jsx';
 import { submitFeedback } from '../services/feedbackService.js';
 import nationalOfficersImg from '../assets/img/national-officers.png';
 import recommenderImg from '../assets/img/event-recommender-home.webp';
+import copy from '../content/ui/dashboard.js';
 
 // One Quick Actions tile. `action.kind` decides how it behaves:
 //   route    -> <Link>, optionally carrying router state (e.g. Calendar's
@@ -61,15 +62,15 @@ export default function Dashboard() {
         <>
             {/* HERO — same eyebrow/h1 scale as Settings' "SYSTEM & STYLE" / "SETTINGS". */}
             <div className="section dash-hero">
-                <p className="rs-eyebrow">Technology Student Association</p>
-                <h1 className="cal-h1">Explore. Prepare. Compete.</h1>
+                <p className="rs-eyebrow">{copy.technologyStudentAssociation}</p>
+                <h1 className="cal-h1">{copy.explorePrepareCompete}</h1>
             </div>
 
             {/* GLOBAL SEARCH — same component/design as Resources' search trigger,
                 opens the same TSA Hub-wide search page (not just events). */}
-            <Link to="/resources/search" className="rs-search rs-search-trigger" aria-label="Search TSA Hub">
+            <Link to="/resources/search" className="rs-search rs-search-trigger" aria-label={copy.searchTsaHub}>
                 <Icon name="search" size={18} />
-                <span className="rs-search-placeholder">Search</span>
+                <span className="rs-search-placeholder">{copy.search}</span>
             </Link>
 
             {/* CALENDAR WIDGET — same shared IndexedDB-backed personal calendar
@@ -78,9 +79,9 @@ export default function Dashboard() {
 
             <div className="section">
                 <Link to="/recommend" className="home-recommender-card">
-                    <img src={recommenderImg} alt="Event Recommender" className="home-recommender-img" />
+                    <img src={recommenderImg} alt={copy.eventRecommender} className="home-recommender-img" />
                     <span className="home-recommender-bar">
-                        <span className="home-recommender-bar-label">Event Recommender</span>
+                        <span className="home-recommender-bar-label">{copy.eventRecommender}</span>
                         <Icon name="chevron-right" size={18} />
                     </span>
                 </Link>
@@ -89,13 +90,13 @@ export default function Dashboard() {
             {/* QUICK ACTIONS ----------------------------------------------------- */}
             <div className="section">
                 <div className="section-head">
-                    <h2>Quick actions</h2>
+                    <h2>{copy.quickActions}</h2>
                     <button
                         type="button"
                         className="dash-quick-edit"
                         onClick={() => setShowEditor(true)}
-                        aria-label="Customize Quick Actions"
-                        title="Customize Quick Actions"
+                        aria-label={copy.customizeQuickActions}
+                        title={copy.customizeQuickActions}
                     >
                         <Icon name="edit" size={17} />
                     </button>
@@ -118,10 +119,10 @@ export default function Dashboard() {
             {/* NATIONAL TSA OFFICERS PROMO — links to the full officers page. */}
             <div className="section">
                 <Link to="/resources/national-officers" className="home-officers-card">
-                    <img src={nationalOfficersImg} alt="TSA National Officer Team" className="home-officers-img" />
+                    <img src={nationalOfficersImg} alt={copy.tsaNationalOfficerTeam} className="home-officers-img" />
                     <span className="home-officers-year">2026-2027</span>
                     <span className="home-officers-bar">
-                        <span className="home-officers-bar-label">National TSA Officers</span>
+                        <span className="home-officers-bar-label">{copy.nationalTsaOfficers}</span>
                         <Icon name="chevron-right" size={18} />
                     </span>
                 </Link>
@@ -131,7 +132,7 @@ export default function Dashboard() {
                 search index already use, not a second copy of these links. */}
             <div className="section">
                 <div className="section-head">
-                    <h2>National TSA Links</h2>
+                    <h2>{copy.nationalTsaLinks}</h2>
                 </div>
                 <div className="home-links-grid">
                     {NATIONAL_TSA.map((link) => (
@@ -164,10 +165,10 @@ export default function Dashboard() {
 
             {modal === 'feedback' && (
                 <SubmitModal
-                    title="Send Feedback"
-                    hint="Found an issue or have a suggestion? We&rsquo;d love to hear it."
-                    placeholder="Type your feedback…"
-                    doneText="Thanks! Your feedback was sent."
+                    title={copy.sendFeedback}
+                    hint={copy.foundAnIssueOrHave}
+                    placeholder={copy.typeYourFeedback}
+                    doneText={copy.thanksYourFeedbackWasSent}
                     onSubmit={submitFeedback}
                     onClose={() => setModal(null)}
                 />

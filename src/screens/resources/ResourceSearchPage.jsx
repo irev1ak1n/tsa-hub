@@ -8,6 +8,7 @@ import { buildResourceIndex, searchResources, SearchResults } from './resourceSe
 import { Skeleton, LoadingRegion } from '../../components/Skeleton.jsx';
 import { getSearchAssistAnswer } from '../../services/chatbot/searchAssist.js';
 import useEntryState from '../../hooks/useEntryState.js';
+import copy from '../../content/ui/resource-search-page.js';
 
 // TSA Coach's direct-answer suggestion for a question-like search — reuses
 // Coach's real answering engine (see searchAssist.js), shown above the
@@ -18,14 +19,10 @@ function CoachSearchAssist({ query }) {
     return (
         <div className="rs-coach-assist">
             <div className="rs-coach-assist-label">
-                <Icon name="spark" size={14} />
-                This may be helpful
-            </div>
+                <Icon name="spark" size={14} />{copy.thisMayBeHelpful}</div>
             <p className="rs-coach-assist-text">{assist.text}</p>
             {assist.source && (
-                <Link to={assist.source.route} className="rs-coach-assist-source">
-                    View source
-                </Link>
+                <Link to={assist.source.route} className="rs-coach-assist-source">{copy.viewSource}</Link>
             )}
         </div>
     );
@@ -77,15 +74,15 @@ export default function ResourceSearch() {
                     ref={inputRef}
                     type="text"
                     className="rs-search-input"
-                    placeholder="Search resources"
+                    placeholder={copy.searchResources}
                     value={query}
                     maxLength={200}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') addRecent(query); }}
-                    aria-label="Search resources"
+                    aria-label={copy.searchResources}
                 />
                 {query && (
-                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label={copy.clearSearch}>
                         <Icon name="x" size={16} />
                     </button>
                 )}
@@ -96,7 +93,7 @@ export default function ResourceSearch() {
                     <CoachSearchAssist query={query} />
                     <SearchResults results={results} query={query} onPick={() => addRecent(query)} />
                     {eventsLoading && (
-                        <LoadingRegion label="Loading more results" className="rs-card" style={{ marginTop: 8 }}>
+                        <LoadingRegion label={copy.loadingMoreResults} className="rs-card" style={{ marginTop: 8 }}>
                             <div className="rs-row"><Skeleton w={20} h={20} r={6} /><Skeleton w="62%" h={14} /></div>
                             <div className="rs-row"><Skeleton w={20} h={20} r={6} /><Skeleton w="48%" h={14} /></div>
                         </LoadingRegion>
@@ -105,8 +102,8 @@ export default function ResourceSearch() {
             ) : recent.length > 0 ? (
                 <div className="rs-recent">
                     <div className="rs-recent-head">
-                        <span className="rs-recent-label">Recent searches</span>
-                        <button type="button" className="rs-recent-clear" onClick={clearRecent}>Clear</button>
+                        <span className="rs-recent-label">{copy.recentSearches}</span>
+                        <button type="button" className="rs-recent-clear" onClick={clearRecent}>{copy.clear}</button>
                     </div>
                     <div className="rs-recent-list">
                         {recent.map((term) => (
@@ -128,7 +125,7 @@ export default function ResourceSearch() {
                     </div>
                 </div>
             ) : (
-                <p className="rs-search-hint">Search TSA guides, rules, programs, conference info, and more.</p>
+                <p className="rs-search-hint">{copy.searchTsaGuidesRulesPrograms}</p>
             )}
         </>
     );

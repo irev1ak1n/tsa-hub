@@ -6,6 +6,8 @@ import { EVENTS } from '../../data/events.js';
 import { BackLink } from './resourcesShared.jsx';
 import { Skeleton, LoadingRegion, LoadError } from '../../components/Skeleton.jsx';
 import useEntryState from '../../hooks/useEntryState.js';
+import copy from '../../content/ui/resources-event-themes.js';
+import { fill } from '../../content/fill.js';
 
 function byName(a, b) {
     return a.name.localeCompare(b.name);
@@ -15,8 +17,8 @@ const SKELETON_WIDTHS = ['72%', '58%', '66%', '80%', '54%', '70%'];
 
 function GuideListSkeleton() {
     return (
-        <LoadingRegion label="Loading events">
-            {['Middle School', 'High School'].map((label) => (
+        <LoadingRegion label={copy.loadingEvents}>
+            {[copy.middleSchool, copy.highSchool].map((label) => (
                 <div key={label}>
                     <div className="rs-group-label">{label}</div>
                     <div className="rs-card">
@@ -68,11 +70,9 @@ export default function ResourcesEventThemes() {
             <BackLink />
 
             <div className="section">
-                <div className="rs-eyebrow">Events</div>
-                <h1 className="rs-h1">Event Guide</h1>
-                <p className="rs-sub">
-                    See each event&rsquo;s current theme, requirements, submissions, resources, and team details.
-                </p>
+                <div className="rs-eyebrow">{copy.events}</div>
+                <h1 className="rs-h1">{copy.eventGuide}</h1>
+                <p className="rs-sub">{copy.seeEachEventsCurrentTheme}</p>
             </div>
 
             {/* Filters the Middle School / High School lists below by event name —
@@ -82,14 +82,14 @@ export default function ResourcesEventThemes() {
                 <input
                     type="text"
                     className="rs-search-input"
-                    placeholder="Search events by name"
+                    placeholder={copy.searchEventsByName}
                     value={query}
                     maxLength={200}
                     onChange={(e) => setQuery(e.target.value)}
-                    aria-label="Search Event Guide by event name"
+                    aria-label={copy.searchEventGuideByEvent}
                 />
                 {query && (
-                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label={copy.clearSearch}>
                         <Icon name="x" size={16} />
                     </button>
                 )}
@@ -98,19 +98,19 @@ export default function ResourcesEventThemes() {
             {eventsLoading && <GuideListSkeleton />}
 
             {!eventsLoading && eventsError && (
-                <LoadError message="We couldn't load events right now." onRetry={reloadEvents} />
+                <LoadError message={copy.weCouldntLoadEventsRight} onRetry={reloadEvents} />
             )}
 
             {!eventsLoading && !eventsError && (
                 <>
-                    <DivisionGroup label="Middle School" events={msEvents} />
-                    <DivisionGroup label="High School" events={hsEvents} />
+                    <DivisionGroup label={copy.middleSchool} events={msEvents} />
+                    <DivisionGroup label={copy.highSchool} events={hsEvents} />
                 </>
             )}
 
             {!eventsLoading && !eventsError && msEvents.length === 0 && hsEvents.length === 0 && (
                 <p className="rs-note">
-                    {q ? `No events match "${query}".` : 'Event data isn’t available right now. Try again in a moment.'}
+                    {q ? fill(copy.noEventsMatch0, [query]) : copy.eventDataIsntAvailableRight}
                 </p>
             )}
         </>

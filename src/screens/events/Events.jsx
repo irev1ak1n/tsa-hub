@@ -8,17 +8,18 @@ import { LoadError } from '../../components/Skeleton.jsx';
 import EventInfoModal from './EventInfoModal.jsx';
 import SupportButton from '../../components/SupportButton.jsx';
 import useEntryState from '../../hooks/useEntryState.js';
+import copy from '../../content/ui/events.js';
 
 const SORTS = [
-    { id: 'default', label: 'Default' },
-    { id: 'az', label: 'A to Z' },
-    { id: 'za', label: 'Z to A' },
-    { id: 'time-asc', label: 'Time: Low to High' },
-    { id: 'time-desc', label: 'Time: High to Low' },
-    { id: 'cost-asc', label: 'Cost: Low to High' },
-    { id: 'cost-desc', label: 'Cost: High to Low' },
-    { id: 'diff-asc', label: 'Difficulty: Easy to Hard' },
-    { id: 'diff-desc', label: 'Difficulty: Hard to Easy' },
+    { id: 'default', get label() { return copy.default; } },
+    { id: 'az', get label() { return copy.aToZ; } },
+    { id: 'za', get label() { return copy.zToA; } },
+    { id: 'time-asc', get label() { return copy.timeLowToHigh; } },
+    { id: 'time-desc', get label() { return copy.timeHighToLow; } },
+    { id: 'cost-asc', get label() { return copy.costLowToHigh; } },
+    { id: 'cost-desc', get label() { return copy.costHighToLow; } },
+    { id: 'diff-asc', get label() { return copy.difficultyEasyToHard; } },
+    { id: 'diff-desc', get label() { return copy.difficultyHardToEasy; } },
 ];
 
 const TIME_ORDER = { light: 0, medium: 1, heavy: 2, project: 3 };
@@ -31,47 +32,47 @@ const COST_BUCKET = { '0-25': 'low', '25-75': 'low', '75-150': 'medium', '150-30
 const FILTER_GROUPS = [
     {
         key: 'participation',
-        title: 'Participation',
+        get title() { return copy.participation; },
         options: [
-            { id: 'individual', label: 'Can Compete Individually', test: (e) => !!e.eligibility?.individualOk },
-            { id: 'team', label: 'Team Required', test: (e) => teamRequired(e) },
+            { id: 'individual', get label() { return copy.canCompeteIndividually; }, test: (e) => !!e.eligibility?.individualOk },
+            { id: 'team', get label() { return copy.teamRequired; }, test: (e) => teamRequired(e) },
         ],
     },
     {
         key: 'style',
-        title: 'Project Style',
+        get title() { return copy.projectStyle; },
         options: [
-            { id: 'digital', label: 'Digital', test: (e) => hasStyle(e, 'digital') },
-            { id: 'hands-on', label: 'Hands-on', test: (e) => hasStyle(e, 'hands-on') },
-            { id: 'creative', label: 'Creative', test: (e) => hasStyle(e, 'creative') },
-            { id: 'research', label: 'Research & Analysis', test: (e) => hasStyle(e, 'research') },
+            { id: 'digital', get label() { return copy.digital; }, test: (e) => hasStyle(e, 'digital') },
+            { id: 'hands-on', get label() { return copy.handsOn; }, test: (e) => hasStyle(e, 'hands-on') },
+            { id: 'creative', get label() { return copy.creative; }, test: (e) => hasStyle(e, 'creative') },
+            { id: 'research', get label() { return copy.researchAnalysis; }, test: (e) => hasStyle(e, 'research') },
         ],
     },
     {
         key: 'difficulty',
-        title: 'Difficulty',
+        get title() { return copy.difficulty; },
         options: [
-            { id: 'beginner', label: 'Beginner Friendly', test: (e) => e.difficulty === 'beginner' },
-            { id: 'challenging', label: 'Challenging', test: (e) => e.difficulty === 'challenging' },
-            { id: 'competitive', label: 'Highly Competitive', test: (e) => e.difficulty === 'competitive' },
+            { id: 'beginner', get label() { return copy.beginnerFriendly; }, test: (e) => e.difficulty === 'beginner' },
+            { id: 'challenging', get label() { return copy.challenging; }, test: (e) => e.difficulty === 'challenging' },
+            { id: 'competitive', get label() { return copy.highlyCompetitive; }, test: (e) => e.difficulty === 'competitive' },
         ],
     },
     {
         key: 'time',
-        title: 'Time Commitment',
+        get title() { return copy.timeCommitment; },
         options: [
-            { id: 'light', label: 'Light', test: (e) => TIME_BUCKET[e.timeBand] === 'light' },
-            { id: 'medium', label: 'Medium', test: (e) => TIME_BUCKET[e.timeBand] === 'medium' },
-            { id: 'high', label: 'High', test: (e) => TIME_BUCKET[e.timeBand] === 'high' },
+            { id: 'light', get label() { return copy.light; }, test: (e) => TIME_BUCKET[e.timeBand] === 'light' },
+            { id: 'medium', get label() { return copy.medium; }, test: (e) => TIME_BUCKET[e.timeBand] === 'medium' },
+            { id: 'high', get label() { return copy.high; }, test: (e) => TIME_BUCKET[e.timeBand] === 'high' },
         ],
     },
     {
         key: 'cost',
-        title: 'Cost',
+        get title() { return copy.cost; },
         options: [
-            { id: 'low', label: 'Low', test: (e) => COST_BUCKET[e.costBand] === 'low' },
-            { id: 'medium', label: 'Medium', test: (e) => COST_BUCKET[e.costBand] === 'medium' },
-            { id: 'high', label: 'High', test: (e) => COST_BUCKET[e.costBand] === 'high' },
+            { id: 'low', get label() { return copy.low; }, test: (e) => COST_BUCKET[e.costBand] === 'low' },
+            { id: 'medium', get label() { return copy.medium; }, test: (e) => COST_BUCKET[e.costBand] === 'medium' },
+            { id: 'high', get label() { return copy.high; }, test: (e) => COST_BUCKET[e.costBand] === 'high' },
         ],
     },
 ];
@@ -210,31 +211,27 @@ export default function Events() {
     return (
         <div className="ev-page">
             <div className="ev-searchrow">
-                <Link to="/events/search" className="ev-search ev-search-trigger" aria-label="Search TSA events">
+                <Link to="/events/search" className="ev-search ev-search-trigger" aria-label={copy.searchTsaEvents}>
                     <Icon name="search" size={18} />
-                    <span className="ev-search-placeholder">Search TSA events...</span>
+                    <span className="ev-search-placeholder">{copy.searchTsaEvents2}</span>
                 </Link>
-                <button type="button" className="ev-filter-btn" aria-label="Filter and sort" onClick={openPanel}>
+                <button type="button" className="ev-filter-btn" aria-label={copy.filterAndSort} onClick={openPanel}>
                     <SlidersIcon size={26} />
                     {activeCount > 0 && <span className="ev-filter-badge">{activeCount}</span>}
                 </button>
             </div>
 
-            <div className="ev-chips" role="tablist" aria-label="Filters">
+            <div className="ev-chips" role="tablist" aria-label={copy.filters}>
                 <button
                     type="button"
                     className={`ev-chip ${division === 'MS' ? 'on' : ''}`}
                     onClick={() => toggleDivision('MS')}
-                >
-                    MS
-                </button>
+                >{copy.ms}</button>
                 <button
                     type="button"
                     className={`ev-chip ${division === 'HS' ? 'on' : ''}`}
                     onClick={() => toggleDivision('HS')}
-                >
-                    HS
-                </button>
+                >{copy.hs}</button>
 
                 <span className="ev-chip-sep" aria-hidden="true" />
 
@@ -242,8 +239,7 @@ export default function Events() {
                     type="button"
                     className={`ev-chip ev-chip-all ${category === 'All' ? 'on' : ''}`}
                     onClick={() => setCategory('All')}
-                >
-                    All ({eventsLoading ? '…' : divisionCount})
+                >{copy.all}{eventsLoading ? '…' : divisionCount})
                 </button>
 
                 {CATEGORIES.map((c) => (
@@ -262,27 +258,27 @@ export default function Events() {
                 <EventGridSkeleton />
             ) : eventsError ? (
                 <div style={{ marginTop: 16 }}>
-                    <LoadError message="We couldn't load events right now." onRetry={reloadEvents} />
+                    <LoadError message={copy.weCouldntLoadEventsRight} onRetry={reloadEvents} />
                 </div>
             ) : (
                 <EventGrid events={list} animKey={`${division}|${category}|${sort}|${activeCount}`} onSelect={setOpenEvent} />
             )}
 
             {!eventsLoading && !eventsError && list.length === 0 && (
-                <p className="muted" style={{ marginTop: 16 }}>No events match that filter.</p>
+                <p className="muted" style={{ marginTop: 16 }}>{copy.noEventsMatchThatFilter}</p>
             )}
 
             {panelOpen && (
                 <div className="ev-sheet-backdrop" onClick={closePanel}>
-                    <div className="ev-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Filter and sort">
+                    <div className="ev-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={copy.filterAndSort}>
                         <div className="ev-sheet-head">
-                            <h3 className="ev-sheet-title">Filter & Sort</h3>
-                            <button className="ev-sheet-close" onClick={closePanel} aria-label="Close">×</button>
+                            <h3 className="ev-sheet-title">{copy.filterSort}</h3>
+                            <button className="ev-sheet-close" onClick={closePanel} aria-label={copy.close}>×</button>
                         </div>
 
                         <div className="ev-sheet-body">
                             <div className="ev-sheet-section">
-                                <div className="ev-sheet-section-title">Sort By</div>
+                                <div className="ev-sheet-section-title">{copy.sortBy}</div>
                                 <div className="ev-sort-list">
                                     {SORTS.map((s) => (
                                         <button
@@ -316,8 +312,8 @@ export default function Events() {
                         </div>
 
                         <div className="ev-sheet-foot">
-                            <button className="ev-sheet-reset" onClick={resetDraft}>Reset</button>
-                            <button className="ev-sheet-apply" onClick={applyPanel}>Show {draftCount} Events</button>
+                            <button className="ev-sheet-reset" onClick={resetDraft}>{copy.reset}</button>
+                            <button className="ev-sheet-apply" onClick={applyPanel}>{copy.show}{draftCount}{copy.events}</button>
                         </div>
                     </div>
                 </div>

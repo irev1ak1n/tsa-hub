@@ -8,6 +8,7 @@ import { EVENTS, getEvent, teamSizeLabel } from '../../data/events.js';
 import { getEventTheme } from '../../data/eventThemes.js';
 import { getRelatedEvents } from '../../data/eventDetailAdapter.js';
 import { preconferenceFor, advisorApprovalFor, answerEventIntent, materialsText, bestSuitedFor, guidanceFor, CAREER_LABELS } from '../../services/chatbot/resolvers/events.js';
+import copy from '../../content/ui/event-full-page.js';
 
 // Official source link for the Theme & Problem section. Prefers a
 // tsaweb.org link already on file for this specific event (its theme PDF,
@@ -16,8 +17,8 @@ import { preconferenceFor, advisorApprovalFor, answerEventIntent, materialsText,
 function officialThemeSource(event) {
     const links = Array.isArray(event?.themeLinks) ? event.themeLinks : [];
     const specific = links.find((l) => isTsaWebUrl(l.url));
-    if (specific) return { url: specific.url, label: 'Official TSA Event Page' };
-    return { url: 'https://tsaweb.org/competitions', label: 'View Official TSA Page' };
+    if (specific) return { url: specific.url, label: copy.officialTsaEventPage };
+    return { url: 'https://tsaweb.org/competitions', label: copy.viewOfficialTsaPage };
 }
 
 // Same resource-type icon/label convention as the old EventThemePage, reused
@@ -29,10 +30,10 @@ function ResourceIcon({ type }) {
     return <Icon name="external-link" size={16} />;
 }
 function ResourceLabel({ type }) {
-    if (type === 'pdf') return 'PDF Document';
-    if (type === 'csv') return 'Data File (CSV)';
+    if (type === 'pdf') return copy.pdfDocument;
+    if (type === 'csv') return copy.dataFileCsv;
     if (type === 'pptx') return 'Template (PPTX)';
-    return 'External Link';
+    return copy.externalLink;
 }
 function ResourceRow({ url, title, type }) {
     return (
@@ -68,22 +69,22 @@ export default function EventFullPage() {
     if (eventsLoading) {
         return (
             <>
-                <BackLink to="/resources/events/themes" label="Back" />
-                <DetailSkeleton label="Loading event" />
+                <BackLink to="/resources/events/themes" label={copy.back} />
+                <DetailSkeleton label={copy.loadingEvent} />
             </>
         );
     }
     if (!event && eventsError) {
         return (
             <>
-                <BackLink to="/resources/events/themes" label="Back" />
-                <LoadError message="We couldn't load this event right now." onRetry={reloadEvents} />
+                <BackLink to="/resources/events/themes" label={copy.back} />
+                <LoadError message={copy.weCouldntLoadThisEvent} onRetry={reloadEvents} />
             </>
         );
     }
     if (!event) return <Navigate to="/resources/events/themes" replace />;
 
-    const divisionLabel = event.division === 'HS' ? 'High School' : 'Middle School';
+    const divisionLabel = event.division === 'HS' ? copy.highSchool : copy.middleSchool;
     const seasonLabel = event.season || theme?.season || null;
 
     // Theme & problem — a real "verified none" status is shown truthfully;
@@ -126,26 +127,24 @@ export default function EventFullPage() {
 
     return (
         <>
-            <BackLink to="/resources/events/themes" label="Back" />
+            <BackLink to="/resources/events/themes" label={copy.back} />
 
             <div className="section">
-                <div className="rs-eyebrow">{event.category || 'TSA Event'}</div>
+                <div className="rs-eyebrow">{event.category || copy.tsaEvent}</div>
                 <h1 className="rs-h1">{event.name}</h1>
                 <p className="rs-sub">{divisionLabel}{seasonLabel ? ` · ${seasonLabel}` : ''}</p>
             </div>
 
             {event.overview && (
-                <Section title="Description" first>
+                <Section title={copy.description} first>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{event.overview}</p>
                 </Section>
             )}
 
             {hasThemeSection && (
-                <Section title="Theme & Problem" first={!event.overview}>
+                <Section title={copy.themeProblem} first={!event.overview}>
                     {verifiedNoTheme ? (
-                        <p className="eth-theme-no-theme" style={{ margin: 0 }}>
-                            No theme or problem has been published by National TSA for the {theme.season || 'current'} season.
-                        </p>
+                        <p className="eth-theme-no-theme" style={{ margin: 0 }}>{copy.noThemeOrProblemHas}{theme.season || 'current'}{copy.season}</p>
                     ) : (
                         <>
                             {theme.theme && <div className="eth-theme-badge">{theme.theme}</div>}
@@ -157,7 +156,7 @@ export default function EventFullPage() {
                             )}
                             {theme.requirements?.length > 0 && (
                                 <div className="eth-section">
-                                    <div className="eth-section-title">Requirements</div>
+                                    <div className="eth-section-title">{copy.requirements}</div>
                                     <ul className="eth-list">
                                         {theme.requirements.map((r, i) => <li key={i} className="eth-list-item">{r}</li>)}
                                     </ul>
@@ -190,66 +189,66 @@ export default function EventFullPage() {
             )}
 
             {(teamSizeLabel(event) || event.eligibility?.text || pre.known || advisor.known) && (
-                <Section title="Team & Submission Requirements" first={!event.overview && !hasThemeSection}>
+                <Section title={copy.teamSubmissionRequirements} first={!event.overview && !hasThemeSection}>
                     {(teamSizeLabel(event) || event.eligibility) && (
                         <div className="rec-fact">
-                            <span className="rec-fact-label">Team Size</span>
-                            <span className="rec-fact-value">{teamSizeLabel(event) || (event.eligibility?.individualOk ? 'Individual or team' : 'Team event')}</span>
+                            <span className="rec-fact-label">{copy.teamSize}</span>
+                            <span className="rec-fact-value">{teamSizeLabel(event) || (event.eligibility?.individualOk ? copy.individualOrTeam : copy.teamEvent)}</span>
                         </div>
                     )}
                     {event.eligibility?.text && (
                         <div className="rec-fact">
-                            <span className="rec-fact-label">Official Eligibility</span>
+                            <span className="rec-fact-label">{copy.officialEligibility}</span>
                             <span className="rec-fact-value">{event.eligibility.text}</span>
                         </div>
                     )}
                     {pre.known && (
                         <div className="rec-fact">
-                            <span className="rec-fact-label">Preconference Submission</span>
-                            <span className="rec-fact-value">{pre.items.length ? pre.items.join(' + ') : 'None required'}</span>
+                            <span className="rec-fact-label">{copy.preconferenceSubmission}</span>
+                            <span className="rec-fact-value">{pre.items.length ? pre.items.join(' + ') : copy.noneRequired}</span>
                         </div>
                     )}
                     {advisor.known && (
                         <div className="rec-fact">
-                            <span className="rec-fact-label">State Advisor Approval</span>
-                            <span className="rec-fact-value">{advisor.required ? 'Required' : 'Not required'}</span>
+                            <span className="rec-fact-label">{copy.stateAdvisorApproval}</span>
+                            <span className="rec-fact-value">{advisor.required ? copy.required : copy.notRequired}</span>
                         </div>
                     )}
                 </Section>
             )}
 
             {materialsNote && (
-                <Section title="Materials / Equipment">
+                <Section title={copy.materialsEquipment}>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{materialsNote}</p>
                 </Section>
             )}
 
             {difficultyNote && (
-                <Section title="Difficulty">
+                <Section title={copy.difficulty}>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{difficultyNote}</p>
                 </Section>
             )}
 
             {timeNote && (
-                <Section title="Time Commitment">
+                <Section title={copy.timeCommitment}>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{timeNote}</p>
                 </Section>
             )}
 
             {costNote && (
-                <Section title="Cost">
+                <Section title={copy.cost}>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{costNote}</p>
                 </Section>
             )}
 
             {bestSuited && (
-                <Section title="Best Suited For">
+                <Section title={copy.bestSuitedFor}>
                     <p className="rec-modal-desc" style={{ margin: 0 }}>{bestSuited}</p>
                 </Section>
             )}
 
             {careers.length > 0 && (
-                <Section title="Related Careers">
+                <Section title={copy.relatedCareers}>
                     <div className="rec-tags">
                         {careers.map((c) => <span className="rec-tag" key={c}>{c}</span>)}
                     </div>
@@ -257,7 +256,7 @@ export default function EventFullPage() {
             )}
 
             {related.length > 0 && (
-                <Section title="Related Events">
+                <Section title={copy.relatedEvents}>
                     <div className="rec-tags">
                         {related.map((r) => (
                             <Link to={`/resources/events/${r.id}`} className="rec-tag rec-tag-link" key={r.id}>{r.name}</Link>
@@ -267,7 +266,7 @@ export default function EventFullPage() {
             )}
 
             {resources.length > 0 && (
-                <Section title="Official Resources">
+                <Section title={copy.officialResources}>
                     <div className="eth-resources">
                         {resources.map((r, i) => <ResourceRow key={i} url={r.url} title={r.title} type={r.type} />)}
                     </div>

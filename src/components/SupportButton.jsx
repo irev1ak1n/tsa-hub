@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon, SparkleOrbitIcon } from './UI.jsx';
+import copy from '../content/ui/support-button.js';
 
 // Reusable floating action button — a shortcut link to a page.
 //
@@ -13,7 +14,7 @@ const PRESETS = {
         to: '/recommend',
         shape: 'bubble',
         glyph: 'sparkle',           // speech bubble with sparkles
-        label: 'Open Event Recommender',
+        get label() { return copy.openEventRecommender; },
         accent: 'red',
     },
 };

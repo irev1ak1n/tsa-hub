@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { CONFERENCE_2026_HEADER as H, CONFERENCE_2026_TOPICS as TOPICS } from '../../data/conference2026.js';
+import copy from '../../content/ui/conference2026-landing.js';
 
 // 2026 landing page: header + eight topic rows (Competition-Eligibility style).
 export default function Conference2026Landing() {
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <div className="rs-eyebrow">{H.eyebrow}</div>
@@ -32,7 +33,7 @@ export default function Conference2026Landing() {
                 ))}
             </div>
 
-            <div className="rs-group-label">Official Program</div>
+            <div className="rs-group-label">{copy.officialProgram}</div>
             <div className="rs-card">
                 <a
                     className="rs-row"
@@ -42,8 +43,8 @@ export default function Conference2026Landing() {
                 >
                     <span className="rs-ico"><Icon name="file-text" size={20} /></span>
                     <span className="rs-text">
-                        <span className="rs-title">2026 Conference Program (PDF)</span>
-                        <span className="rs-desc">Official full conference program from tsaweb.org.</span>
+                        <span className="rs-title">{copy.n2026ConferenceProgramPdf}</span>
+                        <span className="rs-desc">{copy.officialFullConferenceProgramFrom}</span>
                     </span>
                     <Icon name="chevron-right" size={18} />
                 </a>

@@ -1,6 +1,7 @@
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { AWARDS_SCHOLARSHIPS as DATA } from '../../data/awardsScholarships.js';
+import copy from '../../content/ui/awards-scholarships.js';
 
 // A clickable resource row. Links out when a url is set; otherwise renders as a
 // non-clickable placeholder so links can be added later.
@@ -28,7 +29,7 @@ export default function AwardsScholarships() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{header.title}</h1>
@@ -55,7 +56,7 @@ export default function AwardsScholarships() {
 
                     {s.eligibility && s.eligibility.length > 0 && (
                         <div className="rk-scholar-block">
-                            <div className="rk-scholar-label">Eligibility</div>
+                            <div className="rk-scholar-label">{copy.eligibility}</div>
                             <ul className="rk-list">
                                 {s.eligibility.map((e, i) => (
                                     <li key={i} className="rk-list-item">{e}</li>

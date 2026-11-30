@@ -1,6 +1,7 @@
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { getHelpArticle } from '../../data/helpContent.js';
+import copy from '../../content/ui/help-article.js';
 
 export default function HelpArticle() {
     const { id } = useParams();
@@ -11,10 +12,10 @@ export default function HelpArticle() {
 
     return (
         <>
-            <BackLink to="/help" label="Back" />
+            <BackLink to="/help" label={copy.back} />
 
             <div className="section">
-                <div className="rs-eyebrow">Support</div>
+                <div className="rs-eyebrow">{copy.support}</div>
                 <h1 className="rs-h1">{article.title}</h1>
                 {article.intro && <p className="rs-sub">{article.intro}</p>}
             </div>

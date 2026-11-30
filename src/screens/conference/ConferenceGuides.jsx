@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { CONFERENCE_GUIDES } from '../../data/nationalConference.js';
+import copy from '../../content/ui/conference-guides.js';
 
 // Conference Guides page — one row per conference year.
 // A year with `route` opens an in-app guide page; with `url` opens an external
@@ -9,10 +10,10 @@ import { CONFERENCE_GUIDES } from '../../data/nationalConference.js';
 export default function ConferenceGuides() {
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
-                <h1>Conference Guides</h1>
+                <h1>{copy.conferenceGuides}</h1>
             </div>
 
             <div className="rs-card">

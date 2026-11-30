@@ -8,6 +8,7 @@ import { EventGrid, EventGridSkeleton } from './eventsShared.jsx';
 import { LoadError } from '../../components/Skeleton.jsx';
 import EventInfoModal from './EventInfoModal.jsx';
 import useEntryState from '../../hooks/useEntryState.js';
+import copy from '../../content/ui/event-search-page.js';
 
 const RECENT_KEY = 'ev-recent';
 
@@ -56,15 +57,15 @@ export default function EventSearchPage() {
                     <input
                         ref={inputRef}
                         className="ev-search-input"
-                        placeholder="Search TSA events..."
+                        placeholder={copy.searchTsaEvents}
                         value={query}
                         maxLength={200}
                         onChange={(e) => setQuery(e.target.value)}
                         onBlur={() => addRecent(query)}
-                        aria-label="Search TSA events"
+                        aria-label={copy.searchTsaEvents2}
                     />
                     {query && (
-                        <button type="button" className="ev-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                        <button type="button" className="ev-search-clear" onClick={() => setQuery('')} aria-label={copy.clearSearch}>
                             <Icon name="x" size={16} />
                         </button>
                     )}
@@ -77,20 +78,20 @@ export default function EventSearchPage() {
                         <EventGridSkeleton count={9} />
                     ) : eventsError ? (
                         <div style={{ marginTop: 16 }}>
-                            <LoadError message="We couldn't load events right now." onRetry={reloadEvents} />
+                            <LoadError message={copy.weCouldntLoadEventsRight} onRetry={reloadEvents} />
                         </div>
                     ) : (
                         <EventGrid events={results} animKey={q} onSelect={setOpenEvent} />
                     )}
                     {!eventsLoading && !eventsError && results.length === 0 && (
-                        <p className="muted" style={{ marginTop: 16 }}>No events match that search.</p>
+                        <p className="muted" style={{ marginTop: 16 }}>{copy.noEventsMatchThatSearch}</p>
                     )}
                 </>
             ) : recent.length > 0 ? (
                 <div className="ev-recent">
                     <div className="ev-recent-head">
-                        <span className="ev-recent-label">Recent searches</span>
-                        <button type="button" className="ev-recent-clear" onClick={clearRecent}>Clear</button>
+                        <span className="ev-recent-label">{copy.recentSearches}</span>
+                        <button type="button" className="ev-recent-clear" onClick={clearRecent}>{copy.clear}</button>
                     </div>
                     <div className="ev-recent-list">
                         {recent.map((term) => (
@@ -112,7 +113,7 @@ export default function EventSearchPage() {
                     </div>
                 </div>
             ) : (
-                <p className="ev-search-hint">Search events by name, skill, or keyword.</p>
+                <p className="ev-search-hint">{copy.searchEventsByNameSkill}</p>
             )}
 
             {openEvent && <EventInfoModal event={openEvent} onClose={() => setOpenEvent(null)} />}

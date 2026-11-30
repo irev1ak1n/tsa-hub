@@ -1,0 +1,27 @@
+// Text shown by screens/events/EventDetail.jsx. Bundled defaults; published CMS content replaces
+// these values at runtime (src/cms).
+export default {
+    loadingEvent: "Loading event",
+    weCouldntLoadThisEvent: "We couldn't load this event right now.",
+    eventNotFound: "Event not found",
+    thatEventIsntInThe: "That event isn't in the catalog.",
+    backToEvents: "Back to Events",
+    divisionOfficialTsaCompetitiveEvent: " division · official TSA competitive event",
+    highSchool: "High School",
+    middleSchool: "Middle School",
+    inMyEventsTapTo: "✓ In my events (tap to remove)",
+    addToMyEvents: " Add to my events",
+    eligibility: "Eligibility",
+    teamSize: "Team size",
+    notStated: "Not stated",
+    entriesPer: "Entries per",
+    individualEntry: "Individual entry",
+    permitted: "Permitted",
+    notPermitted: "Not permitted",
+    officialChartWording: "Official chart wording",
+    fromTheTsaCompetitiveEvents: "From the TSA competitive events eligibility chart. Each participant or team may submit only one entry. Your state association can set tighter limits, so check with your advisor.",
+    thisEventHasNoRow: "This event has no row in the eligibility chart loaded into the app, so its team size and entry limit aren't shown. Check the official current-year chart or ask your advisor.",
+    rulesDeliverablesRubricsAndDeadlines: "Rules, deliverables, rubrics and deadlines are published in the official TSA Competition Guide for the current year. They are not in this app yet, so check the guide or ask your advisor.",
+    trackThisEvent: "Track this event",
+    addItToYourEvents: "Add it to your events to keep it handy on the home screen.",
+};

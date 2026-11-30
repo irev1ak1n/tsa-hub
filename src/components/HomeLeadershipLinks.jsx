@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RowIcon, ContactModal, NATIONAL_CONTACT, STATE_DIRECTORY_URL } from '../screens/resources/resourcesShared.jsx';
 import tsaLeadership from '../assets/img/tsa-leadership.png';
+import copy from '../content/ui/home-leadership-links.js';
 
 // One compact square card — same visual language as Home's Quick Actions
 // tiles (.quick3-tile), just a touch smaller/denser (see .leadership-tile),
@@ -35,35 +36,35 @@ export default function HomeLeadershipLinks() {
     return (
         <div className="section">
             <div className="section-head">
-                <h2>TSA Leadership &amp; Support</h2>
+                <h2>{copy.tsaLeadershipSupport}</h2>
             </div>
             <div className="leadership-grid">
                 <LeadershipCard
                     icon="user"
-                    title="National TSA Staff"
+                    title={copy.nationalTsaStaff}
                     href="https://tsaweb.org/about/national-tsa-staff"
                 />
                 <LeadershipCard
                     img={tsaLeadership}
                     mono
-                    title="Contact National TSA"
-                    onClick={() => setContactModal({ title: 'Contact National TSA', contact: NATIONAL_CONTACT })}
+                    title={copy.contactNationalTsa}
+                    onClick={() => setContactModal({ title: copy.contactNationalTsa, contact: NATIONAL_CONTACT })}
                 />
                 <LeadershipCard
                     icon="users"
-                    title="National Officer Team"
+                    title={copy.nationalOfficerTeam}
                     to="/resources/national-officers"
                 />
                 <LeadershipCard
                     img={tsaLeadership}
                     mono
-                    title="Board of Directors"
+                    title={copy.boardOfDirectors}
                     href="https://tsaweb.org/about/tsa-inc.-board-of-directors"
                 />
                 <LeadershipCard
                     icon="globe"
                     iconColor="var(--ig-blue)"
-                    title="State Delegations"
+                    title={copy.stateDelegations}
                     href={STATE_DIRECTORY_URL}
                 />
             </div>

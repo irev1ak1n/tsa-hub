@@ -16,6 +16,8 @@ import { COMPETITION_REQUIREMENTS } from '../../data/competitionRequirements.js'
 import { Icon } from '../../components/UI.jsx';
 import { clearProgress, loadProgress, saveProgress } from '../../services/recommenderProgress.js';
 import { onSuspend } from '../../utils/lifecycle.js';
+import copy from '../../content/ui/recommender.js';
+import { fill } from '../../content/fill.js';
 
 // Emoji for the step 2 work tiles, keyed by option id.
 const WORK_EMOJI = {
@@ -25,65 +27,45 @@ const WORK_EMOJI = {
     'knowledge-challenge': '🧠', 'product-prototype': '🔧',
 };
 
-const CAREERS = [
-    ['software', 'Software & App Development'],
-    ['data-science', 'AI, Data & Analytics'],
-    ['cybersecurity', 'Cybersecurity & IT'],
-    ['robotics', 'Robotics & Automation'],
-    ['aerospace', 'Aerospace & Aviation'],
-    ['mechanical-eng', 'Mechanical & Electrical Engineering'],
-    ['civil-eng', 'Civil Engineering & Architecture'],
-    ['manufacturing', 'Manufacturing & Product Design'],
-    ['transportation', 'Transportation & Automotive'],
-    ['game-dev', 'Game Development & Interactive Media'],
-    ['design', 'Web & Graphic Design'],
-    ['media-film', 'Film, Video & Audio Production'],
-    ['fashion', 'Fashion & Apparel Design'],
-    ['marketing', 'Marketing & Advertising'],
-    ['business', 'Business & Leadership'],
-    ['education', 'Education & Communications'],
-    ['medicine', 'Medicine & Healthcare'],
-    ['biotech', 'Biotechnology & Life Sciences'],
-    ['research-science', 'Science & Research'],
-    ['government', 'Government & Public Safety'],
-];
+// [id, label] pairs. The label is read when used, so edited text shows up.
+const CAREERS = ['software', 'data-science', 'cybersecurity', 'robotics', 'aerospace', 'mechanical-eng', 'civil-eng', 'manufacturing', 'transportation', 'game-dev', 'design', 'media-film', 'fashion', 'marketing', 'business', 'education', 'medicine', 'biotech', 'research-science', 'government'].map((id) => Object.defineProperty([id], 1, { get: () => copy.careers[id], enumerable: true }));
 
 // Prefer and avoid catalog for the last step. Every id is understood by the engine.
 const PREF_CATALOG = [
     {
-        group: 'Competition Format',
+        get group() { return copy.competitionFormat; },
         items: [
-            { id: 'prepared-project', label: 'Prepare a project in advance', emoji: '📋' },
-            { id: 'live-challenge', label: 'Live / onsite challenge', emoji: '⚡' },
-            { id: 'presentation', label: 'Present to judges', emoji: '🎤' },
-            { id: 'interview', label: 'Judge interview / Q&A', emoji: '💬' },
-            { id: 'written-test', label: 'Written test', emoji: '📝' },
-            { id: 'performance', label: 'Performance-based', emoji: '🏁' },
+            { id: 'prepared-project', get label() { return copy.prepareAProjectInAdvance; }, emoji: '📋' },
+            { id: 'live-challenge', get label() { return copy.liveOnsiteChallenge; }, emoji: '⚡' },
+            { id: 'presentation', get label() { return copy.presentToJudges; }, emoji: '🎤' },
+            { id: 'interview', get label() { return copy.judgeInterviewQA; }, emoji: '💬' },
+            { id: 'written-test', get label() { return copy.writtenTest; }, emoji: '📝' },
+            { id: 'performance', get label() { return copy.performanceBased; }, emoji: '🏁' },
         ],
     },
     {
-        group: 'Project Style',
+        get group() { return copy.projectStyle; },
         items: [
-            { id: 'digital', label: 'Digital / on-screen work', emoji: '💻' },
-            { id: 'hands-on', label: 'Hands-on building', emoji: '🔧' },
-            { id: 'creative', label: 'Creative / artistic', emoji: '🎨' },
-            { id: 'research', label: 'Research & analysis', emoji: '🔬' },
+            { id: 'digital', get label() { return copy.digitalOnScreenWork; }, emoji: '💻' },
+            { id: 'hands-on', get label() { return copy.handsOnBuilding; }, emoji: '🔧' },
+            { id: 'creative', get label() { return copy.creativeArtistic; }, emoji: '🎨' },
+            { id: 'research', get label() { return copy.researchAnalysis; }, emoji: '🔬' },
         ],
     },
     {
         group: 'Challenge',
         items: [
-            { id: 'beginner', label: 'Beginner-friendly', emoji: '🌱' },
-            { id: 'challenging', label: 'Challenging', emoji: '💪' },
-            { id: 'competitive', label: 'Highly competitive', emoji: '🔥' },
+            { id: 'beginner', get label() { return copy.beginnerFriendly; }, emoji: '🌱' },
+            { id: 'challenging', get label() { return copy.challenging; }, emoji: '💪' },
+            { id: 'competitive', get label() { return copy.highlyCompetitive; }, emoji: '🔥' },
         ],
     },
     {
         group: 'Budget',
         items: [
-            { id: 'budget-free', label: 'Free / no-cost', emoji: '🆓' },
-            { id: 'budget-low', label: 'Low-cost', emoji: '💵' },
-            { id: 'budget-high', label: 'High-cost', emoji: '💸' },
+            { id: 'budget-free', get label() { return copy.freeNoCost; }, emoji: '🆓' },
+            { id: 'budget-low', get label() { return copy.lowCost; }, emoji: '💵' },
+            { id: 'budget-high', get label() { return copy.highCost; }, emoji: '💸' },
         ],
     },
 ];
@@ -92,15 +74,7 @@ const PREF_BY_ID = Object.fromEntries(
 );
 
 // Step 0 is the intro with the division picker. Steps 1 to 6 are the survey.
-const STEP_TITLES = [
-    'Find your best-fit events',
-    'What interests you most?',
-    'What would you love to work on?',
-    'Where could you see yourself?',
-    'How much time do you want to put in?',
-    'How do you prefer to work?',
-    'Set your preferences',
-];
+const STEP_TITLES = copy.stepTitles;
 const STEP_COUNT = STEP_TITLES.length;
 
 // What a saved quiz is checked against before it is restored.
@@ -142,12 +116,12 @@ function prefersReducedMotion() {
 function teamSizeText(el) {
     if (!el) return 'Varies';
     if (el.individualAllowed && (el.minTeamSize == null || el.minTeamSize <= 1)) {
-        return el.maxTeamSize && el.maxTeamSize > 1 ? `Solo or up to ${el.maxTeamSize}` : 'Individual';
+        return el.maxTeamSize && el.maxTeamSize > 1 ? fill(copy.soloOrUpTo0, [el.maxTeamSize]) : 'Individual';
     }
-    if (el.minTeamSize && el.maxTeamSize && el.minTeamSize === el.maxTeamSize) return `Team of ${el.minTeamSize}`;
+    if (el.minTeamSize && el.maxTeamSize && el.minTeamSize === el.maxTeamSize) return fill(copy.teamOf0, [el.minTeamSize]);
     if (el.minTeamSize && el.maxTeamSize) return `${el.minTeamSize}-${el.maxTeamSize} members`;
     if (el.minTeamSize) return `${el.minTeamSize}+ members`;
-    return 'Team event';
+    return copy.teamEvent;
 }
 
 // Preconference submission requirement, read from the competition tables and
@@ -161,7 +135,7 @@ function preconferenceText(eventName, division) {
     const page = COMPETITION_REQUIREMENTS.find((r) => r.id === 'preconference-submissions');
     if (!page || !page.tables) return 'None';
 
-    const wantHeading = division === 'HS' ? 'High School' : 'Middle School';
+    const wantHeading = division === 'HS' ? copy.highSchool : copy.middleSchool;
     const table = page.tables.find((t) => t.heading === wantHeading);
     if (!table) return 'None';
 
@@ -194,7 +168,7 @@ function needsStateAdvisorApproval(eventName, division) {
     const page = COMPETITION_REQUIREMENTS.find((r) => r.id === 'state-advisor-approval-events');
     if (!page || !page.tables) return false;
 
-    const wantHeading = division === 'HS' ? 'High School' : 'Middle School';
+    const wantHeading = division === 'HS' ? copy.highSchool : copy.middleSchool;
     const table = page.tables.find((t) => t.heading === wantHeading);
     if (!table) return false;
 
@@ -227,11 +201,11 @@ function relatedEvents(sourceId) {
 // The bar fills by how much this event earned of that factor. Weights come
 // from the product table, matching the engine split.
 const BREAKDOWN_FACTORS = [
-    { key: 'workPts', name: 'Work type', max: 50 },
+    { key: 'workPts', get name() { return copy.workType; }, max: 50 },
     { key: 'interestPts', name: 'Interests', max: 27 },
     { key: 'stylePts', name: 'Style', max: 8 },
     { key: 'formatPts', name: 'Format', max: 5 },
-    { key: 'careerPts', name: 'Career fit', max: 5 },
+    { key: 'careerPts', get name() { return copy.careerFit; }, max: 5 },
     { key: 'difficultyPts', name: 'Difficulty', max: 5 },
 ];
 
@@ -329,14 +303,14 @@ export default function Recommender() {
     function startEdit() {
         snapshotRef.current = [...intOrder];
         setEditing(true);
-        showToast('Editing enabled. Drag to reorder your interests.', 'success');
+        showToast(copy.editingEnabledDragToReorder, 'success');
     }
 
     function saveEdit() {
         resetDrag();
         snapshotRef.current = null;
         setEditing(false);
-        showToast('Changes saved.', 'success');
+        showToast(copy.changesSaved, 'success');
     }
 
     function cancelEdit() {
@@ -344,7 +318,7 @@ export default function Recommender() {
         if (snapshotRef.current) setIntOrder(snapshotRef.current);
         snapshotRef.current = null;
         setEditing(false);
-        showToast('Changes discarded.', 'info');
+        showToast(copy.changesDiscarded, 'info');
     }
 
     function rowMetrics() {
@@ -522,19 +496,19 @@ export default function Recommender() {
             <>
                 <div className="section rec-results-head">
                     <div className="rec-results-head-text">
-                        <div className="eyebrow">{division === 'HS' ? 'High School' : 'Middle School'} · your matches</div>
-                        <h1>Your top event matches</h1>
-                        <p className="muted small">Explore the events that best match your interests and see what each one requires.</p>
+                        <div className="eyebrow">{division === 'HS' ? copy.highSchool : copy.middleSchool}{copy.yourMatches}</div>
+                        <h1>{copy.yourTopEventMatches}</h1>
+                        <p className="muted small">{copy.exploreTheEventsThatBest}</p>
                     </div>
                     {results.length > 0 && (
                         <div className="rec-results-actions">
-                            <button className="icon-btn" onClick={restart} data-tip="Restart quiz" aria-label="Restart quiz">
+                            <button className="icon-btn" onClick={restart} data-tip={copy.restartQuiz} aria-label={copy.restartQuiz}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                                     <path d="M3 3v5h5" />
                                 </svg>
                             </button>
-                            <Link to="/events" className="icon-btn" data-tip="See all events" aria-label="See all events">
+                            <Link to="/events" className="icon-btn" data-tip={copy.seeAllEvents} aria-label={copy.seeAllEvents}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M3 10.5 12 3l9 7.5" />
                                     <path d="M5 9.5V21h14V9.5" />
@@ -546,8 +520,8 @@ export default function Recommender() {
 
                 {results.length === 0 ? (
                     <div className="card">
-                        <p className="muted">No matches to show. Try widening a few choices.</p>
-                        <button className="btn primary small" onClick={restart} style={{ marginTop: 10 }}>Start over</button>
+                        <p className="muted">{copy.noMatchesToShowTry}</p>
+                        <button className="btn primary small" onClick={restart} style={{ marginTop: 10 }}>{copy.startOver}</button>
                     </div>
                 ) : (
                     <div className="rec-list">
@@ -563,9 +537,7 @@ export default function Recommender() {
                                     <button
                                         className="rec-seemore"
                                         onClick={(e) => { e.stopPropagation(); setOpenEvent(r); }}
-                                    >
-                                        See more
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    >{copy.seeMore}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                             <path d="m9 18 6-6-6-6" />
                                         </svg>
                                     </button>
@@ -592,20 +564,18 @@ export default function Recommender() {
                 <div className="rec-progress">
                     {STEP_TITLES.map((_, i) => <span key={i} className={`rec-dot ${i <= step ? 'on' : ''}`} />)}
                 </div>
-                <div className="eyebrow">Step {step + 1} of {STEP_COUNT}</div>
+                <div className="eyebrow">{copy.step}{step + 1}{copy.of}{STEP_COUNT}</div>
                 <h1>{STEP_TITLES[step]}</h1>
             </div>
 
             {/* STEP 0 — intro and division picker */}
             {step === 0 && (
                 <>
-                    <p className="rec-intro-lead">
-                        Take a short quiz and we’ll match you with the TSA events that fit your interests best. First, pick your division.
-                    </p>
+                    <p className="rec-intro-lead">{copy.takeAShortQuizAnd}</p>
                     <div className="rec-division">
                         {[
-                            { id: 'HS', title: 'High School', sub: 'Grades 9-12' },
-                            { id: 'MS', title: 'Middle School', sub: 'Grades 6-8' },
+                            { id: 'HS', title: copy.highSchool, sub: copy.grades912 },
+                            { id: 'MS', title: copy.middleSchool, sub: copy.grades68 },
                         ].map((d) => (
                             <button
                                 key={d.id}
@@ -624,26 +594,25 @@ export default function Recommender() {
             {step === 1 && (
                 <>
                     <div className={`rank-subhead ${editing ? 'is-editing' : ''}`}>
-                        <p className="muted small rec-stepsub rank-sub">
-                            Put what interests you most at the top, and we’ll use{' '}
-                            <span className="rank-sub-tail">your choices to find the best matches for you.</span>
+                        <p className="muted small rec-stepsub rank-sub">{copy.putWhatInterestsYouMost}{' '}
+                            <span className="rank-sub-tail">{copy.yourChoicesToFindThe}</span>
                         </p>
                         <div className="rank-controls">
                             <button
                                 type="button"
                                 className="rank-icon-btn rank-pencil"
                                 onClick={startEdit}
-                                aria-label="Edit order"
+                                aria-label={copy.editOrder}
                                 tabIndex={editing ? -1 : 0}
                                 aria-hidden={editing}
                             >
                                 <Icon name="edit" size={19} />
                             </button>
                             <div className="rank-actions" aria-hidden={!editing}>
-                                <button type="button" className="rank-icon-btn" onClick={saveEdit} aria-label="Save changes" tabIndex={editing ? 0 : -1}>
+                                <button type="button" className="rank-icon-btn" onClick={saveEdit} aria-label={copy.saveChanges} tabIndex={editing ? 0 : -1}>
                                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" /></svg>
                                 </button>
-                                <button type="button" className="rank-icon-btn" onClick={cancelEdit} aria-label="Cancel changes" tabIndex={editing ? 0 : -1}>
+                                <button type="button" className="rank-icon-btn" onClick={cancelEdit} aria-label={copy.cancelChanges} tabIndex={editing ? 0 : -1}>
                                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                                 </button>
                             </div>
@@ -695,9 +664,7 @@ export default function Recommender() {
             {/* STEP 2 — work tiles */}
             {step === 2 && (
                 <>
-                    <p className="muted small rec-stepsub">
-                        Choose up to five types of projects you’d enjoy working on, starting with your favorite. Your choices will help shape your matches.
-                    </p>
+                    <p className="muted small rec-stepsub">{copy.chooseUpToFiveTypes}</p>
                     <div className="tile-grid">
                         {STEP2_WORK_OPTIONS.map(({ id, label }) => {
                             const idx = workRank.indexOf(id);
@@ -723,7 +690,7 @@ export default function Recommender() {
             {/* STEP 3 — careers */}
             {step === 3 && (
                 <>
-                    <p className="muted small rec-stepsub">Choose up to 3 career paths you’re most interested in. We’ll use them to show how each event connects to your future goals.</p>
+                    <p className="muted small rec-stepsub">{copy.chooseUpTo3Career}</p>
                     <div className="rec-options">
                         {CAREERS.map(([id, label]) => {
                             const on = careers.includes(id);
@@ -742,7 +709,7 @@ export default function Recommender() {
             {/* STEP 4 — time */}
             {step === 4 && (
                 <>
-                    <p className="muted small rec-stepsub">How much time would you feel comfortable putting in each week? We’ll keep your schedule in mind when finding matches.</p>
+                    <p className="muted small rec-stepsub">{copy.howMuchTimeWouldYou}</p>
                     <div className="rec-options">
                         {TIME_CHOICES.map(({ id, label }) => {
                             const on = time === id;
@@ -760,7 +727,7 @@ export default function Recommender() {
             {/* STEP 5 — team availability */}
             {step === 5 && (
                 <>
-                    <p className="muted small rec-stepsub">Tell us if you like working alone or with a team. This helps us show events with the right team size for you.</p>
+                    <p className="muted small rec-stepsub">{copy.tellUsIfYouLike}</p>
                     <div className="rec-options">
                         {TEAM_AVAILABILITY_CHOICES.map(({ id, label, desc }) => {
                             const on = teamAvail === id;
@@ -781,19 +748,19 @@ export default function Recommender() {
             {/* STEP 6 — preferences */}
             {step === 6 && (
                 <>
-                    <p className="muted small rec-stepsub">Add anything you’d especially enjoy or rather avoid. This step is optional and only helps us fine-tune your results.</p>
+                    <p className="muted small rec-stepsub">{copy.addAnythingYoudEspeciallyEnjoy}</p>
 
                     <div className="pref-cols">
                         {[
-                            { col: 'prefer', title: 'Sounds Good to Me', addLabel: '+ Add something I’d enjoy' },
-                            { col: 'avoid', title: 'I’d Rather Avoid', addLabel: '+ Add something to avoid' },
+                            { col: 'prefer', title: copy.soundsGoodToMe, addLabel: copy.addSomethingIdEnjoy },
+                            { col: 'avoid', title: copy.idRatherAvoid, addLabel: copy.addSomethingToAvoid },
                         ].map(({ col, title, addLabel }) => {
                             const ids = Object.entries(placement).filter(([, c]) => c === col).map(([id]) => id);
                             return (
                                 <div key={col} className={`pref-col ${col}`}>
                                     <div className="pref-col-title">{title}</div>
                                     <div className="pref-col-body">
-                                        {ids.length === 0 && <div className="pref-col-empty">Nothing yet</div>}
+                                        {ids.length === 0 && <div className="pref-col-empty">{copy.nothingYet}</div>}
                                         {ids.map((id) => {
                                             const it = PREF_BY_ID[id];
                                             if (!it) return null;
@@ -801,7 +768,7 @@ export default function Recommender() {
                                                 <div key={id} className={`pref-chip ${col}`}>
                                                     <span className="pref-chip-emoji">{it.emoji}</span>
                                                     <span className="pref-chip-label">{it.label}</span>
-                                                    <button className="pref-chip-x" onClick={() => removePref(id)} aria-label="Remove">×</button>
+                                                    <button className="pref-chip-x" onClick={() => removePref(id)} aria-label={copy.remove}>×</button>
                                                 </div>
                                             );
                                         })}
@@ -816,8 +783,8 @@ export default function Recommender() {
                         <div className="pref-modal-backdrop" onClick={() => setPrefModal(null)}>
                             <div className="pref-modal" onClick={(e) => e.stopPropagation()}>
                                 <div className="pref-modal-head">
-                                    <h3>{prefModal === 'prefer' ? 'What would you enjoy?' : 'What would you rather avoid?'}</h3>
-                                    <button className="pref-modal-close" onClick={() => setPrefModal(null)} aria-label="Close">×</button>
+                                    <h3>{prefModal === 'prefer' ? copy.whatWouldYouEnjoy : copy.whatWouldYouRatherAvoid}</h3>
+                                    <button className="pref-modal-close" onClick={() => setPrefModal(null)} aria-label={copy.close}>×</button>
                                 </div>
                                 <div className="pref-modal-body">
                                     {PREF_CATALOG.map((g) => (
@@ -837,7 +804,7 @@ export default function Recommender() {
                                                             <span className="pref-chip-emoji">{it.emoji}</span>
                                                             <span className="pref-chip-label">{it.label}</span>
                                                             {inThis && <span className="pref-modal-tick">✓</span>}
-                                                            {inOther && <span className="pref-modal-moved">move here</span>}
+                                                            {inOther && <span className="pref-modal-moved">{copy.moveHere}</span>}
                                                         </button>
                                                     );
                                                 })}
@@ -853,12 +820,12 @@ export default function Recommender() {
 
             <div className="rec-nav">
                 {step === 0 ? (
-                    <button className="btn ghost rec-back" onClick={() => { clearProgress(); navigate(-1); }}>Cancel</button>
+                    <button className="btn ghost rec-back" onClick={() => { clearProgress(); navigate(-1); }}>{copy.cancel}</button>
                 ) : (
-                    <button className="btn ghost rec-back" onClick={back} disabled={editing}>Back</button>
+                    <button className="btn ghost rec-back" onClick={back} disabled={editing}>{copy.back}</button>
                 )}
                 <button className="btn primary" onClick={next} disabled={!canNext || editing}>
-                    {step === 0 ? 'Continue' : step === STEP_COUNT - 1 ? 'See my matches' : 'Next'}
+                    {step === 0 ? copy.continue : step === STEP_COUNT - 1 ? copy.seeMyMatches : copy.next}
                 </button>
             </div>
         </>
@@ -888,44 +855,44 @@ function EventModal({ result, onClose }) {
             <div className="rec-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="rec-modal-head">
                     <h3 className="rec-modal-title">{result.name}</h3>
-                    <button className="rec-modal-close" onClick={onClose} aria-label="Close">×</button>
+                    <button className="rec-modal-close" onClick={onClose} aria-label={copy.close}>×</button>
                 </div>
                 <div className="rec-modal-body">
                     <div className="rec-modal-scoreline">
                         <span className={`rec-modal-score ${pctClass(result.pct)}`}>{result.pct}%</span>
-                        <span className="rec-modal-score-label">match with your profile</span>
+                        <span className="rec-modal-score-label">{copy.matchWithYourProfile}</span>
                     </div>
 
                     {result.explanation && (
                         <div className="rec-modal-section" style={{ marginTop: 0 }}>
-                            <div className="rec-modal-section-title">Analysis</div>
+                            <div className="rec-modal-section-title">{copy.analysis}</div>
                             <p className="rec-modal-desc" style={{ margin: 0 }}>{result.explanation}</p>
                         </div>
                     )}
 
                     {eventDescription && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Description</div>
+                            <div className="rec-modal-section-title">{copy.description}</div>
                             <p className="rec-modal-desc" style={{ margin: 0 }}>{eventDescription}</p>
                         </div>
                     )}
 
                     <div className="rec-fact">
-                        <span className="rec-fact-label">Team Size</span>
+                        <span className="rec-fact-label">{copy.teamSize}</span>
                         <span className="rec-fact-value">{teamSizeText(el)}</span>
                     </div>
                     <div className="rec-fact">
-                        <span className="rec-fact-label">Preconference Submission</span>
+                        <span className="rec-fact-label">{copy.preconferenceSubmission}</span>
                         <span className="rec-fact-value">{preconferenceText(result.name, result.division)}</span>
                     </div>
                     <div className="rec-fact">
-                        <span className="rec-fact-label">State Advisor Approval</span>
-                        <span className="rec-fact-value">{needsStateAdvisorApproval(result.name, result.division) ? 'Yes' : 'No'}</span>
+                        <span className="rec-fact-label">{copy.stateAdvisorApproval}</span>
+                        <span className="rec-fact-value">{needsStateAdvisorApproval(result.name, result.division) ? copy.yes : copy.no}</span>
                     </div>
 
                     {relatedCareers.length > 0 && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Related Careers</div>
+                            <div className="rec-modal-section-title">{copy.relatedCareers}</div>
                             <div className="rec-tags">
                                 {relatedCareers.map((c) => <span className="rec-tag" key={c}>{c}</span>)}
                             </div>
@@ -934,7 +901,7 @@ function EventModal({ result, onClose }) {
 
                     {related.length > 0 && (
                         <div className="rec-modal-section">
-                            <div className="rec-modal-section-title">Related Events</div>
+                            <div className="rec-modal-section-title">{copy.relatedEvents}</div>
                             <div className="rec-tags">
                                 {related.map((n) => <span className="rec-tag" key={n}>{n}</span>)}
                             </div>
@@ -943,8 +910,8 @@ function EventModal({ result, onClose }) {
 
                     {rows.length > 0 && (
                         <div className="rec-breakdown">
-                            <div className="rec-modal-section-title">Score Breakdown</div>
-                            <p className="rec-breakdown-sub">How the match is built. The bar fills toward each factor, and the number shows the points earned out of that factor.</p>
+                            <div className="rec-modal-section-title">{copy.scoreBreakdown}</div>
+                            <p className="rec-breakdown-sub">{copy.howTheMatchIsBuilt}</p>
                             {rows.map((r) => (
                                 <div className="rec-breakdown-row" key={r.name}>
                                     <div className="rec-breakdown-head">

@@ -8,19 +8,20 @@
 // ============================================================================
 
 import { parseYmd } from './date.js';
+import copy from '../content/ui/reminders.js';
 
 // `minutesBefore: null` represents "no reminder" (kept out of the picker
 // list itself — the UI renders that as an explicit toggle-off rather than
 // one more option in the same dropdown).
 export const REMINDER_OPTIONS = [
-    { id: 'at-time', label: 'At event time', minutesBefore: 0 },
-    { id: 'm5', label: '5 minutes before', minutesBefore: 5 },
-    { id: 'm10', label: '10 minutes before', minutesBefore: 10 },
-    { id: 'm15', label: '15 minutes before', minutesBefore: 15 },
-    { id: 'm30', label: '30 minutes before', minutesBefore: 30 },
-    { id: 'h1', label: '1 hour before', minutesBefore: 60 },
-    { id: 'd1', label: '1 day before', minutesBefore: 60 * 24 },
-    { id: 'w1', label: '1 week before', minutesBefore: 60 * 24 * 7 },
+    { id: 'at-time', get label() { return copy.atEventTime; }, minutesBefore: 0 },
+    { id: 'm5', get label() { return copy.n5MinutesBefore; }, minutesBefore: 5 },
+    { id: 'm10', get label() { return copy.n10MinutesBefore; }, minutesBefore: 10 },
+    { id: 'm15', get label() { return copy.n15MinutesBefore; }, minutesBefore: 15 },
+    { id: 'm30', get label() { return copy.n30MinutesBefore; }, minutesBefore: 30 },
+    { id: 'h1', get label() { return copy.n1HourBefore; }, minutesBefore: 60 },
+    { id: 'd1', get label() { return copy.n1DayBefore; }, minutesBefore: 60 * 24 },
+    { id: 'w1', get label() { return copy.n1WeekBefore; }, minutesBefore: 60 * 24 * 7 },
 ];
 
 export function reminderLabel(minutesBefore) {

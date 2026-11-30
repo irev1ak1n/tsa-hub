@@ -7,6 +7,7 @@
 // ============================================================================
 
 import { parseYmd, ymd, timeToMinutes } from './date.js';
+import copy from '../content/ui/calendar-items.js';
 
 // Normalized item:
 // { id, kind: 'official' | 'personal-event' | 'personal-reminder',
@@ -90,7 +91,7 @@ export function indexItemsByDate(items) {
 }
 
 export const KIND_LABEL = {
-    official: 'Official TSA',
+    get official() { return copy.officialTsa; },
     'personal-event': 'Personal',
     'personal-reminder': 'Reminder',
 };

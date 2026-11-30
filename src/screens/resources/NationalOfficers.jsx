@@ -1,5 +1,6 @@
 import { BackLink } from './resourcesShared.jsx';
 import { NATIONAL_OFFICERS } from '../../data/nationalOfficers.js';
+import copy from '../../content/ui/national-officers.js';
 
 // Same glob-by-filename pattern already used for these photos in
 // ConferenceTopicPage.jsx — keyed by filename (without extension) so it
@@ -17,11 +18,9 @@ export default function NationalOfficers() {
             <BackLink />
 
             <div className="section">
-                <p className="rs-eyebrow">National TSA</p>
-                <h1 className="cal-h1">National TSA Officers</h1>
-                <p className="muted small" style={{ margin: 0 }}>
-                    Meet the students elected to lead National TSA for 2026-2027.
-                </p>
+                <p className="rs-eyebrow">{copy.nationalTsa}</p>
+                <h1 className="cal-h1">{copy.nationalTsaOfficers}</h1>
+                <p className="muted small" style={{ margin: 0 }}>{copy.meetTheStudentsElectedTo}</p>
             </div>
 
             <div className="no-list">

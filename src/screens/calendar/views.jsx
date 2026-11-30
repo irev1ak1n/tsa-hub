@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect } from 'react';
 import { addDays, formatTime, monthMatrix, sameDay, timeToMinutes, weekDates, weekdayLabels, ymd } from '../../utils/date.js';
 import { resolveItemColor } from '../../utils/color.js';
 import { Skeleton, LoadingRegion } from '../../components/Skeleton.jsx';
+import copy from '../../content/ui/views.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -244,7 +245,7 @@ export function WeekView({ anchor, today, itemsByDate, firstDay, onSelectDay, on
             </div>
 
             <div className="cal-week-allday">
-                <div className="cal-week-gutter cal-week-gutter-label">All day</div>
+                <div className="cal-week-gutter cal-week-gutter-label">{copy.allDay}</div>
                 {dayData.map(({ key, allDay }) => (
                     <div key={key} className="cal-week-allday-cell">
                         {allDay.slice(0, 2).map((it) => {
@@ -322,7 +323,7 @@ export function ScheduleView({ dates, today, itemsByDate, onOpenItem, onAddForDa
     const withItems = dates.filter((d) => (itemsByDate[ymd(d)] || []).length > 0);
 
     if (withItems.length === 0) {
-        return <p className="cal-empty">Nothing scheduled in this range yet.</p>;
+        return <p className="cal-empty">{copy.nothingScheduledInThisRange}</p>;
     }
 
     return (
@@ -334,13 +335,13 @@ export function ScheduleView({ dates, today, itemsByDate, onOpenItem, onAddForDa
                 return (
                     <div key={key} className="cal-schedule-day" ref={isToday ? todayRef : null}>
                         <div className={`cal-schedule-day-head ${isToday ? 'is-today' : ''}`}>
-                            <span>{isToday ? 'Today · ' : ''}{d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-                            <button type="button" className="cal-add-inline" onClick={() => onAddForDay(d)} aria-label="Add for this day">+</button>
+                            <span>{isToday ? copy.today : ''}{d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                            <button type="button" className="cal-add-inline" onClick={() => onAddForDay(d)} aria-label={copy.addForThisDay}>+</button>
                         </div>
                         <div className="cal-schedule-items">
                             {items.map((it) => {
                                 const { bg } = resolveItemColor(it);
-                                const timeLabel = it.allDay ? 'All day' : it.startTime ? `${formatTime(it.startTime)}${it.endTime ? ` - ${formatTime(it.endTime)}` : ''}` : '';
+                                const timeLabel = it.allDay ? copy.allDay : it.startTime ? `${formatTime(it.startTime)}${it.endTime ? ` - ${formatTime(it.endTime)}` : ''}` : '';
                                 return (
                                     <button key={it.id} type="button" className={`cal-schedule-item ${it.completed ? 'is-completed' : ''}`} onClick={() => onOpenItem(it)}>
                                         <span className="cal-item-row-dot" style={{ background: bg }} />
@@ -367,7 +368,7 @@ export function buildScheduleDates(centerDate, daysBack, daysForward) {
 
 export function ScheduleSkeleton() {
     return (
-        <LoadingRegion className="cal-schedule" label="Loading your calendar">
+        <LoadingRegion className="cal-schedule" label={copy.loadingYourCalendar}>
             {[0, 1, 2].map((i) => (
                 <div key={i} className="cal-schedule-day">
                     <div className="cal-schedule-day-head">

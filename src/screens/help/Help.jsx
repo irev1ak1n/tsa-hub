@@ -7,6 +7,7 @@ import SubmitModal from '../../components/SubmitModal.jsx';
 import { submitFeedback } from '../../services/feedbackService.js';
 import { BackLink } from '../resources/resourcesShared.jsx';
 import useEntryState from '../../hooks/useEntryState.js';
+import copy from '../../content/ui/help.js';
 
 function HelpRow({ icon, title, subtitle, onClick }) {
     return (
@@ -40,26 +41,26 @@ export default function Help() {
 
     return (
         <>
-            <BackLink to="/settings" label="Back" />
+            <BackLink to="/settings" label={copy.back} />
 
             <div className="section">
-                <div className="rs-eyebrow">Support</div>
-                <h1 className="rs-h1">Help Center</h1>
-                <p className="rs-sub">Find answers, report issues, and get help using TSA Hub.</p>
+                <div className="rs-eyebrow">{copy.support}</div>
+                <h1 className="rs-h1">{copy.helpCenter}</h1>
+                <p className="rs-sub">{copy.findAnswersReportIssuesAnd}</p>
             </div>
 
             <div className="rs-search">
                 <Icon name="search" size={18} />
                 <input
                     className="rs-search-input"
-                    placeholder="Search help topics"
+                    placeholder={copy.searchHelpTopics}
                     value={query}
                     maxLength={200}
                     onChange={(e) => setQuery(e.target.value)}
-                    aria-label="Search help topics"
+                    aria-label={copy.searchHelpTopics}
                 />
                 {q && (
-                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                    <button type="button" className="rs-search-clear" onClick={() => setQuery('')} aria-label={copy.clearSearch}>
                         <Icon name="x" size={16} />
                     </button>
                 )}
@@ -67,7 +68,7 @@ export default function Help() {
 
             {q ? (
                 <>
-                    <div className="rs-group-label">Search Results</div>
+                    <div className="rs-group-label">{copy.searchResults}</div>
                     {results.length > 0 ? (
                         <div className="rs-card">
                             {results.map((r) => (
@@ -76,32 +77,30 @@ export default function Help() {
                         </div>
                     ) : (
                         <div className="help-search-empty">
-                            <p>No help topics found.</p>
+                            <p>{copy.noHelpTopicsFound}</p>
                             <div className="help-search-empty-actions">
-                                <button type="button" className="btn ghost small" onClick={() => setQuery('')}>
-                                    Try a different search
-                                </button>
+                                <button type="button" className="btn ghost small" onClick={() => setQuery('')}>{copy.tryADifferentSearch}</button>
                             </div>
                         </div>
                     )}
                 </>
             ) : (
                 <>
-                    <div className="rs-group-label">Quick Help</div>
+                    <div className="rs-group-label">{copy.quickHelp}</div>
                     <div className="rs-card">
                         {QUICK_HELP.map((item) => (
                             <HelpRow key={item.id} icon={item.icon} title={item.title} subtitle={item.subtitle} onClick={() => openItem(item)} />
                         ))}
                     </div>
 
-                    <div className="rs-group-label">Popular Topics</div>
+                    <div className="rs-group-label">{copy.popularTopics}</div>
                     <div className="rs-card">
                         {POPULAR_TOPICS.map((item) => (
                             <HelpRow key={item.id} icon={item.icon} title={item.title} subtitle={item.subtitle} onClick={() => openItem(item)} />
                         ))}
                     </div>
 
-                    <div className="rs-group-label">Help Articles</div>
+                    <div className="rs-group-label">{copy.helpArticles}</div>
                     <div className="rs-card">
                         {articles.map((a) => (
                             <HelpRow
@@ -119,10 +118,10 @@ export default function Help() {
             {modal === 'report' && <ReportModal onClose={() => setModal(null)} />}
             {modal === 'feedback' && (
                 <SubmitModal
-                    title="Send Feedback"
-                    hint="Found an issue or have a suggestion? We’d love to hear it."
-                    placeholder="Type your feedback…"
-                    doneText="Thanks! Your feedback was sent."
+                    title={copy.sendFeedback}
+                    hint={copy.foundAnIssueOrHave}
+                    placeholder={copy.typeYourFeedback}
+                    doneText={copy.thanksYourFeedbackWasSent}
                     onSubmit={submitFeedback}
                     onClose={() => setModal(null)}
                 />

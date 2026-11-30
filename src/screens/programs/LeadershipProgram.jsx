@@ -1,6 +1,7 @@
 import { BackLink } from '../resources/resourcesShared.jsx';
 import { Icon } from '../../components/UI.jsx';
 import { LEADERSHIP_PROGRAM as DATA } from '../../data/leadershipProgram.js';
+import copy from '../../content/ui/leadership-program.js';
 
 // Blue-globe resource link row (same pattern as the Awards page).
 function ResourceRow({ title, url }) {
@@ -25,7 +26,7 @@ export default function LeadershipProgram() {
 
     return (
         <div className="aw-page">
-            <BackLink to="/resources" label="Back" />
+            <BackLink to="/resources" label={copy.back} />
 
             <div className="section">
                 <h1>{title}</h1>

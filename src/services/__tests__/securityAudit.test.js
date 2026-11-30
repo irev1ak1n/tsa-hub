@@ -140,7 +140,7 @@ describe('student privacy', () => {
         for (const file of ['src/components/SubmitModal.jsx', 'src/components/ReportModal.jsx']) {
             expect(read(file), file).toContain('<PrivacyNote />');
         }
-        const note = read('src/components/PrivacyNote.jsx');
+        const note = read('src/content/ui/privacy-note.js');
         expect(note).toMatch(/personal information/);
         expect(note).toMatch(/under 13/);
     });

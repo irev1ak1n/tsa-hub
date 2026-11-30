@@ -2,6 +2,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { Icon } from '../components/UI.jsx';
 import { BackLink } from './resources/resourcesShared.jsx';
 import { getRuleTopic } from '../data/competitionRules.js';
+import copy from '../content/ui/competition-rule-topic.js';
 
 const letter = (i) => String.fromCharCode(97 + i); // 0->a, 1->b, ...
 
@@ -20,7 +21,7 @@ export default function CompetitionRuleTopic() {
 
     return (
         <>
-            <BackLink to={backTo} label="Back" />
+            <BackLink to={backTo} label={copy.back} />
 
             <div className="section">
                 <h1>{topic.title}</h1>
