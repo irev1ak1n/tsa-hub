@@ -32,11 +32,12 @@ describe.each(Object.entries(docs))('%s', (_name, text) => {
     });
 
     it('has a current last-updated date', () => {
-        expect(text).toContain('Last updated November 2026');
+        expect(text).toContain('Last updated November 30, 2026');
     });
 
-    it('keeps the independent-project disclaimer and a contact address', () => {
-        expect(text).toMatch(/not affiliated with(,| or)/);
+    it('says who runs the app, who supports it, and how to get in touch', () => {
+        expect(text).toMatch(/not owned or operated by National TSA/);
+        expect(text).toContain('North Carolina Technology Student Association');
         expect(text).toContain('Technology Student Association');
         expect(text).toContain('tsastudentshub@gmail.com');
     });
@@ -50,8 +51,11 @@ describe('Privacy Policy content', () => {
     const text = docs['Privacy Policy'];
 
     it('states there are no accounts and explains device storage', () => {
-        expect(text).toMatch(/no sign-up or login/);
-        expect(text).toMatch(/What stays on your device/);
+        expect(text).toMatch(/does not provide student registration or login/);
+        expect(text).toMatch(/Administrative access is maintained separately/);
+        expect(text).toMatch(/Locally Stored Information/);
+        // Features and controls the app does not have must not be described.
+        expect(text).not.toMatch(/checklist|project timeline|through available application settings/i);
     });
 
     it('names the service providers and describes feedback and reports', () => {
@@ -60,14 +64,17 @@ describe('Privacy Policy content', () => {
         // Hosting providers see IP addresses and a message can identify its
         // writer, so the policy must not promise anonymity.
         expect(text).not.toMatch(/anonymous/i);
-        expect(text).toMatch(/removes text that looks like an email address/);
-        expect(text).toMatch(/no name, email, phone, or other\s+contact fields/);
+        expect(text).toMatch(/remove text resembling email addresses, telephone numbers/);
+        expect(text).toMatch(/cannot guarantee/);
+        expect(text).toMatch(/do not request names, email addresses/);
+        expect(text).toMatch(/retained until manually removed/);
         expect(text).not.toMatch(/Contact Support form|support form/i);
     });
 
     it('covers under-13 users and access or deletion requests', () => {
-        expect(text).toMatch(/under 13/);
-        expect(text).toMatch(/Access and deletion requests/);
+        expect(text).toMatch(/aged 13 and older/);
+        expect(text).toMatch(/under 13 should not independently submit/);
+        expect(text).toMatch(/Access, Correction, and Deletion Requests/);
     });
 
     it('does not claim that no personal information is collected', () => {

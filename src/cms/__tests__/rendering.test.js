@@ -37,6 +37,7 @@ const EXCEPTIONS = [
     [/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat|Saturday)$/, 'weekday names produced by date formatting'],
     [/^(January|February|March|April|May|June|July|August|September|October|November|December|NOV|DEC)\b[\w ,·:]*(\d|AM|PM)[\w ,·:]*$/, 'dates formatted from stored dates'],
     [/@(tsaweb\.org|redcross\.org)$/, 'email fields (editable, but never tagged by this test)'],
+    [/^tsastudentshub@gmail\.com$/, 'contact address shown as link text inside a legal document (editable there)'],
     [/^(President|Vice President|Secretary|Treasurer|Reporter|Sergeant-at-Arms)$/, 'officer role fields (editable, but never tagged by this test)'],
     [/(PDF|\(CSV\)|\(PPTX\)|Template|Weights|^Source)$/, 'resource names from competition records'],
     [/^(Official|Mine)$/, 'sample items made up by this test'],
@@ -103,7 +104,7 @@ describe('content on every page', () => {
 
     it('shows published text on every page, with no unlisted hardcoded text', () => {
         const bodies = Object.fromEntries(cms.DOCUMENTS.map((d) => [d.key, d.media ? cms.bundledBody(d.key) : d.key.startsWith('ui/') ? tagAll(cms.bundledBody(d.key)) : tag(cms.bundledBody(d.key), '')]));
-        for (const key of ['legal/privacy', 'legal/terms']) bodies[key].doc.body = bodies[key].doc.body.split('\n\n').map((b) => b.replace(/^(## |> )?/, (p) => p + TAG)).join('\n\n');
+        for (const key of ['legal/privacy', 'legal/terms']) bodies[key].doc.body = bodies[key].doc.body.split('\n').map((line) => (line ? line.replace(/^(## |> |- )?/, (p) => p + TAG) : line)).join('\n');
         expect(cms.applyDocuments(bodies, [], options).rejected).toEqual([]);
 
         const uncovered = new Map();

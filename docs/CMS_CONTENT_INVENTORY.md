@@ -104,8 +104,8 @@ What is **not** editable, and why, is in `CMS_ARCHITECTURE.md`, "Intentional exc
 |---|---|---|
 | `doc.eyebrow` | 1 | TSA HUB |
 | `doc.title` | 1 | Privacy Policy |
-| `doc.updated` | 1 | Last updated November 2026 |
-| `doc.body` | 1 | TSA Hub is an independent, student-built project. It is not an offici… |
+| `doc.updated` | 1 | Last updated November 30, 2026 |
+| `doc.body` | 1 | TSA Hub is an independently developed educational application support… |
 
 ### `legal/terms` — Terms and Policies
 
@@ -113,8 +113,8 @@ What is **not** editable, and why, is in `CMS_ARCHITECTURE.md`, "Intentional exc
 |---|---|---|
 | `doc.eyebrow` | 1 | TSA HUB |
 | `doc.title` | 1 | Terms and Policies |
-| `doc.updated` | 1 | Last updated November 2026 |
-| `doc.body` | 1 | TSA Hub is a free app that helps students find TSA event information … |
+| `doc.updated` | 1 | Last updated November 30, 2026 |
+| `doc.body` | 1 | Welcome to TSA Hub, an independently developed educational applicatio… |
 
 ### `data/help` — Help articles and FAQs
 

@@ -6,6 +6,14 @@ Source: [App Review Guidelines](https://developer.apple.com/app-store/review/gui
 
 Legend: **Fixed / in place** (technical, in the code) · **Manual** (your authorization, App Store Connect or legal review) · **Device** (needs a real iPhone or TestFlight).
 
+## Owner decisions in the 2026-11-30 Privacy Policy and Terms
+
+These replace the older statements in this file and in `APP_STORE.md` where they differ.
+
+- **NC TSA support.** The owner confirmed that the North Carolina TSA supports the app. No written record is in the repository. **Manual:** keep written permission to name them, ready for App Review (guidelines 4.1 and 5.2). This support does not cover National TSA's name or materials.
+- **Ages 13 and older.** The policy and terms now say the app is for ages 13 and up. The app has no age check and still includes middle school competitions, and some middle school students are under 13. A stated age does not by itself remove children's privacy duties. **Manual:** legal review, and make the age rating answers and store description consistent.
+- Neither document was reviewed by a lawyer as part of this work.
+
 ## 1. Guidelines
 
 | Guideline | What is in place | Open items |
