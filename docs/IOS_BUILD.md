@@ -129,7 +129,7 @@ In Xcode choose your Team under Signing & Capabilities, select a Simulator or de
 
 ## Updating the app icon or splash
 
-Replace `src/assets/img/icon.png` (square, at least 1024 px) and run `npm run native:assets` on any OS. Commit the regenerated files under `resources/` and `ios/`.
+The icon comes from `src/assets/img/tsa-new-icon.png` (any shape; it is centred on a white square) and the launch screen from `src/assets/img/icon.png` (square, at least 1024 px). Replace either and run `npm run native:assets` on any OS. The first step also writes the website's `favicon.png` and `apple-touch-icon.png`. The second step regenerates the whole iOS asset set, so check the diff. Commit the regenerated files under `resources/`, `ios/` and `src/assets/img/`.
 
 ## How the native layer works
 
