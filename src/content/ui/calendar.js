@@ -13,4 +13,6 @@ export default {
     dismiss: "Dismiss",
     youCanAddYourOwn: "You can add your own events and reminders by tapping any day or the + button. Everything you add stays saved on this device.",
     addEventOrReminder: "Add event or reminder",
+    chooseState: "Choose State",
+    yourStateIs: "{0}, {1}. Open your state in Resources",
 };

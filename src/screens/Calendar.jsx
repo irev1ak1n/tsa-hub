@@ -9,6 +9,7 @@ import { usePersonalCalendar } from '../hooks/usePersonalCalendar.js';
 import useToday from '../hooks/useToday.js';
 import { MonthView, YearView, WeekView, ScheduleView, ScheduleSkeleton, buildScheduleDates } from './calendar/views.jsx';
 import { DayPanel, ItemDetailsModal, ItemEditorModal } from './calendar/CalendarPanels.jsx';
+import StateButton from './calendar/StateButton.jsx';
 import copy from '../content/ui/calendar.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -160,8 +161,9 @@ export default function Calendar() {
 
     return (
         <div className={`cal-page ${viewMode === 'month' ? 'cal-page--fill' : ''} ${showHelperText ? 'cal-page--has-helper' : ''}`}>
-            <div className="section">
+            <div className="section cal-header">
                 <div className="rs-eyebrow">{copy.calendar}</div>
+                <StateButton />
                 <h1 className="cal-h1">{headerLabel}</h1>
                 <p className="muted small" style={{ margin: 0 }}>{copy.officialTsaDatesAndYour}</p>
             </div>

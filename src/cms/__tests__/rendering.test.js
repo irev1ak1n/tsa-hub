@@ -34,6 +34,7 @@ const NOT_TEXT = new Set(['id', 'key', 'icon', 'iconColor', 'color', 'svg', 'img
 const EXCEPTIONS = [
     [/^(HS|MS|MS\/HS)$/, 'division codes the app filters by'],
     [/^(Computing &amp; Coding|Engineering &amp; Design|Manufacturing &amp; Transportation|Architecture &amp; Construction|Digital Media|Communication &amp; Leadership|Science &amp; Health|Business &amp; Marketing)$/, 'category filter keys, matched against competition records'],
+    [/^OH$/, 'postal abbreviation of the chosen state (Ohio in this test) on the calendar button'],
     [/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat|Saturday)$/, 'weekday names produced by date formatting'],
     [/^(January|February|March|April|May|June|July|August|September|October|November|December|NOV|DEC)\b[\w ,·:]*(\d|AM|PM)[\w ,·:]*$/, 'dates formatted from stored dates'],
     [/@(tsaweb\.org|redcross\.org)$/, 'email fields (editable, but never tagged by this test)'],
