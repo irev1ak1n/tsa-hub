@@ -34,6 +34,12 @@ export function fromOfficial(ev) {
     };
 }
 
+function reminderKindLabel(item) {
+    if (item.type !== 'reminder') return null;
+    if (item.reminderKind === 'deadline') return copy.kindDeadline;
+    return item.reminderKind === 'milestone' ? copy.kindMilestone : null;
+}
+
 export function fromPersonal(item) {
     return {
         id: `personal:${item.id}`,
@@ -46,7 +52,7 @@ export function fromPersonal(item) {
         endTime: item.endTime || null,
         location: item.location || '',
         description: item.notes || '',
-        category: null,
+        category: reminderKindLabel(item),
         completed: !!item.completed,
         sourceUrl: null,
         reminder: item.reminder || null,

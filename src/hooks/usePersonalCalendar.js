@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deletePersonalItem, genId, getAllPersonalItems, putPersonalItem } from '../services/personalCalendarDb.js';
 import { cancelEventReminder } from '../services/notificationService.js';
-import { armReminders, syncReminder } from '../services/reminderSync.js';
+import { followOfficialDates, requestReminderSync, syncReminder } from '../services/reminderSync.js';
 import { onResume } from '../utils/lifecycle.js';
 import copy from '../content/ui/calendar-items.js';
 
@@ -21,6 +21,9 @@ import copy from '../content/ui/calendar-items.js';
 //     // src/utils/reminders.js's REMINDER_OPTIONS, or null when disabled.
 //     // Never store a browser-specific notification/timer id here; that's
 //     // ephemeral scheduling state, not part of the reminder's definition.
+//   reminderKind,                 // reminders only: 'deadline' | 'milestone',
+//     // empty or absent for an ordinary reminder
+//   linkedOfficialDate,           // the official date last copied into startDate
 //   linkedOfficialEventId,        // set only for a reminder created against
 //     // a read-only Official TSA Calendar event (src/data/tsaCalendar.js),
 //     // so the UI can show "Reminder set" on that event and let the user
@@ -36,12 +39,12 @@ export function usePersonalCalendar() {
     const reload = useCallback(async () => {
         try {
             const rows = await getAllPersonalItems();
-            setItems(rows);
+            setItems(followOfficialDates(rows));
             setError(null);
             // Re-arm every still-future reminder for this page life — any
             // timers from before a reload are gone (see notificationService
             // LIMITATIONS). Already-past reminders are left alone, not fired late.
-            armReminders(rows);
+            requestReminderSync();
         } catch (err) {
             setError(err.message || copy.loadFailed);
         } finally {
@@ -94,6 +97,8 @@ export function usePersonalCalendar() {
             setItems((prev) => prev.filter((it) => it.id !== id));
             setError(null);
             cancelEventReminder(id);
+            // Frees a slot under the iOS limit for the next reminder in line.
+            requestReminderSync();
         } catch (err) {
             setError(err.message || copy.deleteFailed);
             throw err;
@@ -110,6 +115,8 @@ export function usePersonalCalendar() {
     // Calendar event, without ever touching the official event's own data.
     const setOfficialReminder = useCallback(async (officialEvent, minutesBefore) => {
         const existing = items.find((it) => it.linkedOfficialEventId === officialEvent.id);
+        // Changing the timing leaves the rest of the saved reminder alone.
+        if (existing) return updateItem(existing.id, { ...existing, completed: false, reminder: { enabled: true, minutesBefore } });
         const base = {
             type: 'reminder',
             title: officialEvent.title,
@@ -121,9 +128,9 @@ export function usePersonalCalendar() {
             notes: `Personal reminder for the official TSA event "${officialEvent.title}".`,
             completed: false,
             linkedOfficialEventId: officialEvent.id,
+            linkedOfficialDate: officialEvent.startDate,
             reminder: { enabled: true, minutesBefore },
         };
-        if (existing) return updateItem(existing.id, { ...existing, ...base });
         // One fixed id per official event: a double tap, or a tap before the
         // calendar has finished loading, cannot create a second reminder.
         return createItem({ ...base, id: `official-reminder-${officialEvent.id}` });

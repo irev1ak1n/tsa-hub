@@ -53,7 +53,7 @@ TSA Hub allows students to explore competitive events, view eligibility requirem
 - Add notes and details to calendar entries
 - View upcoming activities from the homepage
 - Export calendar events to compatible device calendars
-- Set reminders (local notifications in the iOS app, browser notifications on the web)
+- Set reminders (local notifications in the iOS app, browser notifications on the web), with custom timing and notification settings ([details](docs/NOTIFICATIONS.md))
 
 ## 5) Save your competitive events and organize your preparation.
 

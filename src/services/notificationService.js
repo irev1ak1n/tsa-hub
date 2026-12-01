@@ -3,51 +3,18 @@
 // be scheduled. Nothing else in the app should call the browser Notification
 // API, a service worker, or (later) a native notification API directly.
 //
-// WHY THIS BOUNDARY EXISTS
-// TSA Hub is a web app today but is expected to become a real iOS/Android
-// app later. A personal event reminder ("remind me 30 minutes before my
-// Webmaster meeting") belongs on the device as a LOCAL notification — it
-// should fire even if TSA Hub isn't open, the phone is locked, or there's no
-// network. A browser tab cannot do that reliably: there is no background
-// process here, no service worker registered, and no push backend. Building
-// one just for this milestone would be exactly the kind of temporary,
-// throwaway infrastructure the product direction asked us to avoid — it
-// would need to be thrown out the moment this becomes a real mobile app with
-// actual OS-level local notifications.
+// In the iOS app, Capacitor Local Notifications hands each reminder to iOS,
+// which delivers it with the app closed. No server or push service is used.
 //
-// So the CURRENT web implementation only does what a browser can honestly
-// promise: while this tab stays open, a reminder fires via the Notification
-// API at the right moment. Close the tab and it's gone — callers must not
-// present this as a reliable "closed-app" reminder. See LIMITATIONS below.
-//
-// FUTURE NATIVE IMPLEMENTATION
-// When TSA Hub becomes a mobile app, replace the body of every exported
-// function here with real platform calls — nothing above this module (the
-// Calendar screen, the personal-calendar hook, the reminder UI) should need
-// to change:
-//   - Expo Notifications (`expo-notifications`), if the app ends up built
-//     with Expo/React Native, or
-//   - Capacitor's Local Notifications plugin, if TSA Hub is wrapped with
-//     Capacitor, or
-//   - iOS UserNotifications / Android AlarmManager-backed notifications
-//     directly, for a fully custom native shell.
-// Which one applies depends on how the future app is actually built — that
-// decision is explicitly NOT made here. `scheduleEventReminder` would call
-// the platform's schedule API with a real trigger date, `cancelEventReminder`
-// would cancel by the same stored native id, and reminders would keep firing
-// after app restarts, with the phone locked, and with TSA Hub fully closed,
-// because the OS (not this module, not a running tab) owns the trigger.
-//
-// LIMITATIONS OF THE CURRENT WEB IMPLEMENTATION (be honest about these in
-// the UI — never imply a reminder is guaranteed once the preference is set):
-//   - Only fires while this browser tab is open. Closing the tab, closing
-//     the browser, or the OS suspending the tab all silently cancel it.
-//   - Does not survive a page reload — `rescheduleAll` re-arms anything
-//     still in the future when the app next mounts, but there's a gap
-//     between "tab closed" and "tab reopened" where nothing is scheduled.
-//   - Requires the user to grant browser notification permission.
-// None of this is faked or hidden from the user — see the copy used in
-// src/screens/calendar/CalendarPanels.jsx.
+// LIMITATIONS (never imply more than this in the UI):
+//   - Website: a reminder only fires while a TSA Hub tab is open. A closed tab,
+//     a closed browser or a suspended tab loses it. Reopening the app arms
+//     whatever is still in the future.
+//   - iOS keeps at most 64 pending notifications per app, so only the soonest
+//     are handed over (see reminderSync.js) and the rest follow on later opens.
+//   - iOS is given a fixed moment. After travelling to another time zone,
+//     times are only recalculated when TSA Hub is next opened.
+// What should be scheduled is decided in reminderSync.js.
 // ============================================================================
 
 import { isNativeApp } from '../native/platform.js';
@@ -94,8 +61,13 @@ export async function refreshNativePermission() {
     return nativeStatus;
 }
 
+// Some browsers (Chrome on Android) have the Notification API but refuse to
+// show one from a page. That is only found out by trying.
+let webDeliveryFailed = false;
+
 export function isSupported() {
     if (isNativeApp()) return true;
+    if (webDeliveryFailed) return false;
     return typeof window !== 'undefined' && typeof Notification !== 'undefined';
 }
 
@@ -123,27 +95,69 @@ export async function requestPermission() {
     }
 }
 
-function fire(id, title, body) {
-    scheduled.delete(id);
+// Called with an entry just before a browser notification is shown. Resolving
+// to false drops it: another tab may have deleted or changed the item.
+let deliveryCheck = null;
+let onDelivered = null;
+export function setDeliveryHooks({ check, delivered } = {}) {
+    deliveryCheck = check || null;
+    onDelivered = delivered || null;
+}
+
+function show(entry) {
     if (!isSupported() || Notification.permission !== 'granted') return;
     try {
-        new Notification(title, { body, tag: id });
+        // The tag makes a second tab replace the notification, not add one.
+        new Notification(entry.title, { body: entry.body, tag: entry.id });
+        onDelivered?.(entry);
     } catch {
-        // Some browsers throw if the page isn't in a state that allows a
-        // direct `new Notification(...)` call — nothing useful to do here,
-        // this is the best-effort web fallback, not a guaranteed delivery.
+        webDeliveryFailed = true;
     }
 }
 
-function scheduleNative(entry) {
-    withPlugin((plugin) => plugin.schedule({
-        notifications: [{
-            id: nativeReminderId(entry.id),
-            title: entry.title,
-            body: entry.body,
-            schedule: { at: entry.fireAt, allowWhileIdle: true },
-        }],
-    })).catch(() => {});
+function fire(entry) {
+    if (!deliveryCheck) {
+        scheduled.delete(entry.id);
+        show(entry);
+        return;
+    }
+    const timer = scheduled.get(entry.id);
+    Promise.resolve(deliveryCheck(entry)).catch(() => true).then((wanted) => {
+        // Cancelled or replaced while the check was running.
+        if (scheduled.get(entry.id) !== timer) return;
+        scheduled.delete(entry.id);
+        if (wanted) show(entry);
+    });
+}
+
+// The plugin rejects a time that has passed, but its iOS code then still adds
+// the request with no trigger, which delivers it at once. Nothing this close
+// to now is handed over.
+export const NATIVE_MIN_LEAD_MS = 3000;
+
+function toNativeNotification(entry) {
+    return {
+        id: nativeReminderId(entry.id),
+        title: entry.title,
+        body: entry.body,
+        schedule: { at: entry.fireAt, allowWhileIdle: true },
+    };
+}
+
+// Hands a batch to the OS. A request with an id the OS already holds replaces
+// it, so repeating this cannot create duplicates. Resolves to the entries the
+// OS accepted.
+export async function scheduleNativeReminders(entries) {
+    if (!isNativeApp() || nativeStatus !== 'granted') return [];
+    const due = entries.filter((e) => e.fireAt.getTime() - Date.now() > NATIVE_MIN_LEAD_MS);
+    if (due.length === 0) return [];
+    try {
+        await withPlugin((plugin) => plugin.schedule({ notifications: due.map(toNativeNotification) }));
+    } catch {
+        return []; // tried again at the next sync
+    }
+    for (const entry of due) scheduled.set(entry.id, { timeoutId: null, fireAt: entry.fireAt });
+    return due;
 }
 
 // entry: { id, title, body, fireAt: Date }. Replaces any existing timer for
@@ -153,9 +167,9 @@ export function scheduleEventReminder(entry) {
     const delay = entry.fireAt.getTime() - Date.now();
     if (delay <= 0) return false; // already past — nothing to arm
     if (isNativeApp()) {
-        if (nativeStatus !== 'granted') return false;
+        if (nativeStatus !== 'granted' || delay <= NATIVE_MIN_LEAD_MS) return false;
         scheduled.set(entry.id, { timeoutId: null, fireAt: entry.fireAt });
-        scheduleNative(entry);
+        withPlugin((plugin) => plugin.schedule({ notifications: [toNativeNotification(entry)] })).catch(() => {});
         return true;
     }
     if (!isSupported() || Notification.permission !== 'granted') return false;
@@ -167,7 +181,7 @@ export function scheduleEventReminder(entry) {
 // at once. Longer waits are made of several timers.
 const MAX_TIMER_MS = 2147483647;
 // A suspended tab or phone runs timers late. Past this, the reminder is stale.
-const LATE_LIMIT_MS = 5 * 60 * 1000;
+export const LATE_LIMIT_MS = 5 * 60 * 1000;
 
 function armWebTimer(entry) {
     const delay = entry.fireAt.getTime() - Date.now();
@@ -177,7 +191,7 @@ function armWebTimer(entry) {
             return;
         }
         if (Date.now() - entry.fireAt.getTime() > LATE_LIMIT_MS) scheduled.delete(entry.id);
-        else fire(entry.id, entry.title, entry.body);
+        else fire(entry);
     }, Math.max(0, Math.min(delay, MAX_TIMER_MS)));
     scheduled.set(entry.id, { timeoutId, fireAt: entry.fireAt });
 }
@@ -197,6 +211,7 @@ export async function listNativeReminderIds() {
 export async function cancelOrphanedNativeReminders(pendingIds, itemIds) {
     if (!isNativeApp()) return 0;
     const wanted = new Set(itemIds.map(nativeReminderId));
+    for (const id of [...scheduled.keys()]) if (!wanted.has(nativeReminderId(id))) scheduled.delete(id);
     const orphans = pendingIds.filter((id) => !wanted.has(Number(id)));
     if (orphans.length === 0) return 0;
     try {
@@ -237,4 +252,15 @@ export function rescheduleAll(entries) {
 
 export function isScheduled(id) {
     return scheduled.has(id);
+}
+
+// Browser only: whether a timer is already waiting for exactly this time.
+export function isScheduledAt(id, fireAt) {
+    return scheduled.get(id)?.fireAt.getTime() === fireAt.getTime();
+}
+
+// Browser only: drops every timer whose item no longer wants one.
+export function cancelWebRemindersExcept(ids) {
+    const wanted = new Set(ids);
+    for (const id of [...scheduled.keys()]) if (!wanted.has(id)) cancelEventReminder(id);
 }

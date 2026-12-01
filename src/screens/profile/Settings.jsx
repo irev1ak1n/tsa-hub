@@ -5,6 +5,7 @@ import { Icon } from '../../components/UI.jsx';
 import { submitFeedback } from '../../services/feedbackService.js';
 import SubmitModal from '../../components/SubmitModal.jsx';
 import ReportModal from '../../components/ReportModal.jsx';
+import NotificationSettings from './NotificationSettings.jsx';
 import copy from '../../content/ui/settings.js';
 
 // One settings row. If `onClick` is passed the WHOLE row is clickable
@@ -76,6 +77,8 @@ export default function Settings() {
                     </button>
                 </div>
             </div>
+
+            <NotificationSettings />
 
             {/* Support */}
             <div className="set-card">

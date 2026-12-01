@@ -2,14 +2,14 @@
 
 Legend: **Done** = implemented and verified here. **Done, unverified on device** = implemented, builds and unit-tests pass, but it needs a Mac or iPhone to confirm. **Blocked** = waiting on something only the owner can provide. **Manual** = a step you do in Xcode, App Store Connect or by email.
 
-Last updated 2026-11-15.
+Last updated 2026-11-30.
 
 ## Web app (the same code the iOS app bundles)
 
 | Item | Status |
 | --- | --- |
 | Production build (`npm run build`) | Done |
-| Unit and integration tests (6,482, `npm test`) | Done |
+| Unit and integration tests (6,731, `npm test`; 39 database tests, `npm run test:db`) | Done |
 | Crawl of every in-app route (84 pages) for console errors, 404s and broken images | Done, none found |
 | Layout overflow check at 375 px and 768 px across 16 routes | Done, none found |
 | Accessibility scan (names on buttons, links, inputs, image alt text) across 11 routes | Done; three list pages have no `h1` (Events, Event Search, Resource Search), cosmetic |
@@ -33,6 +33,9 @@ Last updated 2026-11-15.
 | Keyboard: native resize, focused field scrolled into view | Done, unverified on device |
 | External links open in the in-app Safari sheet; `mailto:` handed to Mail | Done, unverified on device |
 | Reminders as OS local notifications, permission asked only when a reminder is set | Done, unit-tested with a mocked plugin; unverified on device |
+| Notification settings (all, by kind, all-day time), custom timing, competition deadline and project milestone reminders | Done, unit-tested; screens checked in a desktop browser; unverified on device |
+| Duplicate prevention, 60-request cap under the iOS limit of 64, rescheduling after edits, deletes, restarts, time-zone changes and moved official dates | Done, unit-tested with a mocked plugin; unverified on device |
+| Run the 13 checks under "Needs a physical iPhone" in `docs/NOTIFICATIONS.md` | **Manual** (TestFlight, real iPhone) |
 | Calendar export via the share sheet (`.ics`) | Done, unverified on device |
 | Deep link handler (`appUrlOpen`) | Done in code. Universal Links additionally need an Associated Domains entitlement and an `apple-app-site-association` file; not set up because nothing links into the app yet. |
 | App can reach its API: absolute API base URL in native builds, CORS for `capacitor://localhost` with tests | Done, unit-tested; unverified from a real device |
@@ -52,6 +55,8 @@ Last updated 2026-11-15.
 | Permission from TSA for name, content and officer photos | **Blocked** (highest rejection risk) |
 | Get Involved feature removed (code, API, copy, docs). No stored submissions existed | Done |
 | Privacy audit (`docs/PRIVACY_AUDIT.md`) | Done |
+| Notification requirements reviewed against App Review Guideline 4.5.4 (page dated 2026-10-16); no push entitlement or new permission string (`docs/NOTIFICATIONS.md`) | Done |
+| Publish the updated "Calendar" help text in the content editor (published content replaces the bundled text; new screen labels need no publishing) | **Manual** |
 | `profiles` table locked to least privilege (2026-11-15); the 4 student records are intact and unreadable from the public API | Done and verified |
 | Auth sign-ups are off (verified 2026-11-29). Decide whether to delete the 4 legacy accounts; decide retention for `feedback`; review Auth rate limits (`SECURITY_AUDIT.md` 14.8) | **Blocked** on you |
 | Retired Edge Functions deleted, `get-involved` type retired | Done |
@@ -71,6 +76,7 @@ Last updated 2026-11-15.
 ## Known limitations and risks
 
 - **Guideline 4.2 (minimum functionality).** Apple can reject apps that look like a wrapped website. The app has bundled content, offline use, local notifications and a share-sheet export; show these in screenshots and review notes.
+- **Reminder limits.** Website reminders need an open tab. On iPhone, reminders beyond the 60 soonest are added only when the app is opened, and a time-zone change applies only after the app is opened (`docs/NOTIFICATIONS.md`).
 - **Local data is per install.** Saved events, the personal calendar and settings live on the device. Deleting the app deletes them, and the website's data does not carry over. An export/import path is a sensible post-launch addition.
 - **Events need one online launch.** The first launch with no network and no cache shows the retry screen.
 - **Rate limits are per IP.** Many students on one school or carrier network share a limit (8 submissions per 10 minutes). Watch real usage after launch.

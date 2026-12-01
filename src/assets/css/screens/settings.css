@@ -305,3 +305,23 @@
     color: var(--muted);
     margin: 0 4px 16px;
 }
+
+/* Notification settings */
+.set-time {
+    flex-shrink: 0;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--card-line);
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+
+.set-notes {
+    padding-top: 14px;
+}
+
+.set-notes .set-sub {
+    display: block;
+    margin: 0 0 6px;
+}

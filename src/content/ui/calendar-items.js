@@ -3,6 +3,10 @@
 export default {
     officialTsa: "Official TSA",
     reminderNotification: "Coming up on your TSA Hub calendar.",
+    deadlineNotification: "A deadline on your TSA Hub calendar is coming up.",
+    milestoneNotification: "A project milestone on your TSA Hub calendar is coming up.",
+    kindDeadline: "Competition deadline",
+    kindMilestone: "Project milestone",
     loadFailed: "Could not load your local calendar items.",
     createFailed: "Could not save this item. It was not created.",
     updateFailed: "Could not save your changes.",

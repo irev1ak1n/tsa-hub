@@ -89,7 +89,7 @@ Low Power Mode and media interruptions have no automated test: the app has no me
 - If the server is cut off between claiming the duplicate marker and saving, a retry within 10 minutes reports success without saving. This needs the hosting platform to stop the function mid-request and was not fixed.
 - Official TSA dates are bundled with the app. A refresh updates the event list only. New dates need a web deployment or an app update.
 - Web reminders only work while the tab is open. Safari may delete website storage after about seven days without a visit. The installed iOS app is not subject to that rule, but iOS storage behaviour was not tested.
-- iOS keeps at most 64 pending local notifications per app. Nothing limits how many reminders a user creates.
+- iOS keeps at most 64 pending local notifications per app. Since 2026-11-30 only the 60 soonest are scheduled; later ones are added when the app is opened (`docs/NOTIFICATIONS.md`).
 
 ## 6. TestFlight checklist (not yet performed)
 

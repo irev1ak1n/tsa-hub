@@ -9,6 +9,7 @@
 
 import { parseYmd } from './date.js';
 import copy from '../content/ui/reminders.js';
+import { fill } from '../content/fill.js';
 
 // `minutesBefore: null` represents "no reminder" (kept out of the picker
 // list itself — the UI renders that as an explicit toggle-off rather than
@@ -28,6 +29,46 @@ export function reminderLabel(minutesBefore) {
     return REMINDER_OPTIONS.find((o) => o.minutesBefore === minutesBefore)?.label || null;
 }
 
+export const MINUTES_PER_DAY = 60 * 24;
+export const CUSTOM_UNITS = [
+    { id: 'minutes', size: 1, get label() { return copy.minutesUnit; } },
+    { id: 'hours', size: 60, get label() { return copy.hoursUnit; } },
+    { id: 'days', size: MINUTES_PER_DAY, get label() { return copy.daysUnit; } },
+];
+export const MAX_MINUTES_BEFORE = 365 * MINUTES_PER_DAY;
+
+// A custom lead time as { amount, unit }, using the largest unit that is exact.
+export function splitMinutes(minutes) {
+    const unit = [...CUSTOM_UNITS].reverse().find((u) => minutes > 0 && minutes % u.size === 0) || CUSTOM_UNITS[0];
+    return { amount: minutes / unit.size, unit: unit.id };
+}
+
+// null when the amount is not a whole number in range.
+export function joinMinutes(amount, unitId) {
+    const unit = CUSTOM_UNITS.find((u) => u.id === unitId);
+    if (!unit || String(amount).trim() === '') return null;
+    const total = Number(amount) * unit.size;
+    return Number.isInteger(Number(amount)) && total >= 0 && total <= MAX_MINUTES_BEFORE ? total : null;
+}
+
+// The preset's label, or wording for a custom lead time.
+export function describeReminder(minutesBefore) {
+    const preset = reminderLabel(minutesBefore);
+    if (preset || !Number.isFinite(minutesBefore) || minutesBefore < 0) return preset;
+    const { amount, unit } = splitMinutes(minutesBefore);
+    return fill(copy.customBefore, [amount, CUSTOM_UNITS.find((u) => u.id === unit).label.toLowerCase()]);
+}
+
+// What an item is, for wording and for the per-kind switches in Settings.
+export const NOTIFICATION_KINDS = ['event', 'deadline', 'milestone', 'reminder'];
+
+export function notificationKind(item) {
+    // A reminder set on an official TSA date.
+    if (item.linkedOfficialEventId) return /\bdeadline\b|\bdue\b/i.test(item.title || '') ? 'deadline' : 'event';
+    if (item.type !== 'reminder') return 'event';
+    return item.reminderKind === 'deadline' || item.reminderKind === 'milestone' ? item.reminderKind : 'reminder';
+}
+
 export function defaultReminder() {
     return { enabled: false, minutesBefore: null };
 }
@@ -39,23 +80,28 @@ export function normalizeReminder(reminder) {
 
 // Anchor time for an all-day item, since "X minutes before" needs an actual
 // clock time to count back from and an all-day item has none. 9:00 AM local
-// is a reasonable, documented default — not an official TSA time.
-const ALL_DAY_ANCHOR_HOUR = 9;
+// is the default (changeable in Settings) — not an official TSA time.
+export const DEFAULT_ALL_DAY_TIME = '09:00';
+
+export const isUntimed = (item) => !!item.allDay || !item.startTime;
 
 // Computes the actual local Date a reminder should fire at, for a calendar
 // item shaped like { startDate, startTime, allDay } (works for both the
 // normalized merged-item shape and a raw personal item). Returns null when
 // there isn't enough information to schedule anything real.
-export function computeReminderFireAt(item, minutesBefore) {
-    if (typeof minutesBefore !== 'number') return null;
+//
+// Saved dates and times are wall-clock values with no time zone, so the result
+// is worked out in whatever zone the device is in now.
+export function computeReminderFireAt(item, minutesBefore, { allDayTime = DEFAULT_ALL_DAY_TIME } = {}) {
+    if (typeof minutesBefore !== 'number' || !Number.isFinite(minutesBefore)) return null;
     const day = parseYmd(item.startDate);
     if (!day) return null;
+    const [h, m] = (isUntimed(item) ? allDayTime : item.startTime).split(':').map(Number);
+    // Whole days count back on the calendar, so "1 day before" keeps the same
+    // clock time across a daylight saving change.
+    const wholeDays = minutesBefore % MINUTES_PER_DAY === 0 ? minutesBefore / MINUTES_PER_DAY : 0;
     const anchor = new Date(day);
-    if (item.allDay || !item.startTime) {
-        anchor.setHours(ALL_DAY_ANCHOR_HOUR, 0, 0, 0);
-    } else {
-        const [h, m] = item.startTime.split(':').map(Number);
-        anchor.setHours(h || 0, m || 0, 0, 0);
-    }
-    return new Date(anchor.getTime() - minutesBefore * 60 * 1000);
+    anchor.setDate(anchor.getDate() - wholeDays);
+    anchor.setHours(h || 0, m || 0, 0, 0);
+    return new Date(anchor.getTime() - (wholeDays ? 0 : minutesBefore) * 60 * 1000);
 }

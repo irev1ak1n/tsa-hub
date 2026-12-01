@@ -3,7 +3,11 @@ import { Icon } from '../../components/UI.jsx';
 import { formatTime, parseYmd, ymd } from '../../utils/date.js';
 import { KIND_LABEL } from '../../utils/calendarItems.js';
 import { DEFAULT_PERSONAL_COLOR, PRESET_EVENT_COLORS, resolveItemColor } from '../../utils/color.js';
-import { REMINDER_OPTIONS, defaultReminder, normalizeReminder, reminderLabel } from '../../utils/reminders.js';
+import {
+    CUSTOM_UNITS, REMINDER_OPTIONS, computeReminderFireAt, defaultReminder, describeReminder, isUntimed,
+    joinMinutes, normalizeReminder, notificationKind, reminderLabel, splitMinutes,
+} from '../../utils/reminders.js';
+import { loadPrefs } from '../../services/notificationPrefs.js';
 import { getPermissionStatus, isSupported as notificationsSupported, refreshNativePermission, requestPermission } from '../../services/notificationService.js';
 import { genId } from '../../services/personalCalendarDb.js';
 import { onResume } from '../../utils/lifecycle.js';
@@ -162,7 +166,7 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
                         {item.kind !== 'official' && item.reminder?.enabled && (
                             <div className="rec-fact">
                                 <span className="rec-fact-label">{copy.reminder}</span>
-                                <span className="rec-fact-value">{reminderLabel(item.reminder.minutesBefore) || copy.on}</span>
+                                <span className="rec-fact-value">{describeReminder(item.reminder.minutesBefore) || copy.on}</span>
                             </div>
                         )}
                     </div>
@@ -235,7 +239,12 @@ export function ItemDetailsModal({ item, onClose, onEdit, onDelete, onToggleComp
 // the background, so it is read again on the way back.
 function usePermissionStatus() {
     const [status, setStatus] = useState(getPermissionStatus());
-    useEffect(() => onResume(() => { refreshNativePermission().then(setStatus).catch(() => {}); }), []);
+    useEffect(() => {
+        // Reads the current setting; never shows the system prompt.
+        const refresh = () => { refreshNativePermission().then(setStatus).catch(() => {}); };
+        refresh();
+        return onResume(refresh);
+    }, []);
     return [status, setStatus];
 }
 
@@ -248,12 +257,12 @@ function OfficialReminderControl({ existing, onSet, onRemove }) {
     const [minutesBefore, setMinutesBefore] = useState(existing?.reminder?.minutesBefore ?? OFFICIAL_REMINDER_OPTIONS[0].minutesBefore);
     const [status, setStatus] = usePermissionStatus();
 
-    async function handleSet() {
+    async function handleSet(value) {
         if (notificationsSupported() && status !== 'granted') {
             const result = await requestPermission();
             setStatus(result);
         }
-        onSet(minutesBefore);
+        onSet(value);
     }
 
     return (
@@ -261,7 +270,13 @@ function OfficialReminderControl({ existing, onSet, onRemove }) {
             <div className="rec-modal-section-title">{copy.personalReminder}</div>
             {existing ? (
                 <div className="cal-official-reminder">
-                    <span>{copy.reminderSetFor}{reminderLabel(existing.reminder.minutesBefore) || 'on'}.</span>
+                    <span>{copy.reminderSetFor}{describeReminder(existing.reminder?.minutesBefore) || 'on'}.</span>
+                    <select value={existing.reminder?.minutesBefore} onChange={(e) => handleSet(Number(e.target.value))} aria-label={copy.changeReminderTime}>
+                        {!OFFICIAL_REMINDER_OPTIONS.some((o) => o.minutesBefore === existing.reminder?.minutesBefore) && (
+                            <option value={existing.reminder?.minutesBefore}>{describeReminder(existing.reminder?.minutesBefore)}</option>
+                        )}
+                        {OFFICIAL_REMINDER_OPTIONS.map((o) => <option key={o.id} value={o.minutesBefore}>{o.label}</option>)}
+                    </select>
                     <button type="button" className="btn ghost" onClick={onRemove}>{copy.remove}</button>
                 </div>
             ) : (
@@ -269,7 +284,7 @@ function OfficialReminderControl({ existing, onSet, onRemove }) {
                     <select value={minutesBefore} onChange={(e) => setMinutesBefore(Number(e.target.value))} aria-label={copy.remindMe}>
                         {OFFICIAL_REMINDER_OPTIONS.map((o) => <option key={o.id} value={o.minutesBefore}>{o.label}</option>)}
                     </select>
-                    <button type="button" className="btn ghost" onClick={handleSet}>{copy.remindMe}</button>
+                    <button type="button" className="btn ghost" onClick={() => handleSet(minutesBefore)}>{copy.remindMe}</button>
                 </div>
             )}
             {status === 'denied' && <p className="cal-inline-note">
@@ -277,6 +292,7 @@ function OfficialReminderControl({ existing, onSet, onRemove }) {
                         ? copy.notificationsAreTurnedOffFor
                         : copy.notificationsAreBlockedForThis}
                 </p>}
+            {existing && <ReminderWarnings item={existing} />}
         </div>
     );
 }
@@ -305,6 +321,7 @@ function blankDraft(type, defaultDate, defaultStartTime) {
         completed: false,
         color: DEFAULT_PERSONAL_COLOR,
         reminder: defaultReminder(),
+        reminderKind: '',
     };
 }
 
@@ -317,6 +334,7 @@ function draftFromItem(raw) {
         endDate: raw.endDate || raw.startDate,
         startTime: raw.startTime || '',
         reminder: normalizeReminder(raw.reminder),
+        reminderKind: raw.reminderKind || '',
         endTime: raw.endTime || '',
         location: raw.location || '',
         notes: raw.notes || '',
@@ -349,23 +367,73 @@ function ColorPicker({ value, onChange }) {
     );
 }
 
-// Notification permission is requested only here — the moment the user
-// actually turns a reminder on — never on app load or on opening this form.
-function ReminderField({ reminder, onChange }) {
+// Reasons a saved reminder will not alert, beyond system permission.
+function ReminderWarnings({ item }) {
+    const prefs = loadPrefs();
+    if (!item.reminder?.enabled || item.completed) return null;
+    const fireAt = computeReminderFireAt(item, item.reminder.minutesBefore, { allDayTime: prefs.allDayTime });
+    const switchedOff = !prefs.enabled || !prefs.kinds[notificationKind(item)];
+    return (
+        <>
+            {switchedOff && <p className="cal-inline-note">{copy.turnedOffInSettings}</p>}
+            {fireAt && fireAt.getTime() <= Date.now() && <p className="cal-inline-note">{copy.reminderTimeHasPassed}</p>}
+        </>
+    );
+}
+
+function CustomTiming({ minutesBefore, onChange }) {
+    const [amount, setAmount] = useState(() => String(splitMinutes(minutesBefore).amount));
+    const [unit, setUnit] = useState(() => splitMinutes(minutesBefore).unit);
+
+    // An unfinished or out-of-range number leaves the last good value in place.
+    function update(nextAmount, nextUnit) {
+        setAmount(nextAmount);
+        setUnit(nextUnit);
+        const total = joinMinutes(nextAmount, nextUnit);
+        if (total !== null) onChange(total);
+    }
+
+    return (
+        <>
+            <div className="cal-field-grid">
+                <label className="cal-field">
+                    <span>{copy.howLongBefore}</span>
+                    <input type="number" inputMode="numeric" min="0" step="1" value={amount} onChange={(e) => update(e.target.value, unit)} />
+                </label>
+                <label className="cal-field">
+                    <span>{copy.timeUnit}</span>
+                    <select value={unit} onChange={(e) => update(amount, e.target.value)}>
+                        {CUSTOM_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+                    </select>
+                </label>
+            </div>
+            {joinMinutes(amount, unit) === null && <p className="cal-form-error">{copy.enterAWholeNumber}</p>}
+        </>
+    );
+}
+
+// Notification permission is requested only here and on an official date's
+// Remind me button — the moment the user actually turns a reminder on — never
+// on app load or on opening this form.
+function ReminderField({ item, onChange }) {
     const [status, setStatus] = usePermissionStatus();
-    const selectValue = reminder.enabled ? reminder.minutesBefore : 'none';
+    const reminder = item.reminder;
+    const [custom, setCustom] = useState(() => reminder.enabled && !reminderLabel(reminder.minutesBefore));
+    const selectValue = !reminder.enabled ? 'none' : custom ? 'custom' : reminder.minutesBefore;
 
     async function handleChange(value) {
+        setCustom(value === 'custom');
         if (value === 'none') {
             onChange({ enabled: false, minutesBefore: null });
             return;
         }
-        const minutesBefore = Number(value);
-        if (notificationsSupported() && status !== 'granted') {
-            const result = await requestPermission();
-            setStatus(result);
-        }
+        // Switching to a custom time starts from what was chosen before.
+        const minutesBefore = value === 'custom' ? (reminder.minutesBefore ?? 120) : Number(value);
+        // Kept before the prompt: iOS may close the app while it is showing.
         onChange({ enabled: true, minutesBefore });
+        if (notificationsSupported() && status !== 'granted') {
+            setStatus(await requestPermission());
+        }
     }
 
     return (
@@ -375,8 +443,15 @@ function ReminderField({ reminder, onChange }) {
                 <select value={selectValue} onChange={(e) => handleChange(e.target.value)}>
                     <option value="none">{copy.noReminder}</option>
                     {REMINDER_OPTIONS.map((o) => <option key={o.id} value={o.minutesBefore}>{o.label}</option>)}
+                    <option value="custom">{copy.customTime}</option>
                 </select>
             </label>
+            {reminder.enabled && custom && (
+                <CustomTiming minutesBefore={reminder.minutesBefore} onChange={(minutesBefore) => onChange({ enabled: true, minutesBefore })} />
+            )}
+            {reminder.enabled && isUntimed(item) && (
+                <p className="cal-inline-note">{fill(copy.allDayCountsFrom, [formatTime(loadPrefs().allDayTime)])}</p>
+            )}
             {reminder.enabled && status === 'default' && notificationsSupported() && (
                 <p className="cal-inline-note">{copy.allowNotificationsSoTsaHub}</p>
             )}
@@ -397,6 +472,7 @@ function ReminderField({ reminder, onChange }) {
                         : copy.whileTsaHubIsOpen}
                 </p>
             )}
+            {item.startDate && <ReminderWarnings item={item} />}
         </div>
     );
 }
@@ -468,6 +544,9 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
             clean.endDate = clean.startDate;
             clean.endTime = '';
             delete clean.color;
+        } else {
+            // Sent as empty, not left out: an edit is laid over the old record.
+            clean.reminderKind = '';
         }
         saving.current = true;
         try {
@@ -505,6 +584,17 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
                             autoFocus
                         />
                     </label>
+
+                    {draft.type === 'reminder' && !editing?.linkedOfficialEventId && (
+                        <label className="cal-field">
+                            <span>{copy.type}</span>
+                            <select value={draft.reminderKind} onChange={(e) => set({ reminderKind: e.target.value })}>
+                                <option value="">{copy.reminder}</option>
+                                <option value="deadline">{copy.competitionDeadline}</option>
+                                <option value="milestone">{copy.projectMilestone}</option>
+                            </select>
+                        </label>
+                    )}
 
                     {draft.type === 'event' && (
                         <label className="cal-field cal-field-row">
@@ -547,7 +637,9 @@ export function ItemEditorModal({ open, editing, defaultDate, defaultStartTime, 
                     )}
 
                     <ReminderField
-                        reminder={draft.reminder}
+                        // Remounted per form, so a custom-time choice never carries over.
+                        key={slot}
+                        item={{ ...draft, linkedOfficialEventId: editing?.linkedOfficialEventId }}
                         onChange={(reminder) => set({ reminder })}
                     />
 

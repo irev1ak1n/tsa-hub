@@ -3,7 +3,8 @@ import { fetchEvents, readCachedEvents, writeCachedEvents } from '../services/ev
 import { setEvents } from '../data/events.js';
 import { EMPTY_STATE, STATE_KEY, loadState, parseState } from './appState.js';
 import { createEventsRefresher } from '../services/eventsRefresher.js';
-import { syncAllReminders } from '../services/reminderSync.js';
+import { requestReminderSync } from '../services/reminderSync.js';
+import { PREFS_KEY } from '../services/notificationPrefs.js';
 import { onOnline, onResume } from '../utils/lifecycle.js';
 import { pruneDrafts } from '../utils/drafts.js';
 import { createContentSync, delivery } from '../cms/runtime.js';
@@ -36,6 +37,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === STATE_KEY && e.newValue) setState(parseState(e.newValue));
+      if (e.key === PREFS_KEY) requestReminderSync();
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -46,7 +48,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const tidy = () => {
       pruneDrafts();
-      syncAllReminders().catch(() => {});
+      requestReminderSync();
     };
     tidy();
     return onResume(tidy);
@@ -57,7 +59,8 @@ export function AppProvider({ children }) {
   const [contentVersion, setContentVersion] = useState(0);
   useEffect(() => {
     if (!delivery) return undefined;
-    const sync = createContentSync({ onChange: () => setContentVersion((n) => n + 1) });
+    // Published content can move official dates and reword notifications.
+    const sync = createContentSync({ onChange: () => { setContentVersion((n) => n + 1); requestReminderSync(); } });
     sync.start();
     const offResume = onResume(() => { sync.resume(); });
     const offOnline = onOnline(() => { sync.online(); });

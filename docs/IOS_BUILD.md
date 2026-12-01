@@ -138,7 +138,7 @@ Replace `src/assets/img/icon.png` (square, at least 1024 px) and run `npm run na
 | Native bootstrap (status bar follows theme, splash hide, keyboard scroll-into-view, external links to in-app Safari, deep links) | `src/native/init.js` |
 | Platform detection helpers | `src/native/platform.js` |
 | Native-only CSS (class `native-app` on `<html>`) | `src/assets/css/native.css` |
-| Reminders as OS local notifications | `src/services/notificationService.js` |
+| Reminders as OS local notifications (see `docs/NOTIFICATIONS.md`, including its iPhone checks) | `src/services/reminderSync.js`, `src/services/notificationService.js` |
 | Calendar export via share sheet | `src/services/deviceCalendarService.js` |
 | API CORS for the app origin `capacitor://localhost` | `api/_lib/security.js`, `api/submit-feedback.js` |
 | Capacitor config | `capacitor.config.json` |

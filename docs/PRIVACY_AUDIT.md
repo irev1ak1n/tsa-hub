@@ -20,6 +20,7 @@ This is an engineering inventory, not legal advice. Items that need a legal or m
 | Recent searches (`ev-recent`, `rs-recent`), calendar view (`tsa-hub-calendar-view`), open section (`sessionStorage rs-conf-open`) | Device only | Convenience | Nobody | Same (session item clears when the tab closes) |
 | Search and TSA Coach questions | Processed in the browser, not sent anywhere | Answer the question | Nobody | Not stored |
 | Local reminders | Scheduled by iOS (native app) or held in the open browser tab (web) | Remind the user | Nobody | Until fired or cancelled |
+| Notification choices and reminder fire-time log (`localStorage` keys `tsa-hub-notification-prefs`, `tsa-hub-reminder-log`; item ids, dates and times) | Device only | Respect choices, avoid repeat reminders | Nobody | Until the user deletes the app or site data; log entries for deleted items are removed |
 | Notification permission | iOS or the browser | Allow reminders | Nobody | Controlled by the user in system settings |
 | `.ics` calendar export | Written to the app cache then handed to the iOS share sheet | Add to calendar | Whatever app the user picks | Cache is cleared by iOS |
 | Event list requests | Supabase API logs (IP address, user agent, time) | Serve public event data | Supabase | Per Supabase plan, **not verified in the dashboard** |

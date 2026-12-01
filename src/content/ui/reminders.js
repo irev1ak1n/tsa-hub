@@ -9,4 +9,8 @@ export default {
     n1HourBefore: "1 hour before",
     n1DayBefore: "1 day before",
     n1WeekBefore: "1 week before",
+    minutesUnit: "Minutes",
+    hoursUnit: "Hours",
+    daysUnit: "Days",
+    customBefore: "{0} {1} before",
 };
