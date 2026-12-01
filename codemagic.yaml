@@ -19,7 +19,10 @@
 definitions:
   env_vars: &native_env
     node: 22.12.0
-    xcode: latest
+    # Pinned on purpose. `latest` is Xcode 27, and an app built with the iOS 27
+    # SDK does not launch without the UIScene lifecycle, which Capacitor 7 does
+    # not have. Upgrade to Capacitor 8.5 or later before leaving Xcode 26.
+    xcode: "26.6"
     cocoapods: default
     groups:
       - tsa_hub_web_env
