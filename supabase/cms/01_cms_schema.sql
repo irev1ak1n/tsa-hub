@@ -1,5 +1,6 @@
--- TSA Hub content management. NOT APPLIED to any hosted project by this file
--- being in the repository. Apply to a staging project first (docs/CMS_ARCHITECTURE.md).
+-- TSA Hub content management. Applied to the live TSA Portal project on
+-- 2026-11-30 (see docs/CMS_ARCHITECTURE.md, section 8). Being in the repository
+-- does not apply it anywhere else.
 --
 -- Adds new objects only. It does not read, change or delete any existing row,
 -- and does not touch Auth settings or public.profiles.

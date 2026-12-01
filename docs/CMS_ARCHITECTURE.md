@@ -1,6 +1,6 @@
 # TSA Hub content management
 
-Status: **built and tested locally. Not set up on any hosted Supabase project, and not deployed.** The live app and database are unchanged. See "Setup" for what has to happen before you can edit remotely.
+Status (2026-11-30): **the code is deployed and the database script is applied to the live `TSA Portal` project** (migration `add_content_management`, with the owner's approval, without a staging project). One administrator is listed. **Still to do:** load the seed, set up the authenticator by signing in, and check a real publish and picture upload. See section 8.
 
 ## 1. How it works
 
@@ -111,9 +111,13 @@ Edit and publish in the dashboard. No rebuild, redeploy or App Store submission 
 
 Coverage is measured, not assumed: `src/cms/__tests__/rendering.test.js` tags every document value, renders the pages and fails on visible text that is neither tagged nor listed there as an exception. It uses a sample of competitions and first-render states, so text that appears only after interaction is covered by the extraction rather than by that test.
 
-## 8. Setup (manual, not yet done)
+## 8. Setup
 
-Do this on a **staging** project first. Creating one may cost money or use a free slot, so it was not done for you.
+**Done on `TSA Portal`:** `01_cms_schema.sql`, the administrator row, and permission checks on the live database (anonymous visitors, another account with a second factor, the administrator without one and with one; test writes were rolled back), anonymous REST reads of drafts, history and admins refused, anonymous publish and upload refused, sign-ups off. Structure before the change: `supabase/cms/production_snapshot_before_cms.json` (not a data backup). The security advisor's new warnings are the six administrator functions being callable by signed-in users, which is intended: each checks the administrator itself.
+
+**Remaining:** run `02_seed.sql` in the SQL editor, sign in at `/admin` and set up the authenticator, then check publish, restore and picture upload.
+
+The steps below are the full procedure, for a new or staging project.
 
 1. Create a staging Supabase project and copy the `events` table (structure, rows and its read rule).
 2. SQL Editor: run `supabase/cms/01_cms_schema.sql`, then `supabase/cms/02_seed.sql` (regenerate first with `npm run cms:seed` if content changed). The seed never overwrites a document that already has history.

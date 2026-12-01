@@ -1,0 +1,21 @@
+{
+  "note": "Structure and access rules of the TSA Portal database before the CMS was added. Not a data backup. Contains no personal data.",
+  "taken_at": "2026-12-01T01:30:44Z",
+  "row_counts": { "events": 83, "feedback": 17, "profiles": 1, "auth_users": 1 },
+  "columns": {
+    "events": ["id text", "division text", "name text", "category text", "eligibility_text text", "team_size text", "eligibility_per text", "individual_ok boolean", "season text", "overview text", "theme text", "theme_url text", "updated_at timestamptz", "project_type text", "skills text", "cost_band text", "time_band text", "difficulty text", "materials text", "careers text", "interests text", "build_type text", "project_style text", "archived boolean"],
+    "feedback": ["id uuid", "message text", "created_at timestamptz", "type text"],
+    "profiles": ["id uuid", "first_name text", "last_name text", "username text", "grade text", "division text", "state text", "city text", "school text", "headline text", "avatar_url text", "cover_url text", "is_private boolean", "role text", "created_at timestamptz"],
+    "rate_limits": ["key text", "window_start timestamptz", "hits integer"]
+  },
+  "policies": [
+    { "table": "public.events", "name": "Public read published events", "cmd": "SELECT", "roles": ["anon", "authenticated"], "using": "(archived IS NOT TRUE)" },
+    { "table": "public.profiles", "name": "insert own profile", "cmd": "INSERT", "roles": ["authenticated"], "check": "((SELECT auth.uid()) = id)" },
+    { "table": "public.profiles", "name": "read own profile", "cmd": "SELECT", "roles": ["authenticated"], "using": "((SELECT auth.uid()) = id)" },
+    { "table": "public.profiles", "name": "update own profile", "cmd": "UPDATE", "roles": ["authenticated"], "using": "((SELECT auth.uid()) = id)", "check": "((SELECT auth.uid()) = id)" }
+  ],
+  "public_role_grants": ["events anon SELECT", "events authenticated SELECT"],
+  "functions": ["notify_feedback()", "check_rate_limit(text,integer,integer)"],
+  "storage_buckets": [],
+  "storage_policies": []
+}
