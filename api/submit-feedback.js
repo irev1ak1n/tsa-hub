@@ -14,6 +14,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
     keyedHash, getClientIp, setApiHeaders, isTrustedOrigin, applyNativeCors, isJsonRequest, parseBody, getServiceClient, allowRequest, releaseRequest, isProduction, LimiterUnavailableError,
 } from './_lib/security.js';
+import { redactContactDetails } from './_lib/redact.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '32kb' } } };
 
@@ -34,6 +35,12 @@ const SUBJECTS = {
 const IP_LIMIT = { max: 8, windowSeconds: 600 };
 const GLOBAL_LIMIT = { max: 120, windowSeconds: 3600 };
 const DUPLICATE_WINDOW_SECONDS = 600;
+// Daily ceilings. The hourly limit alone would allow 2,880 saved messages a day,
+// enough to fill a small database and use up the email provider's daily quota.
+// Past the email ceiling messages are still saved, just not emailed.
+const DAILY_LIMIT = { max: 300, windowSeconds: 86400 };
+const EMAIL_DAILY_LIMIT = { max: 50, windowSeconds: 86400 };
+const EMAIL_TIMEOUT_MS = 8000;
 
 // Production writes always use the service-role client. The anon-key
 // fallback exists only for local development and non-production deployments.
@@ -71,11 +78,15 @@ function validatePayload(body) {
 
     const page = sanitizePage(body?.page);
 
-    const message = clampString(body?.message, MAX_MESSAGE_LENGTH);
+    // Contact details are removed before anything is saved, hashed or emailed.
+    // Users may be children, and none of it is needed to fix a problem.
+    const clean = (v, max) => redactContactDetails(clampString(v, max));
+
+    const message = clean(body?.message, MAX_MESSAGE_LENGTH);
     if (!message) return { error: 'message is required' };
 
-    const category = clampString(body?.category, 200) || null;
-    const suggestedCorrection = clampString(body?.suggestedCorrection, MAX_MESSAGE_LENGTH) || null;
+    const category = clean(body?.category, 200) || null;
+    const suggestedCorrection = clean(body?.suggestedCorrection, MAX_MESSAGE_LENGTH) || null;
 
     return { value: { type, message, page, category, suggestedCorrection } };
 }
@@ -114,6 +125,9 @@ async function sendNotificationEmail(payload) {
     try {
         const res = await fetch('https://api.resend.com/emails', {
             method: 'POST',
+            // The message is already saved. A slow provider must not hold the
+            // reply past the app's own timeout and make the send look failed.
+            signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
             headers: {
                 Authorization: `Bearer ${apiKey}`,
                 'Content-Type': 'application/json',
@@ -179,6 +193,12 @@ ${value.message}`)}`;
         return res.status(200).json({ ok: true });
     }
 
+    // Charged after the duplicate check, so replays cannot use up the day.
+    if (!(await allowRequest(serviceClient, 'feedback:day', DAILY_LIMIT.max, DAILY_LIMIT.windowSeconds))) {
+        await releaseRequest(serviceClient, dedupeKey).catch(() => {});
+        return res.status(429).json({ ok: false, error: 'too many submissions, please try again later' });
+    }
+
     const supabase = getWriteClient(serviceClient);
     if (!supabase) {
         console.error('submit-feedback: Supabase is not configured.');
@@ -200,7 +220,8 @@ ${value.message}`)}`;
         return res.status(500).json({ ok: false, error: 'failed to save submission' });
     }
 
-    const { sent } = await sendNotificationEmail(value);
+    const mayEmail = await allowRequest(serviceClient, 'feedback:email-day', EMAIL_DAILY_LIMIT.max, EMAIL_DAILY_LIMIT.windowSeconds).catch(() => false);
+    const { sent } = mayEmail ? await sendNotificationEmail(value) : { sent: false };
     if (!sent) {
         console.error(`submit-feedback: submission saved but notification email was not sent (type=${value.type}).`);
     }

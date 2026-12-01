@@ -4,6 +4,11 @@ import { createClient } from '@supabase/supabase-js';
 
 const memoryHits = new Map();
 
+// Tests only: the in-memory limiter is never used in production.
+export function resetMemoryLimits() {
+    memoryHits.clear();
+}
+
 export class LimiterUnavailableError extends Error {}
 
 // Vercel sets VERCEL_ENV; outside Vercel, NODE_ENV=production counts too.

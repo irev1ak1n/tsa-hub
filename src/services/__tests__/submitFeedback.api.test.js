@@ -8,6 +8,7 @@ const createClient = vi.fn();
 vi.mock('@supabase/supabase-js', () => ({ createClient: (...args) => createClient(...args) }));
 
 const { default: handler } = await import('../../../api/submit-feedback.js');
+const { resetMemoryLimits } = await import('../../../api/_lib/security.js');
 
 let ipCounter = 0;
 const nextIp = () => `203.0.113.${(ipCounter += 1)}`;
@@ -44,6 +45,7 @@ async function call(opts) {
 let emailFetch;
 
 beforeEach(() => {
+    resetMemoryLimits();
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon-key');
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');

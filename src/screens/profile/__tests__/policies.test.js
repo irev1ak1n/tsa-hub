@@ -54,10 +54,13 @@ describe('Privacy Policy content', () => {
         expect(text).toMatch(/What stays on your device/);
     });
 
-    it('names the service providers and describes anonymous feedback and reports', () => {
+    it('names the service providers and describes feedback and reports', () => {
         for (const provider of ['Supabase', 'Vercel', 'Resend']) expect(text).toContain(provider);
         expect(text).toMatch(/hashed/);
-        expect(text).toMatch(/Anonymous feedback and reports/);
+        // Hosting providers see IP addresses and a message can identify its
+        // writer, so the policy must not promise anonymity.
+        expect(text).not.toMatch(/anonymous/i);
+        expect(text).toMatch(/removes text that looks like an email address/);
         expect(text).toMatch(/no name, email, phone, or other\s+contact fields/);
         expect(text).not.toMatch(/Contact Support form|support form/i);
     });
