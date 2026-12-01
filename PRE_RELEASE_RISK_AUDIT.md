@@ -1,6 +1,6 @@
 # TSA Hub pre-release risk audit
 
-Audit date: 2026-11-30. Code reviewed: `main` at `283d66a` plus the fixes on branch `audit/pre-release`.
+Audit date: 2026-11-30. Code reviewed: `main` at `283d66a` plus the audit fixes, merged into `main` at `345e973`.
 
 **This is not a statement that the app is secure, legally compliant, or will pass App Review.** It records what was checked, what was fixed, and what is still open. Sections 1 to 6 are technical findings. Section 7 is legal reading by an engineer, not legal advice. Section 11 lists what was assumed or not verified.
 
@@ -9,7 +9,7 @@ Audit date: 2026-11-30. Code reviewed: `main` at `283d66a` plus the fixes on bra
 ## 1. Result
 
 - **Not ready to submit.** The open release blockers are in section 2.
-- **The fixes are not live.** They are on `audit/pre-release`. A push to `main` deploys to production automatically, so `main` was not touched. The Privacy Policy also needs publishing in the content editor (section 10).
+- **The website and API fixes are deployed** (owner approved, `345e973`). Checked on production afterwards: the API answers 405, 403, 400 and 204 as expected to probes that store nothing, all 7 security headers are present, the new bundle is served with only the public anon key, and the events page loads with no console errors. Redaction and the new daily limits have not been exercised on production. **The corrected Privacy Policy is not visible yet**: publish it in the content editor (section 10).
 - Checks on the fixed code: 6,765 app tests, 39 database permission tests on a local PostgreSQL, web build, iOS web bundle build, and `npm audit` (0 vulnerabilities).
 
 ## 2. Open release blockers
@@ -32,7 +32,7 @@ Status values: **Fixed** (in code on this branch), **Already Protected**, **Not 
 | N1 | The next iOS build would not launch | Critical | Fixed (configuration) | `codemagic.yaml` used `xcode: latest`. Codemagic's [Xcode 27.2 page](https://docs.codemagic.io/specs-macos/xcode-27-2/) says `latest` selects it. Apple [TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle) says apps built with the SDK after iOS 26 do not launch without the UIScene lifecycle. The app uses only `AppDelegate`; Capacitor adds scene support in [8.5](https://capacitorjs.com/docs/updating/8-5) | Pinned to `"26.6"`, which meets Apple's [current upload minimum](https://developer.apple.com/news/upcoming-requirements/) of Xcode 26 | Test fails on `latest` or 27+ while `Info.plist` has no scene manifest | **No cloud or device build has run.** Confirm the string `26.6` is accepted by the first Codemagic build. Capacitor must be upgraded before Apple requires the iOS 27 SDK |
 | N2 | Privacy manifest missing a required reason | High (upload rejection) | Fixed | `PrivacyInfo.xcprivacy` had an empty `NSPrivacyAccessedAPITypes`. The `@capacitor/filesystem` README requires `FileTimestamp`, reason `C617.1` | Declared | Static test | Only App Store Connect upload processing confirms it |
 | N3 | Contact details typed into feedback were stored and emailed | High (children's privacy) | Fixed, partial by design | `api/submit-feedback.js` saved free text as typed | `api/_lib/redact.js` removes email addresses (except `tsaweb.org`), phone numbers and `@` usernames before hashing, saving and emailing. This also covers the category and correction fields | 20 cases, look-alike domains, hostile input timing, saved row and email body checked | **Names, schools, street addresses, spelled-out contacts and unusual number formats pass through.** A 10-digit number that is not a phone is also removed. Existing rows are unchanged |
-| N4 | Privacy Policy overstated privacy | Medium | Fixed in code, **not live** | It called feedback "anonymous" although hosts see IP addresses and text can identify its writer. It said rate-limit records are "usually removed within a few days", but cleanup runs only on 2% of later submissions and rows about two weeks old were present | Reworded. Added the redaction and its limits, the maintainer's email provider, content downloads, and what network addresses are used for | `policies.test.js` now rejects "anonymous" | The **published** CMS copy overrides the built-in one until you publish it |
+| N4 | Privacy Policy overstated privacy | Medium | Fixed and deployed; **policy not yet published** | It called feedback "anonymous" although hosts see IP addresses and text can identify its writer. It said rate-limit records are "usually removed within a few days", but cleanup runs only on 2% of later submissions and rows about two weeks old were present | Reworded. Added the redaction and its limits, the maintainer's email provider, content downloads, and what network addresses are used for | `policies.test.js` now rejects "anonymous" | The **published** CMS copy overrides the built-in one until you publish it |
 | N5 | Sustained spam could fill the database or use up the email quota | Medium | Fixed | Only limits: 8 per network per 10 minutes and 120 per hour overall, which allows 2,880 rows of up to 5,000 characters a day | 300 saved messages a day. 50 notification emails a day; later messages are still saved. [Resend's free plan](https://resend.com/docs/knowledge-base/what-is-resend-pricing) is reported as 100 a day | 320 synthetic sends: 300 saved, 50 emailed, 20 refused. In-memory limiter; the live one is the same atomic database function with new keys | An attacker can still use up the day's allowance and block real feedback |
 | N6 | A slow email provider made a saved message look failed | Low | Fixed | The Resend request had no time limit. The app gives up at 20 s | 8 s limit | Test | None significant |
 | N7 | Published pictures could load from another site (tracking) | Low (needs administrator access) | Fixed | `src/cms/validate.js` checked only values containing `://`. `//host/x`, backslash forms and `https:host/x` passed. The iOS app has no CSP turned on | All those forms need to be library uploads | Six hostile forms refused, valid forms accepted | Links (not pictures) may point to any HTTPS site, so a compromised administrator can publish a phishing link |
@@ -179,11 +179,11 @@ Source: [App Review Guidelines](https://developer.apple.com/app-store/review/gui
 
 ## 10. What you need to do
 
-**Before merging**
-1. Review branch `audit/pre-release`. Merging into `main` deploys it.
+**Done**
+1. The fixes were merged into `main` and deployed.
 
-**Right after deploying**
-2. In the content editor, update **Privacy Policy** with the new text from `src/content/legal/privacy.js`, check the date line, and publish. Deploy first, because the text describes the new redaction. Do not rerun the seed: it never overwrites published content.
+**Do now**
+2. In the content editor, update **Privacy Policy** with the new text from `src/content/legal/privacy.js`, check the date line, and publish. Do not rerun the seed: it never overwrites published content.
 3. Send one test report with a made-up email and phone number. Check the saved row and the email show them removed.
 
 **Accounts and data**
