@@ -1,6 +1,6 @@
 # TSA Hub security notes and deployment runbook
 
-See `docs/SECURITY_AUDIT.md` for the latest full audit (2026-11-15), its findings and the manual steps.
+See `PRE_RELEASE_RISK_AUDIT.md` for the pre-release audit (2026-11-30), the open release blockers and the manual steps. `docs/SECURITY_AUDIT.md` holds the earlier security audits.
 
 ## Architecture
 

@@ -109,7 +109,7 @@ Verified before the first cloud build:
 **Not verified until the first Codemagic run** (these need macOS, so they cannot be run on Windows):
 
 - `pod install`, and that every CocoaPods dependency resolves (the lock file `ios/App/Podfile.lock` does not exist yet; after the first green build, copy it from the build artifacts or run it once and commit it for reproducible builds).
-- That Xcode (`xcode: latest`) compiles the Swift and Objective-C code against the current iOS SDK, and that the app builds for the Simulator and for devices.
+- That the pinned Xcode (`xcode: "26.6"`) compiles the Swift and Objective-C code against the current iOS SDK, and that the app builds for the Simulator and for devices.
 - That the `codemagic.yaml` keys are accepted by Codemagic's own validator. The file follows Codemagic's documented format, but their online validator was unreachable from here, so the first push of it may report a field to adjust.
 - Code signing, `xcode-project build-ipa`, the TestFlight upload, and Apple's server-side processing of the build.
 - Anything about runtime behavior on an iPhone or iPad (see the checklist above).
