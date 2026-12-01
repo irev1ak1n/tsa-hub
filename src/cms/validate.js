@@ -136,7 +136,7 @@ function check(value, shape, path, key, errors, depth, options) {
         }
         // A missing required field would leave a hole in a page.
         if (shape?.keys && !map) {
-            for (const k of shape.keys.keys()) if (!shape.optional.has(k) && !(k in value)) errors.push(`${path}.${k}: required field is missing`);
+            for (const k of shape.keys.keys()) if (!shape.optional.has(k) && !options.optionalFields?.includes(k) && !(k in value)) errors.push(`${path}.${k}: required field is missing`);
         }
     }
 }

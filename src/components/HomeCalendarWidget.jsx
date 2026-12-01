@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Icon } from './UI.jsx';
-import { CALENDAR_EVENTS } from '../data/tsaCalendar.js';
-import { STATE_CONFERENCE_EVENTS } from '../data/stateConferenceDates.js';
+import { useApp } from '../context/AppContext.jsx';
+import { officialEventsFor } from '../utils/stateEvents.js';
 import { ymd, monthMatrix, weekdayLabels, sameDay, isSameMonth, formatTime } from '../utils/date.js';
 import { mergeCalendarItems, indexItemsByDate } from '../utils/calendarItems.js';
 import { resolveItemColor } from '../utils/color.js';
@@ -13,12 +13,6 @@ import copy from '../content/ui/home-calendar-widget.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-// Same two official sources as the full Calendar page (Calendar.jsx) —
-// National TSA's synced calendar plus the hand-verified state conference
-// dates — so this mini widget never drifts out of sync with it.
-// Joined when used, so updated dates are picked up.
-const officialEvents = () => [...CALENDAR_EVENTS, ...STATE_CONFERENCE_EVENTS];
 
 // One row of one item on the right-hand day list — icon marks event vs
 // reminder, dot carries the same color the full Calendar page uses for it.
@@ -70,6 +64,7 @@ export default function HomeCalendarWidget() {
         setSelectedDate((d) => (ymd(d) === ymd(previous) ? current : d));
     });
     const [selectedDate, setSelectedDate] = useState(today);
+    const chosenState = useApp().prefs?.state;
     const [openItemId, setOpenItemId] = useState(null);
     const [addChoiceOpen, setAddChoiceOpen] = useState(false);
     const [editor, setEditor] = useState({ open: false, editingId: null, defaultType: 'event' });
@@ -80,7 +75,8 @@ export default function HomeCalendarWidget() {
     // Calendar (and vice versa) the moment either page is (re)opened.
     const { items: personalItems, loading: personalLoading, createItem, updateItem, removeItem, toggleComplete, setOfficialReminder, removeOfficialReminder } = usePersonalCalendar();
 
-    const mergedItems = useMemo(() => mergeCalendarItems(officialEvents(), personalItems), [personalItems]);
+    // The same official events as the full Calendar page, so they never differ.
+    const mergedItems = useMemo(() => mergeCalendarItems(officialEventsFor(chosenState), personalItems), [chosenState, personalItems]);
     const itemsByDate = useMemo(() => indexItemsByDate(mergedItems), [mergedItems]);
 
     const todayKey = ymd(today);

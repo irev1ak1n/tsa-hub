@@ -76,7 +76,8 @@ export const DOCUMENTS = [
     doc('data/help', 'Help Center', 'Help articles and FAQs', ['/help'], { HELP_ARTICLES, QUICK_HELP, POPULAR_TOPICS }),
 
     doc('data/calendar', 'Calendar', 'National TSA calendar dates', ['/calendar', '/resources/national-conference/2027'], { CALENDAR_EVENTS }),
-    doc('data/state-conference-dates', 'Calendar', 'State conference dates', ['/calendar'], { STATE_CONFERENCE_EVENTS }),
+    // `state` may be missing from content published before it existed.
+    doc('data/state-conference-dates', 'Calendar', 'State conference dates', ['/calendar'], { STATE_CONFERENCE_EVENTS }, { optionalFields: ['state'] }),
 
     doc('data/event-themes', 'Competitions', 'Themes and problems', ['/resources/events/themes'], { EVENT_THEMES }),
     doc('data/event-guidance', 'Competitions', 'Event guidance notes', ['/events'], { EVENT_GUIDANCE }),

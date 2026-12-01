@@ -28,7 +28,7 @@ const SUPABASE = 'https://project.supabase.co';
 const options = { supabaseUrl: SUPABASE };
 
 // Fields that are identifiers or addresses, never display text.
-const NOT_TEXT = new Set(['id', 'key', 'icon', 'iconColor', 'color', 'svg', 'img', 'url', 'href', 'to', 'route', 'officialUrl', 'type', 'category', 'division', 'kind', 'startDate', 'endDate', 'date', 'role', 'emoji', 'eventId', 'sourceType', 'status', 'email', 'phone', 'tollFree', 'value', 'tel']);
+const NOT_TEXT = new Set(['id', 'key', 'icon', 'iconColor', 'color', 'svg', 'img', 'url', 'href', 'to', 'route', 'officialUrl', 'type', 'category', 'division', 'kind', 'startDate', 'endDate', 'date', 'role', 'emoji', 'eventId', 'state', 'sourceType', 'status', 'email', 'phone', 'tollFree', 'value', 'tel']);
 
 // Visible text that is deliberately not a content field, with why.
 const EXCEPTIONS = [

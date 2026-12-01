@@ -16,6 +16,10 @@
 // date and are intentionally left out rather than guessed — see the
 // research report for the full list of what was checked but not found.
 //
+// Every entry names its `state`. The calendars show an entry only to people who
+// chose that state (utils/stateEvents.js), so put each state's competition
+// schedule in this list too, with the same field.
+//
 // Utah holds two separate single-day conferences (Middle School, then High
 // School, on consecutive days) rather than one multi-day conference, so it
 // gets two entries instead of one date range, matching what's actually on
@@ -26,6 +30,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-arkansas-2027",
         title: "Arkansas TSA State Conference",
+        state: "Arkansas",
         startDate: "2027-03-02",
         endDate: "2027-03-03",
         allDay: true,
@@ -37,6 +42,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-colorado-2027",
         title: "Colorado TSA State Conference",
+        state: "Colorado",
         startDate: "2027-02-25",
         endDate: "2027-02-27",
         allDay: true,
@@ -48,6 +54,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-delaware-2027",
         title: "Delaware TSA State Conference",
+        state: "Delaware",
         startDate: "2027-04-07",
         endDate: "2027-04-08",
         allDay: true,
@@ -59,6 +66,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-florida-2027",
         title: "Florida TSA State Conference",
+        state: "Florida",
         startDate: "2027-03-03",
         endDate: "2027-03-06",
         allDay: true,
@@ -70,6 +78,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-georgia-2027",
         title: "Georgia TSA State Conference",
+        state: "Georgia",
         startDate: "2027-03-17",
         endDate: "2027-03-20",
         allDay: true,
@@ -81,6 +90,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-idaho-2027",
         title: "Idaho TSA State Conference",
+        state: "Idaho",
         startDate: "2027-04-08",
         endDate: "2027-04-09",
         allDay: true,
@@ -92,6 +102,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-indiana-2027",
         title: "Indiana TSA State Conference",
+        state: "Indiana",
         startDate: "2027-02-26",
         endDate: "2027-02-27",
         allDay: true,
@@ -103,6 +114,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-iowa-2027",
         title: "Iowa TSA State Conference",
+        state: "Iowa",
         startDate: "2027-04-05",
         endDate: "2027-04-06",
         allDay: true,
@@ -114,6 +126,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-kentucky-2027",
         title: "Kentucky TSA State Conference",
+        state: "Kentucky",
         startDate: "2027-02-15",
         endDate: "2027-02-17",
         allDay: true,
@@ -125,6 +138,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-missouri-2027",
         title: "Missouri TSA State Conference",
+        state: "Missouri",
         startDate: "2027-04-11",
         endDate: "2027-04-13",
         allDay: true,
@@ -136,6 +150,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-montana-2027",
         title: "Montana TSA State Conference",
+        state: "Montana",
         startDate: "2027-04-12",
         endDate: "2027-04-13",
         allDay: true,
@@ -147,6 +162,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-new-mexico-2027",
         title: "New Mexico TSA State Conference",
+        state: "New Mexico",
         startDate: "2027-03-03",
         endDate: "2027-03-05",
         allDay: true,
@@ -158,6 +174,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-new-york-2027",
         title: "New York TSA State Conference",
+        state: "New York",
         startDate: "2027-03-06",
         endDate: "2027-03-06",
         allDay: true,
@@ -169,6 +186,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-north-carolina-2027",
         title: "North Carolina TSA State Conference",
+        state: "North Carolina",
         startDate: "2027-04-15",
         endDate: "2027-04-17",
         allDay: true,
@@ -180,6 +198,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-north-dakota-2027",
         title: "North Dakota TSA State Conference",
+        state: "North Dakota",
         startDate: "2027-03-21",
         endDate: "2027-03-23",
         allDay: true,
@@ -191,6 +210,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-oklahoma-2027",
         title: "Oklahoma TSA State Conference",
+        state: "Oklahoma",
         startDate: "2027-04-20",
         endDate: "2027-04-23",
         allDay: true,
@@ -202,6 +222,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-pennsylvania-2027",
         title: "Pennsylvania TSA State Conference",
+        state: "Pennsylvania",
         startDate: "2027-04-14",
         endDate: "2027-04-17",
         allDay: true,
@@ -213,6 +234,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-south-carolina-2027",
         title: "South Carolina TSA State Conference",
+        state: "South Carolina",
         startDate: "2027-03-12",
         endDate: "2027-03-14",
         allDay: true,
@@ -224,6 +246,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-tennessee-2027",
         title: "Tennessee TSA State Conference",
+        state: "Tennessee",
         startDate: "2027-03-03",
         endDate: "2027-03-06",
         allDay: true,
@@ -235,6 +258,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-utah-ms-2027",
         title: "Utah TSA Middle School State Conference",
+        state: "Utah",
         startDate: "2027-03-15",
         endDate: "2027-03-15",
         allDay: true,
@@ -246,6 +270,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-utah-hs-2027",
         title: "Utah TSA High School State Conference",
+        state: "Utah",
         startDate: "2027-03-16",
         endDate: "2027-03-16",
         allDay: true,
@@ -257,6 +282,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-virginia-2027",
         title: "Virginia TSA State Conference",
+        state: "Virginia",
         startDate: "2027-04-29",
         endDate: "2027-05-02",
         allDay: true,
@@ -268,6 +294,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-washington-2027",
         title: "Washington TSA State Conference",
+        state: "Washington",
         startDate: "2027-04-07",
         endDate: "2027-04-10",
         allDay: true,
@@ -279,6 +306,7 @@ export const STATE_CONFERENCE_EVENTS = [
     {
         id: "state-conf-west-virginia-2027",
         title: "West Virginia TSA State Conference",
+        state: "West Virginia",
         startDate: "2027-03-17",
         endDate: "2027-03-20",
         allDay: true,

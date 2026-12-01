@@ -57,6 +57,7 @@ export function validateDocument(key, body, { supabaseUrl = mediaUrlDefault() } 
     const options = {
         ownImage: (v) => isMediaUrl(v, supabaseUrl),
         allLinks: !!d.linksOnly,
+        optionalFields: d.optionalFields,
         ...(d.media ? { imageField: (v) => isMediaUrl(v, supabaseUrl) } : {}),
     };
     const errors = validateAgainst(body, template, options);
