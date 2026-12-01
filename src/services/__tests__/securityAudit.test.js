@@ -147,15 +147,6 @@ describe('environment files and database scripts', () => {
 });
 
 describe('student privacy', () => {
-    it('warns on both free-text forms before anything is sent', () => {
-        for (const file of ['src/components/SubmitModal.jsx', 'src/components/ReportModal.jsx']) {
-            expect(read(file), file).toContain('<PrivacyNote />');
-        }
-        const note = read('src/content/ui/privacy-note.js');
-        expect(note).toMatch(/personal information/);
-        expect(note).toMatch(/under 13/);
-    });
-
     it('ships no analytics, ad or tracking library', () => {
         const pkg = JSON.parse(read('package.json'));
         expect(Object.keys(pkg.dependencies).filter((d) => /analytics|gtag|segment|mixpanel|amplitude|posthog|sentry|firebase|admob|facebook|hotjar|fullstory/i.test(d))).toEqual([]);

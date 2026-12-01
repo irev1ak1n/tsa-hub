@@ -14,7 +14,7 @@ Last updated 2026-11-30. TSA Hub uses `@capacitor/local-notifications` in the iO
 
 The app has no project-management feature, so a milestone is a calendar reminder marked as one. It can be marked complete, which cancels its notification.
 
-Timing: eight presets or a custom number of minutes, hours or days (up to 365 days). Official dates offer four presets and can be changed after they are set. Items with no clock time count from 9:00 AM, changeable in **Settings, Notifications**. That screen also has one switch for all reminders and one per kind. Turning a switch off keeps the saved reminders and cancels what is scheduled.
+Timing: eight presets or a custom number of minutes, hours or days (up to 365 days). Official dates offer four presets and can be changed after they are set. Items with no clock time count from 9:00 AM. A time saved by an earlier version still applies, but there is no longer a field to change it. **Settings, Notifications** has one switch for all reminders and one per kind. Turning a switch off keeps the saved reminders and cancels what is scheduled.
 
 ## How scheduling works
 

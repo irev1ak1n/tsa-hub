@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PrivacyNote from './PrivacyNote.jsx';
 import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../utils/drafts.js';
 import copy from '../content/ui/submit-modal.js';
 
@@ -57,7 +56,6 @@ export default function SubmitModal({ title, hint, placeholder, doneText, onSubm
                     ) : (
                         <>
                             <p className="fb-hint">{hint}</p>
-                            <PrivacyNote />
                             <textarea
                                 className="fb-textarea"
                                 value={text}

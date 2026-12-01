@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
     getPermissionStatus, isSupported, refreshNativePermission, requestPermission,
 } from '../../services/notificationService.js';
-import { isClockTime, loadPrefs, savePrefs } from '../../services/notificationPrefs.js';
+import { loadPrefs, savePrefs } from '../../services/notificationPrefs.js';
 import { reminderSummary, syncAllReminders } from '../../services/reminderSync.js';
 import { NOTIFICATION_KINDS } from '../../utils/reminders.js';
 import { onResume } from '../../utils/lifecycle.js';
@@ -69,7 +69,7 @@ export default function NotificationSettings() {
         if (!supported) return copy.notificationsUnsupported;
         if (status === 'granted') return copy.notificationsAllowed;
         if (status === 'denied') return isNativeApp() ? copy.notificationsOffInSystem : copy.notificationsBlockedInBrowser;
-        return waiting ? copy.notificationsNeedPermission : copy.notificationsNotAllowedYet;
+        return waiting ? copy.notificationsNeedPermission : null;
     }
 
     return (
@@ -90,23 +90,8 @@ export default function NotificationSettings() {
                     onChange={(on) => update({ ...prefs, kinds: { ...prefs.kinds, [kind]: on } })}
                 />
             ))}
-            <label className="set-row set-toggle-row">
-                <span className="set-label">
-                    {copy.allDayReminderTime}
-                    <span className="set-sub">{copy.allDayReminderTimeHint}</span>
-                </span>
-                <input
-                    type="time"
-                    className="set-time"
-                    value={prefs.allDayTime}
-                    disabled={!prefs.enabled}
-                    // A cleared field keeps the previous time.
-                    onChange={(e) => { if (isClockTime(e.target.value)) update({ ...prefs, allDayTime: e.target.value }); }}
-                />
-            </label>
             <div className="set-notes" role="status">
-                <p className="set-sub">{statusText()}</p>
-                {supported && !isNativeApp() && <p className="set-sub">{copy.websiteOnlyWhileOpen}</p>}
+                {statusText() && <p className="set-sub">{statusText()}</p>}
                 {supported && status === 'granted' && summary && (
                     <p className="set-sub">{fill(copy.upcomingReminders, [summary.upcoming])}</p>
                 )}

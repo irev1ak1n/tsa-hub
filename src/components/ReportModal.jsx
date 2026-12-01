@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { submitReport } from '../services/feedbackService.js';
-import PrivacyNote from './PrivacyNote.jsx';
 import { clearDraft, loadDraft, saveDraft, FORM_DRAFT_MS } from '../utils/drafts.js';
 import copy from '../content/ui/report-modal.js';
 
@@ -67,7 +66,6 @@ export default function ReportModal({ onClose }) {
                     ) : (
                         <>
                             <p className="fb-hint">{copy.seeSomethingWrongOrOut}</p>
-                            <PrivacyNote />
 
                             <label className="fb-label" htmlFor="rep-cat">{copy.category}</label>
                             <select id="rep-cat" className="fb-select" value={category} onChange={(e) => keep(e.target.value, description)} disabled={step === 'sending'}>

@@ -450,7 +450,7 @@ function ReminderField({ item, onChange }) {
                 <CustomTiming minutesBefore={reminder.minutesBefore} onChange={(minutesBefore) => onChange({ enabled: true, minutesBefore })} />
             )}
             {reminder.enabled && isUntimed(item) && (
-                <p className="cal-inline-note">{fill(copy.allDayCountsFrom, [formatTime(loadPrefs().allDayTime)])}</p>
+                <p className="cal-inline-note">{fill(copy.allDayCountsFromTime, [formatTime(loadPrefs().allDayTime)])}</p>
             )}
             {reminder.enabled && status === 'default' && notificationsSupported() && (
                 <p className="cal-inline-note">{copy.allowNotificationsSoTsaHub}</p>

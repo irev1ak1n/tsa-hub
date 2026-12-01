@@ -307,18 +307,17 @@
 }
 
 /* Notification settings */
-.set-time {
-    flex-shrink: 0;
-    font: inherit;
-    color: var(--ink);
-    background: var(--surface-2);
-    border: 1px solid var(--card-line);
-    border-radius: 10px;
-    padding: 6px 10px;
-}
-
 .set-notes {
     padding-top: 14px;
+}
+
+.set-notes:empty {
+    padding: 0;
+}
+
+/* No divider under the last row when there is nothing below it. */
+.set-card .set-row:has(+ .set-notes:empty) {
+    border-bottom: 0;
 }
 
 .set-notes .set-sub {

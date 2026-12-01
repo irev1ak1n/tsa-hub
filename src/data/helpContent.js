@@ -162,7 +162,7 @@ export const HELP_ARTICLES = [
                 paragraphs: [
                     'When you create or edit your own event, choose when you want to be reminded. For an official TSA date, open it and tap Remind me to choose 30 minutes, 1 hour, 1 day, or 1 week before.',
                     'The first time you set a reminder, TSA Hub asks for permission to send notifications. In the iPhone app, reminders arrive even when TSA Hub is closed. On the website, they appear only while TSA Hub is open in your browser. If you turned notifications off, you can turn them back on in your device or browser settings.',
-                    'A reminder can also use a custom time, and can be marked as a competition deadline or a project milestone. In Settings, under Notifications, you can turn reminders off altogether or by kind, and choose the time used for all-day items.',
+                    'A reminder can also use a custom time, and can be marked as a competition deadline or a project milestone. In Settings, under Notifications, you can turn reminders off altogether or by kind.',
                 ],
             },
             {

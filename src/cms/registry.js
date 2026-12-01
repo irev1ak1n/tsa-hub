@@ -58,7 +58,7 @@ const SCREEN_ROUTES = {
     'not-found': ['/not-found'], 'resource-search': ['/resources/search'], 'resource-search-page': ['/resources/search'],
     'resources': ['/resources'], 'resources-event-themes': ['/resources/events/themes'], 'resources-shared': ['/resources'],
     'student-leadership': ['/resources/student-leadership'], 'settings': ['/settings'], 'legal-pages': ['/privacy', '/terms'],
-    'layout': ['/'], 'error-boundary': [], 'skeleton': [], 'privacy-note': ['/settings'], 'report-modal': ['/settings'],
+    'layout': ['/'], 'error-boundary': [], 'skeleton': [], 'report-modal': ['/settings'],
     'submit-modal': ['/settings'], 'support-button': ['/events'],
 };
 

@@ -73,7 +73,7 @@ export default {
     timeUnit: "Unit",
     enterAWholeNumber: "Enter a whole number, up to 365 days before.",
     changeReminderTime: "Change reminder time",
-    allDayCountsFrom: "With no set time, reminders count from {0}. You can change this in Settings.",
+    allDayCountsFromTime: "With no set time, reminders count from {0}.",
     turnedOffInSettings: "This kind of notification is turned off in TSA Hub Settings, so this reminder is saved but won't alert you.",
     reminderTimeHasPassed: "This reminder time has already passed, so no notification will be sent.",
 };
