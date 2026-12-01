@@ -5,6 +5,7 @@ import { createDelivery } from './delivery.js';
 import { applyDocuments } from './documents.js';
 import { readPreview } from './preview.js';
 import { isNativeApp } from '../native/platform.js';
+import { inSafeMode } from '../utils/safeMode.js';
 
 // A first launch applies downloaded content straight away only while the user
 // is still arriving. Later arrivals wait for the next return to the app.
@@ -20,7 +21,8 @@ const storage = typeof window !== 'undefined' ? safeStorage() : null;
 const preview = storage && !isNativeApp() ? readPreview({ search: window.location.search, storage }) : null;
 
 // While previewing, nothing is fetched, so the draft stays on screen.
-export const delivery = storage && !preview ? createDelivery({ client: supabase, storage }) : null;
+// Safe mode (repeated crashes) leaves downloads off until the next session.
+export const delivery = storage && !preview && !inSafeMode() ? createDelivery({ client: supabase, storage }) : null;
 
 function showPreviewBanner(text) {
     const banner = document.createElement('div');

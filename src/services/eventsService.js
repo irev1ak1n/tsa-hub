@@ -43,6 +43,15 @@ function parseThemeLinks(raw) {
         .filter((l) => safeHttpUrl(l.url));
 }
 
+const LIST_FIELDS = ['themeLinks', 'projectType', 'buildType', 'projectStyle'];
+
+function isUsableEvent(e) {
+    return !!e && typeof e === 'object'
+        && typeof e.id === 'string'
+        && (e.name === undefined || typeof e.name === 'string')
+        && LIST_FIELDS.every((k) => e[k] === undefined || Array.isArray(e[k]));
+}
+
 // These links end up in <a href>. Rows cached on the device by an older build
 // were not filtered, so the cache gets the same check as a live response.
 function withSafeLinks(event) {
@@ -108,7 +117,11 @@ export function readCachedEvents() {
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const rows = JSON.parse(raw);
-        return Array.isArray(rows) && rows.length > 0 ? rows.map(withSafeLinks) : null;
+        if (!Array.isArray(rows)) return null;
+        // A damaged entry is dropped. One bad row must not crash every screen
+        // that lists events each time the app opens offline.
+        const usable = rows.filter(isUsableEvent);
+        return usable.length > 0 ? usable.map(withSafeLinks) : null;
     } catch {
         return null;
     }

@@ -15,6 +15,7 @@
     "test:db": "vitest run -c vitest.db.config.js",
     "cms:seed": "node scripts/cmsSeed.mjs",
     "cms:inventory": "node scripts/cmsInventory.mjs",
+    "licenses": "node scripts/thirdPartyNotices.mjs",
     "build:native": "node scripts/buildNative.mjs",
     "ios:sync": "node scripts/buildNative.mjs",
     "ios:open": "npx cap open ios",

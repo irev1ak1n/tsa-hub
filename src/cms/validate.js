@@ -15,6 +15,9 @@ const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 // Field names that hold a web address or an in-app address.
 export const isUrlField = (key) => /^(url|href|src|website|directory)$/i.test(key) || /(Url|Href|URL)$/.test(key);
 export const isImageField = (key) => /^(img|image|photo|banner)$/i.test(key);
+// Any spelling a browser loads from somewhere else, including protocol-relative
+// addresses, backslash forms and "https:host/x".
+const LEAVES_THE_APP = /:\/\/|^\s*(?:https?:|[\\/]{2})/i;
 const LOOKS_LIKE_ADDRESS = /^\s*[a-z][a-z0-9+.-]*:\/\/\S*$/i;
 export const isRouteField = (key) => key === 'to' || key === 'route';
 
@@ -111,7 +114,7 @@ function check(value, shape, path, key, errors, depth, options) {
         else if ((options.allLinks || isUrlField(key) || LOOKS_LIKE_ADDRESS.test(value)) && !isSafeContentUrl(value)) errors.push(`${path}: link must be https, mailto, tel or an in-app address`);
         // Pictures named in content must be our own uploads, never another site's
         // (which could be used to track readers).
-        else if (isImageField(key) && value.includes('://') && options.ownImage && !options.ownImage(value)) errors.push(`${path}: image must be uploaded to the content library`);
+        else if (isImageField(key) && LEAVES_THE_APP.test(value) && options.ownImage && !options.ownImage(value)) errors.push(`${path}: image must be uploaded to the content library`);
         else if (SCRIPTY.test(value)) errors.push(`${path}: script links are not allowed`);
         else if (options.imageField && !options.imageField(value)) errors.push(`${path}: image must be uploaded to the content library`);
         return;

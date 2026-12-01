@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { recordCrash } from '../utils/safeMode.js';
 import copy from '../content/ui/error-boundary.js';
 
 // Last-resort screen so an unexpected render error shows a way out instead of
@@ -12,6 +13,7 @@ export default class ErrorBoundary extends Component {
 
     componentDidCatch(error) {
         console.error('TSA Hub crashed while rendering:', error?.message);
+        recordCrash();
     }
 
     render() {
