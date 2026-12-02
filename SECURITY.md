@@ -238,7 +238,7 @@ The iOS app is a Capacitor shell around the same React build. It lives in `ios/`
 
 - Per-IP limits can be sidestepped by rotating IP addresses. The global and per-email caps limit the damage.
 - The origin check stops browsers on other sites, but not scripts that set their own headers.
-- `npm audit` reports 0 known vulnerabilities (vite 7 and react-router 7). Run it again before each release.
+- `npm audit --omit=dev` reports 0 known vulnerabilities in what ships. The full audit still reports one high severity `tar` advisory, which comes only from `@capacitor/cli` (a build tool that never ships). It will clear when Capacitor updates its `tar` dependency. Run both audits again before each release.
 - `pg_net` is installed in `public`. It can be dropped once nothing else uses it.
 - The two Edge Functions stay publicly reachable until steps 7 and 8 are done.
 - Preview deployments cannot load data or submit forms because they have no variables. This is intentional.
