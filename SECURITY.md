@@ -1,46 +1,64 @@
-# TSA Hub security notes and deployment runbook
+# Security
 
-See `PRE_RELEASE_RISK_AUDIT.md` for the pre-release audit (2026-11-30), the open release blockers and the manual steps. `docs/SECURITY_AUDIT.md` holds the earlier security audits.
+This page explains how TSA Hub is protected, what has already been done in production, and how to run the security steps again if you ever need to. It is written as a runbook, so you can follow it from top to bottom.
 
-## Architecture
+For the pre-release audit (2026-11-30), the open release blockers and the manual steps, see `PRE_RELEASE_RISK_AUDIT.md`. The earlier audits are in `docs/SECURITY_AUDIT.md`.
 
-- Browser: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` only. The anon key is public by design; RLS limits it to reading published events.
-- `POST /api/submit-feedback` (Vercel): the only write path for Feedback and Report Incorrect Information. It holds `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY` and sends the single notification email.
-- Retired Supabase functions `ai-feedback` and `feedback-email` are disabled in production (JWT required, inert 410 handlers). Their obsolete entrypoint source files have been deleted from the current Git branch to prevent accidental redeployment. Historical code remains in Git history. Permanent undeployment via Supabase Dashboard/CLI is still pending.
+## How it is built
 
-## What the API enforces
+- **The browser** only knows `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The anon key is public by design. Row level security limits it to reading published events.
+- **`POST /api/submit-feedback`** on Vercel is the only way to write Feedback and Report Incorrect Information data. It holds `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY`, saves the submission and sends the single notification email.
+- **Two old Supabase functions**, `ai-feedback` and `feedback-email`, are switched off in production. They now require a JWT and only return an inert 410 response. Their source files were deleted from the current branch so nobody redeploys them by accident, and the old code is still in Git history. They still need to be deleted for good from the Supabase dashboard or CLI.
 
-Same-origin check (own host plus `ALLOWED_ORIGINS`), JSON only, 32 KB body cap, field validation, control-character stripping, and de-duplication of identical resubmissions. Rate limits are shared across serverless instances through `public.check_rate_limit`: 8 per IP per 10 minutes and 120 per hour overall.
+## What the API checks
 
-Production fails closed. When `VERCEL_ENV=production` (or `NODE_ENV=production` outside Vercel):
+Every request to the feedback endpoint goes through these checks.
 
-- no `SUPABASE_SERVICE_ROLE_KEY` -> `503`, nothing written (no anon-key fallback);
-- shared limiter missing, erroring or unreachable -> `503`, nothing written (no in-memory fallback).
+- The request must come from the site's own host, or from a host listed in `ALLOWED_ORIGINS`.
+- The body must be JSON and no larger than 32 KB.
+- Fields are validated and control characters are removed.
+- Identical resubmissions are ignored.
+- Rate limits are shared across all serverless instances through `public.check_rate_limit`. They allow 8 requests per IP every 10 minutes and 120 per hour overall.
 
-Only development, tests and non-production deployments use the anon key and per-instance memory. `vercel.json` sets CSP, HSTS, frame, referrer and permissions headers.
+In production the API fails closed, which means it refuses to work instead of working unsafely. This applies when `VERCEL_ENV=production`, or when `NODE_ENV=production` outside Vercel.
 
-## Production security status (2026-10-30)
+- If `SUPABASE_SERVICE_ROLE_KEY` is missing, it returns `503` and writes nothing. It never falls back to the anon key.
+- If the shared rate limiter is missing, erroring or unreachable, it returns `503` and writes nothing. It never falls back to in-memory limits.
 
-- Full logical backup of `public`, `auth`, and `storage` was independently restored and verified before rollout; archive stays outside Git.
-- `00_backup.sql` and `01_phase_a.sql` were applied; service-role-only rate limiting is active, and the old `on_feedback_insert` trigger is gone.
-- `SUPABASE_SERVICE_ROLE_KEY` is configured on Vercel Production only. Live Feedback and Report Incorrect Information submissions succeeded (Get Involved has since been removed), creating one database row per form and one notification email each.
-- The `service_role` role needed an additional explicit `GRANT INSERT ON public.feedback`. After applying that grant, `02_phase_b.sql` was applied. `anon` and `authenticated` cannot insert directly; `service_role` can. A live Phase B feedback submission was saved successfully. Last verification: 83 events (79 active), 18 feedback rows, 4 profiles.
-- The *deployed* Supabase functions `feedback-email` and `ai-feedback` were older than their hardened GitHub source and had `verify_jwt=false`. Both were replaced in production with inert handlers returning HTTP 410 and `verify_jwt=true` (`feedback-email` v7, `ai-feedback` v10). They remain listed as ACTIVE until permanently deleted by Supabase CLI/dashboard; **do not redeploy the source-tree functions inadvertently**.
-- Cleanup update (2026-10-30): deleted exactly five testing-only feedback submissions (the four original form tests and the Phase B verification submission), leaving the 13 prior feedback records untouched. Removed both obsolete Edge Function entrypoint files from `main`. Deployed endpoints remain inert but not yet permanently deleted. To finish, use `supabase functions delete feedback-email --project-ref zpjdybbvtolwwxsfjcny` and `supabase functions delete ai-feedback --project-ref zpjdybbvtolwwxsfjcny`, then list functions; evaluate revoking unused Gemini credentials separately. Keep the verified backup private.
+Only development, tests and non-production deployments use the anon key and per-instance memory. `vercel.json` also sets the CSP, HSTS, frame, referrer and permissions headers.
+
+## Where production stands (2026-10-30)
+
+- A full logical backup of `public`, `auth` and `storage` was restored and checked independently before the rollout. The archive is kept outside Git.
+- `00_backup.sql` and `01_phase_a.sql` were applied. Service-role-only rate limiting is active and the old `on_feedback_insert` trigger is gone.
+- `SUPABASE_SERVICE_ROLE_KEY` is set on Vercel Production only. Live Feedback and Report Incorrect Information submissions worked, and each created one database row and one notification email. The Get Involved form has since been removed.
+- The `service_role` role needed an extra `GRANT INSERT ON public.feedback`. After that grant, `02_phase_b.sql` was applied. Now `anon` and `authenticated` cannot insert directly, while `service_role` can. A live Phase B submission was saved successfully. The last check found 83 events (79 active), 18 feedback rows and 4 profiles.
+- The deployed `feedback-email` and `ai-feedback` functions were older than the hardened source on GitHub and had `verify_jwt=false`. Both were replaced with inert handlers that return HTTP 410 and have `verify_jwt=true` (`feedback-email` v7 and `ai-feedback` v10). They still show as ACTIVE until they are deleted, so **do not redeploy the old source by mistake**.
+- On 2026-10-30 exactly five testing-only feedback submissions were deleted (the four original form tests and the Phase B check). The 13 earlier feedback records were left alone. Both obsolete function files were also removed from `main`.
+
+To finish the cleanup, delete the two functions and then list what is left. Whether to revoke the unused Gemini credentials is a separate decision. Keep the verified backup private.
+
+```bash
+supabase functions delete feedback-email --project-ref zpjdybbvtolwwxsfjcny
+supabase functions delete ai-feedback --project-ref zpjdybbvtolwwxsfjcny
+supabase functions list --project-ref zpjdybbvtolwwxsfjcny
+```
 
 ## Environment variables
 
-- Add `SUPABASE_SERVICE_ROLE_KEY` to the **Production** environment only, as a **Sensitive** variable. Do not tick Preview or Development. Preview deployments must never hold unrestricted production credentials; without it they simply refuse submissions.
-- Optional Production variables: `RESEND_FROM_EMAIL` (currently the `onboarding@resend.dev` default), `ALLOWED_ORIGINS` (extra custom domains).
-- Never prefix the service key with `VITE_`, never commit it, and do not run `vercel env pull` into a tracked file.
+- Add `SUPABASE_SERVICE_ROLE_KEY` to the **Production** environment only, and mark it **Sensitive**. Leave Preview and Development unticked. Preview deployments should never hold unrestricted production credentials. Without the key they simply refuse submissions.
+- `RESEND_FROM_EMAIL` and `ALLOWED_ORIGINS` are optional Production variables. `RESEND_FROM_EMAIL` currently uses the `onboarding@resend.dev` default, and `ALLOWED_ORIGINS` adds extra custom domains.
+- Never start the service key's name with `VITE_`, never commit it, and never run `vercel env pull` into a file that Git tracks.
 
-## Backup (a gate before any production change)
+## Backups
 
-`supabase/security/00_backup.sql` is only an in-database snapshot of the rows and security settings the scripts touch. It lives in the same database, so it is lost with it. It is not a backup. Take a full logical export first.
+Take a full backup before any change to production.
 
-Get the connection details from Dashboard > Project Settings > Database (reset the DB password there if you do not have it). Keep the password in an environment variable, not in the command.
+`supabase/security/00_backup.sql` is only a snapshot kept inside the database, covering the rows and security settings that the scripts touch. Because it lives in the same database, it is lost along with it, so it is not a real backup. Take a full logical export first.
 
-Option 1, Supabase CLI (needs Docker Desktop running):
+Find the connection details under Dashboard, Project Settings, Database. Reset the database password there if you do not have it. Keep the password in an environment variable and not in the command itself.
+
+**Option 1 uses the Supabase CLI** and needs Docker Desktop running.
 
 ```bash
 supabase link --project-ref zpjdybbvtolwwxsfjcny
@@ -50,19 +68,19 @@ supabase db dump --linked -f backup-20261030/schema.sql
 supabase db dump --linked -f backup-20261030/data.sql --data-only --use-copy
 ```
 
-Option 2, `pg_dump` 17 (matches the server's Postgres 17):
+**Option 2 uses `pg_dump` 17**, which matches the server's Postgres 17.
 
 ```bash
 pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --file=backup-20261030/tsa-hub.dump
 ```
 
-Keep `backup-20261030/` outside the repo (it contains feedback submissions, including names and emails). Also confirm the dashboard backups under Database > Backups.
+Keep `backup-20261030/` outside the repo, because it holds feedback submissions with names and emails. Also check the dashboard backups under Database, Backups.
 
-Verify the export is usable before continuing:
+### Check the backup before you continue
 
-1. Files exist and are non-empty. For the CLI dump, `grep -c "^COPY public\." backup-20261030/data.sql` should be at least 3; for the custom dump, `pg_restore --list backup-20261030/tsa-hub.dump` should list `TABLE DATA public events`, `feedback` and `profiles`.
-2. Restore into a scratch database that is not production: `supabase start` (local, Docker), then load `roles.sql`, `schema.sql` and `data.sql` with `psql` (or `pg_restore --no-owner -d <scratch>`).
-3. In the scratch database, confirm the counts match production at export time (last seen: 83 events of which 79 have `archived = false`, 13 feedback rows, 4 profiles):
+1. Make sure the files exist and are not empty. For the CLI dump, `grep -c "^COPY public\." backup-20261030/data.sql` should return at least 3. For the custom dump, `pg_restore --list backup-20261030/tsa-hub.dump` should list `TABLE DATA public events`, `feedback` and `profiles`.
+2. Restore into a scratch database that is not production. Run `supabase start` for a local one with Docker, then load `roles.sql`, `schema.sql` and `data.sql` with `psql`. For the custom dump, use `pg_restore --no-owner -d <scratch>`.
+3. In the scratch database, confirm the counts match production at the time of the export. The last counts were 83 events (79 with `archived = false`), 13 feedback rows and 4 profiles.
 
 ```sql
 select (select count(*) from public.events) events,
@@ -71,21 +89,41 @@ select (select count(*) from public.events) events,
        (select count(*) from public.profiles) profiles;
 ```
 
-Do not go past this step until the restore check passes.
+Do not go any further until this check passes.
 
-Status (2026-10-30): done and verified. `pg_dump` 18.6 (installed with Scoop, no Docker) exported `public`, `auth` and `storage` to `C:\Users\illia\tsa-hub-backups\20261030\tsa-portal.dump` (outside the repo; SHA-256 in `tsa-portal.dump.sha256`). It was restored twice into a local scratch PostgreSQL (127.0.0.1:54329, never production). Row counts, row-content checksums, columns, indexes, RLS flags, policies, grants, triggers and functions all match production. The only differences are PostgreSQL 18 listing NOT NULL rules as constraints and a different ordering inside one `auth.jwt()` permission list. A schema dump does not capture, and a brand-new project would need set up separately: database roles and extensions (`pg_net`, `pgcrypto`, `uuid-ossp`, which Supabase provides), Auth settings (providers, SMTP, JWT secret), API keys, Edge Function code and secrets, and Vercel variables. The `auth` data (4 users, 167 refresh tokens) restored; `storage` has no buckets or files.
+### Backup status (2026-10-30)
 
-Also run `supabase/security/00_backup.sql` for the in-database snapshot.
+This step is done and verified. `pg_dump` 18.6 (installed with Scoop, no Docker needed) exported `public`, `auth` and `storage` to `C:\Users\illia\tsa-hub-backups\20261030\tsa-portal.dump`. The file is outside the repo, and its SHA-256 is saved in `tsa-portal.dump.sha256`.
+
+The dump was restored twice into a local scratch PostgreSQL at 127.0.0.1 on port 54329, never into production. Row counts, row checksums, columns, indexes, RLS flags, policies, grants, triggers and functions all matched production. The only differences were that PostgreSQL 18 lists NOT NULL rules as constraints, and one `auth.jwt()` permission list came back in a different order. The `auth` data (4 users and 167 refresh tokens) restored correctly, and `storage` has no buckets or files.
+
+A schema dump does not capture everything. If you ever rebuild on a brand new project, set these up separately.
+
+- Database roles and extensions (`pg_net`, `pgcrypto` and `uuid-ossp`, which Supabase provides)
+- Auth settings such as providers, SMTP and the JWT secret
+- API keys
+- Edge Function code and secrets
+- Vercel variables
+
+Also run `supabase/security/00_backup.sql` to take the in-database snapshot.
 
 ## Deployment runbook
 
-Run SQL with `supabase db query --linked -f <file>` (project is linked) or paste it into the Dashboard SQL editor.
+Run SQL with `supabase db query --linked -f <file>`, since the project is already linked, or paste it into the Dashboard SQL editor.
 
-**1. Export and verify** as above. Rollback: none needed.
+### Step 1. Export and check the backup
 
-**2. Snapshot** with `00_backup.sql`.
+Follow the backup steps above. No rollback is needed for this step.
 
-**3. Phase A SQL** - `supabase/security/01_phase_a.sql` (one transaction, idempotent). Adds the shared limiter, drops the duplicate-email trigger, locks down `notify_feedback()`, bounds feedback rows, removes unused table privileges and consolidates RLS policies. Verify:
+### Step 2. Take the snapshot
+
+Run `00_backup.sql`.
+
+### Step 3. Apply Phase A
+
+Run `supabase/security/01_phase_a.sql`. It runs in one transaction and can safely be run more than once. It adds the shared limiter, drops the duplicate email trigger, locks down `notify_feedback()`, puts limits on feedback rows, removes unused table privileges and merges the RLS policies.
+
+Check the result with this query.
 
 ```sql
 select to_regclass('public.rate_limits') as limiter_table,
@@ -94,71 +132,115 @@ select to_regclass('public.rate_limits') as limiter_table,
        has_function_privilege('anon', 'public.check_rate_limit(text,integer,integer)', 'execute') as anon_can_call_limiter;
 ```
 
-Expect `public.rate_limits`, `0`, `79`, `false`. Public event reads must still work and exclude archived rows:
+You should see `public.rate_limits`, `0`, `79` and `false`. Public event reads must still work and must leave out archived rows.
 
 ```bash
 curl -s "$SUPABASE_URL/rest/v1/events?select=id&archived=eq.false" -H "apikey: $ANON_KEY" | python -c "import json,sys; print(len(json.load(sys.stdin)))"
 ```
 
-Expect `79`. Rollback: `rollback_phase_a.sql`.
+You should see `79`. To undo this step, run `rollback_phase_a.sql`.
 
-**4. Service-role key and redeploy.** In Vercel > tsa-hub > Settings > Environment Variables, add `SUPABASE_SERVICE_ROLE_KEY` (Dashboard > Project Settings > API Keys > service_role), Environment = Production only, Sensitive on. Then Deployments > latest Production > Redeploy (variables apply only to new deployments). Verify these probes, none of which store anything:
+### Step 4. Add the service role key and redeploy
+
+In Vercel, open tsa-hub, then Settings, then Environment Variables. Add `SUPABASE_SERVICE_ROLE_KEY` with the value from Dashboard, Project Settings, API Keys, service_role. Set the environment to Production only and turn Sensitive on.
+
+Then open Deployments, pick the latest Production deployment and click Redeploy. Variables only apply to new deployments, so this redeploy is required.
+
+Run these three probes to confirm it works. None of them store anything.
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -X POST https://tsa-hub.vercel.app/api/submit-feedback -H "Content-Type: application/json" -H "Origin: https://evil.example" -d "{}"        # 403
-curl -s -o /dev/null -w "%{http_code}\n" -X POST https://tsa-hub.vercel.app/api/submit-feedback -H "Content-Type: application/json" -H "Origin: https://tsa-hub.vercel.app" -d "{}"   # 400 (503 means key or limiter missing)
-curl -s -o /dev/null -w "%{http_code}\n" https://tsa-hub.vercel.app/api/submit-feedback    # 405
+# expect 403
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://tsa-hub.vercel.app/api/submit-feedback -H "Content-Type: application/json" -H "Origin: https://evil.example" -d "{}"
+
+# expect 400 (a 503 means the key or the limiter is missing)
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://tsa-hub.vercel.app/api/submit-feedback -H "Content-Type: application/json" -H "Origin: https://tsa-hub.vercel.app" -d "{}"
+
+# expect 405
+curl -s -o /dev/null -w "%{http_code}\n" https://tsa-hub.vercel.app/api/submit-feedback
 ```
 
-Rollback: remove the variable and redeploy. Forms then return `503` (safe, not insecure); to restore the old anon behavior instead, redeploy commit `c05ac7d` and run `rollback_phase_b.sql` if Phase B was applied.
+To undo this step, remove the variable and redeploy. The forms then return `503`, which is safe and not insecure. To bring back the old anon behavior instead, redeploy commit `c05ac7d` and run `rollback_phase_b.sql` if Phase B was applied.
 
-**5. Test each form on the live site**, one submission each, using obviously fake text (start it with `TEST`): Feedback and Report Incorrect Information. Expect for each: success message, exactly one email, one new `feedback` row, and a row per key in `select key, hits from public.rate_limits order by window_start desc limit 10;`. Submit one a second time unchanged: no second row, no second email. Optionally remove the test rows afterwards: `delete from public.feedback where message like 'TEST%';`.
+### Step 5. Test each form on the live site
 
-**6. Phase B SQL** - `02_phase_b.sql`, only after step 5 passes. Verify direct anonymous writes are now refused (expect HTTP 401 or 403 with code 42501) and a form still works:
+Submit one entry for Feedback and one for Report Incorrect Information, using obviously fake text that starts with `TEST`. Each one should give a success message, send exactly one email and add one new `feedback` row. You should also see a row for each key in the result of this query.
+
+```sql
+select key, hits from public.rate_limits order by window_start desc limit 10;
+```
+
+Submit one of them a second time without changes. It should not create a second row or a second email. Afterwards you can remove the test rows if you like.
+
+```sql
+delete from public.feedback where message like 'TEST%';
+```
+
+### Step 6. Apply Phase B
+
+Run `02_phase_b.sql`, but only after step 5 has passed. Then confirm that direct anonymous writes are refused. You should get HTTP 401 or 403 with code 42501. Also confirm that a form still works.
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" -X POST "$SUPABASE_URL/rest/v1/feedback" -H "apikey: $ANON_KEY" -H "Content-Type: application/json" -d '{"message":"TEST direct insert","type":"feedback"}'
 ```
 
-Do not run this probe before Phase B: it would insert a row. Rollback: `rollback_phase_b.sql` (re-opens public inserts; emergency only).
+Do not run this probe before Phase B, because it would insert a row. To undo this step, run `rollback_phase_b.sql`. It re-opens public inserts, so use it only in an emergency.
 
-**7. Permanently undeploy `feedback-email`** (the trigger is gone and its deployed handler was replaced with an inert JWT-protected response): `supabase functions delete feedback-email --project-ref zpjdybbvtolwwxsfjcny`. Verify with `supabase functions list --project-ref zpjdybbvtolwwxsfjcny`, and by submitting one form: still exactly one email. Do not restore the vulnerable historic function without redesigning its authentication and notification pathway.
+### Step 7. Delete the `feedback-email` function for good
 
-**8. Permanently undeploy `ai-feedback`.** Check Dashboard > Edge Functions > ai-feedback > Invocations/Logs for prior usage, and your Gemini usage page for unexplained spend. The previous version was public; the current deployed handler is inert and JWT-protected. Then `supabase functions delete ai-feedback --project-ref zpjdybbvtolwwxsfjcny`. If you later add an AI feature, first build and review a new implementation with JWT verification on, `supabase secrets set ALLOWED_ORIGINS=... GEMINI_API_KEY=... GEMINI_MODEL=<current model>` and use the shared limiter. Delete the `GEMINI_API_KEY` secret if you stop using it.
+The trigger is gone, and the deployed handler was already replaced with an inert one that needs a JWT. Delete it, then list the functions and submit one form to confirm you still get exactly one email.
 
-**9. Dashboard:** Authentication > Settings > enable leaked-password protection.
+```bash
+supabase functions delete feedback-email --project-ref zpjdybbvtolwwxsfjcny
+supabase functions list --project-ref zpjdybbvtolwwxsfjcny
+```
+
+Do not restore the old vulnerable function unless you first redesign its authentication and its notification path.
+
+### Step 8. Delete the `ai-feedback` function for good
+
+Before deleting it, open Dashboard, Edge Functions, ai-feedback and look at Invocations and Logs for any past use. Also check your Gemini usage page for spending you cannot explain. The old version was public, and the deployed one is inert and needs a JWT.
+
+```bash
+supabase functions delete ai-feedback --project-ref zpjdybbvtolwwxsfjcny
+```
+
+Delete the `GEMINI_API_KEY` secret if you no longer use it. If you add an AI feature later, build and review a fresh implementation first. It should have JWT verification on, use the shared limiter, and get its settings from `supabase secrets set ALLOWED_ORIGINS=... GEMINI_API_KEY=... GEMINI_MODEL=<current model>`.
+
+### Step 9. Turn on leaked password protection
+
+In the Supabase Dashboard, open Authentication, then Settings, and enable leaked password protection.
 
 ## Rollback reference
 
-| Undo | Run | Effect |
+| To undo | Run | What it does |
 | --- | --- | --- |
-| Phase B | `rollback_phase_b.sql` | Re-opens public inserts into `feedback`. Independent of Phase A. |
-| Phase A | `rollback_phase_a.sql` | Restores original `events`/`profiles` policies, drops feedback constraints. Independent of Phase B. |
-| Everything | Phase B rollback, then Phase A rollback | See below. |
+| Phase B | `rollback_phase_b.sql` | Re-opens public inserts into `feedback`. It does not depend on Phase A. |
+| Phase A | `rollback_phase_a.sql` | Restores the original `events` and `profiles` policies and drops the feedback constraints. It does not depend on Phase B. |
+| Everything | Phase B rollback, then Phase A rollback | See the note below. |
 
-`rollback_phase_a.sql` deliberately keeps the rate limiter, the dropped trigger, the hardened `notify_feedback()` and the revoked TRUNCATE/TRIGGER/REFERENCES privileges, so rolling back never re-opens a hole and never breaks the fail-closed API. Both scripts and Phase A are idempotent. Last resort is restoring the verified export from step 1.
+`rollback_phase_a.sql` deliberately keeps the rate limiter, the dropped trigger, the hardened `notify_feedback()` and the revoked TRUNCATE, TRIGGER and REFERENCES privileges. This means a rollback never re-opens a hole and never breaks the fail-closed API. Both rollback scripts and Phase A can safely be run more than once. The last resort is restoring the verified export from step 1.
 
-## Mobile (Capacitor iOS)
+## iOS app notes
 
-The iOS app is a Capacitor shell around the same React build (`ios/`, see `docs/IOS_BUILD.md`). How the earlier concerns were handled:
+The iOS app is a Capacitor shell around the same React build. It lives in `ios/`, and `docs/IOS_BUILD.md` explains how to build it. These are the points that matter for security and reliability.
 
-1. **API base URL.** Native builds are created with `VITE_API_BASE_URL` (default `https://tsa-hub.vercel.app`, set by `scripts/buildNative.mjs`); the web build leaves it empty. Any new endpoint call must go through the same base-URL pattern.
-2. **Origins and CORS.** The app's WebView origin is `capacitor://localhost`. `api/_lib/security.js` allow-lists exactly that origin (never `*`), adds CORS headers only for it, and `api/submit-feedback.js` answers its `OPTIONS` preflight; every other origin still gets 403/405 with no CORS headers (covered by tests). The origin check is not authentication, so rate limits stay the real control; consider Apple App Attest if abuse appears. Per-IP limits can throttle many students behind one carrier or school NAT address, so revisit the 8-per-10-minutes limit with real traffic.
-3. **Local data.** Preferences and saved events live in `localStorage` (`tsa-hub-state-v1`), the personal calendar in IndexedDB (`tsa-hub-personal-calendar`, versioned), the last good events list in `tsa-hub-events-cache-v1`. A native app has a different origin from the website, so web data does not carry over, reinstalling deletes it, and iOS can evict WebView storage under pressure. Keep all access inside `AppContext`, `eventsService` and `personalCalendarDb`; an export/import (or account sync) path is a sensible follow-up. Never drop the IndexedDB store on upgrade.
-4. **Reminders and calendar export.** `notificationService` schedules OS local notifications through the Capacitor Local Notifications plugin in the app and keeps the browser fallback on the web. `deviceCalendarService` writes the `.ics` to the cache and opens the iOS share sheet in the app.
-5. **Offline.** Rules, resources, themes and the calendar are bundled. The events list is cached after every successful load and used when the network fails; a first launch with no network and no cache shows the retry screen. Calendar and deadline data needs an app update or a remote source with a bundled fallback.
-6. **Navigation and links.** `BrowserRouter` works in Capacitor with the index fallback. Links to other sites open in the in-app Safari sheet (`@capacitor/browser`); `mailto:` goes to Mail. Universal Links need an Associated Domains entitlement and files under `/.well-known/` (the Vercel rewrite skips any path containing a dot, so those static files are served as-is); not set up because nothing links into the app yet.
-7. **Security headers.** The CSP in `vercel.json` protects the website only; the native build ships its assets locally. Fonts are bundled (no third-party font requests), so the CSP no longer allows Google Fonts.
-8. **Cloud build secrets.** iOS builds run on Codemagic (`codemagic.yaml`). Signing certificates, provisioning profiles and the App Store Connect API key are held by Codemagic, never in git; the yaml contains only names. The Supabase URL and anon key are Codemagic secure variables, and the service-role and Resend keys are never given to Codemagic. `.gitignore` blocks signing files and a test fails if any are tracked. Revoke any Apple key that is ever committed.
-9. **Privacy manifest.** `ios/App/App/PrivacyInfo.xcprivacy` declares no tracking and the optional form data (name, email, message). Update it, the privacy policy and the App Privacy answers together if data collection ever changes.
+1. **API base URL.** Native builds are created with `VITE_API_BASE_URL`, which defaults to `https://tsa-hub.vercel.app` and is set by `scripts/buildNative.mjs`. The web build leaves it empty. Any new endpoint call must use the same base URL pattern.
+2. **Origins and CORS.** The app's WebView origin is `capacitor://localhost`. `api/_lib/security.js` allows exactly that origin and never `*`, and it only adds CORS headers for it. `api/submit-feedback.js` answers that origin's `OPTIONS` preflight. Every other origin still gets 403 or 405 with no CORS headers, and tests cover this. An origin check is not real authentication, so the rate limits remain the main control. Consider Apple App Attest if abuse appears. Per-IP limits can also throttle many students who share one carrier or school address, so review the 8 per 10 minutes limit once you have real traffic.
+3. **Local data.** Preferences and saved events live in `localStorage` under `tsa-hub-state-v1`. The personal calendar is in IndexedDB under `tsa-hub-personal-calendar` and is versioned. The last good events list is in `tsa-hub-events-cache-v1`. A native app has a different origin from the website, so web data does not carry over. Reinstalling deletes it, and iOS can clear WebView storage when it is short on space. Keep all access inside `AppContext`, `eventsService` and `personalCalendarDb`, and never drop the IndexedDB store during an upgrade. An export and import option, or account sync, would be a good follow-up.
+4. **Reminders and calendar export.** `notificationService` schedules local notifications through the Capacitor Local Notifications plugin in the app, and falls back to browser notifications on the web. `deviceCalendarService` writes the `.ics` file to the cache and opens the iOS share sheet in the app.
+5. **Offline use.** Rules, resources, themes and the calendar are bundled with the app. The events list is cached after every successful load and used when the network fails. A first launch with no network and no cache shows the retry screen. Calendar and deadline changes need an app update, or a remote source with a bundled fallback.
+6. **Navigation and links.** `BrowserRouter` works in Capacitor with the index fallback. Links to other sites open in the in-app Safari sheet through `@capacitor/browser`, and `mailto:` links go to Mail. Universal Links would need an Associated Domains entitlement and files under `/.well-known/`. The Vercel rewrite skips any path that contains a dot, so those files would be served as they are. They are not set up because nothing links into the app yet.
+7. **Security headers.** The CSP in `vercel.json` only protects the website, because the native build ships its assets locally. Fonts are bundled, so there are no third-party font requests and the CSP no longer allows Google Fonts.
+8. **Cloud build secrets.** iOS builds run on Codemagic through `codemagic.yaml`. Codemagic holds the signing certificates, provisioning profiles and App Store Connect API key, and none of them are in Git. The yaml file only contains their names. The Supabase URL and anon key are Codemagic secure variables. The service-role and Resend keys are never given to Codemagic. `.gitignore` blocks signing files, and a test fails if any of them are tracked. Revoke any Apple key that is ever committed.
+9. **Privacy manifest.** `ios/App/App/PrivacyInfo.xcprivacy` declares no tracking and lists the optional form data (name, email and message). If data collection ever changes, update this file, the privacy policy and the App Privacy answers together.
 
 ## Known remaining risks
 
-- Per-IP limits can be sidestepped by rotating IPs; the global and per-email caps bound the damage.
-- The origin check stops browsers on other sites, not scripts that set headers themselves.
-- `npm audit` reports 0 known vulnerabilities (vite 7, react-router 7). Re-run it before each release.
-- `pg_net` is installed in `public`; it can be dropped once nothing else uses it.
-- The two Edge Functions remain publicly reachable until steps 7 and 8.
-- Preview deployments cannot load data or submit forms (they have no variables); that is intentional.
-- Legacy account data (4 `auth.users` and 4 `public.profiles` rows from an earlier version) is still in Supabase. The public roles can no longer read it and sign-ups are off (verified 2026-11-29). Whether to delete it is open: see `docs/PRIVACY_AUDIT.md` section 4 and `docs/SECURITY_AUDIT.md` section 14.
-- `feedback` rows are kept indefinitely until you delete them. The IP hash in `rate_limits` is plain SHA-256 (pseudonymous, not anonymous).
+- Per-IP limits can be sidestepped by rotating IP addresses. The global and per-email caps limit the damage.
+- The origin check stops browsers on other sites, but not scripts that set their own headers.
+- `npm audit` reports 0 known vulnerabilities (vite 7 and react-router 7). Run it again before each release.
+- `pg_net` is installed in `public`. It can be dropped once nothing else uses it.
+- The two Edge Functions stay publicly reachable until steps 7 and 8 are done.
+- Preview deployments cannot load data or submit forms because they have no variables. This is intentional.
+- Legacy account data from an earlier version is still in Supabase, with 4 `auth.users` rows and 4 `public.profiles` rows. The public roles can no longer read it and sign-ups are off (verified 2026-11-29). Whether to delete it is still open. See section 4 of `docs/PRIVACY_AUDIT.md` and section 14 of `docs/SECURITY_AUDIT.md`.
+- `feedback` rows are kept until you delete them. The IP hash in `rate_limits` is a plain SHA-256, which is pseudonymous and not anonymous.

@@ -92,42 +92,56 @@ TSA Hub allows students to explore competitive events, view eligibility requirem
 - Report incorrect or outdated information
 - Contact TSA Hub support
 
+
 ---
 
 # Development
 
-TSA Hub is a Vite + React single-page app with a Supabase backend, one Vercel serverless endpoint (`api/submit-feedback.js`) and a Capacitor iOS shell. The web app and the iOS app share one codebase.
+TSA Hub is a React app built with Vite. It uses Supabase for its data, one small Vercel serverless endpoint (`api/submit-feedback.js`) for the feedback forms, and Capacitor to wrap the same code as an iOS app. The website and the iOS app share one codebase.
 
-## Run locally
+## Run it locally
+
+You need Node.js and npm. Then run these commands.
 
 ```bash
 npm install
-cp .env.example .env     # fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-npm run dev              # http://localhost:5173 (also on your LAN for phone testing)
+cp .env.example .env
+npm run dev
 ```
 
-The Feedback and Report forms call `/api/submit-feedback`, which only runs on Vercel (or `vercel dev` with the server-side variables from `.env.example`). Everything else works with the dev server alone.
+Open `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` before you start the dev server. The app opens at `http://localhost:5173`, and it is also reachable on your local network so you can test on a phone.
 
-## Test and build the web version
+The Feedback and Report forms send their data to `/api/submit-feedback`. That endpoint only runs on Vercel, or locally with `vercel dev` and the server variables listed in `.env.example`. Everything else works with the dev server alone.
+
+## Test and build the website
 
 ```bash
-npm test             # unit and integration tests (Vitest)
-npm run build        # production bundle in dist/
-npm run preview      # serve dist/ locally
+npm test
+npm run build
+npm run preview
 ```
 
-The website deploys from `main` to Vercel automatically. There is no ESLint or TypeScript configuration in this project.
+- `npm test` runs the unit and integration tests with Vitest.
+- `npm run build` creates the production bundle in `dist/`.
+- `npm run preview` serves that bundle locally so you can check it.
 
-## Build the iOS version
+The website deploys to Vercel automatically every time `main` is updated. The project has no ESLint or TypeScript setup.
 
-Apple only allows iOS builds on macOS. From Windows, use Codemagic (cloud macOS builds) with the committed [`codemagic.yaml`](codemagic.yaml): a no-account **compile check** first, then a signed **TestFlight** build once you have an Apple Developer account. With a Mac you can also run `npm run ios:sync` and `npm run ios:open`.
+## Build the iOS app
 
-Step-by-step instructions, which steps need Apple Developer enrollment, and what is still unverified until the first cloud build are in [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md). App Store guideline review, metadata and privacy answers are in [`docs/APP_STORE.md`](docs/APP_STORE.md).
+Apple only allows iOS builds on a Mac. If you are on Windows, use Codemagic, which builds in the cloud on macOS and is already set up in [`codemagic.yaml`](codemagic.yaml). It runs a compile check first, which needs no Apple account, and then a signed TestFlight build once you have an Apple Developer account. If you have a Mac, you can run `npm run ios:sync` and `npm run ios:open` instead.
+
+Two guides cover the details.
+
+- [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md) has the step by step instructions, shows which steps need an Apple Developer account, and lists what stays unverified until the first cloud build.
+- [`docs/APP_STORE.md`](docs/APP_STORE.md) covers the App Store guidelines, metadata and privacy answers.
 
 ## Release status
 
-[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) lists what is done, what was verified, what is blocked and what only the owner can do (Apple Developer account, permission to use the TSA name and content, signing, screenshots, review). Security notes and the operations runbook are in [`SECURITY.md`](SECURITY.md).
+[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) tracks what is finished, what has been checked, what is blocked, and what only the owner can do. That last group includes the Apple Developer account, signing, screenshots and App Store review.
+
+Security notes and the operations runbook are in [`SECURITY.md`](SECURITY.md).
 
 ## Disclaimer
 
-TSA Hub is an independent, student-built project. It is not made, sponsored, approved or endorsed by the Technology Student Association. Always confirm rules, deadlines and eligibility with the official TSA sources linked in the app.
+TSA Hub is a student-built project that is approved by TSA and supported by the North Carolina Technology Student Association (NC TSA). It is not owned or operated by National TSA. Always confirm rules, deadlines and eligibility with the official TSA sources linked in the app.
