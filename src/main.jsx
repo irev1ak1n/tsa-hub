@@ -14,6 +14,7 @@ import './assets/css/core/index.css';
 import './assets/css/native.css';
 import { initNative } from './native/init.js';
 import { applySavedContent } from './cms/runtime.js';
+import { inject } from '@vercel/analytics';
 
 // Some mobile browsers restore the previous scroll position on a hard
 // refresh (before React even mounts), which — combined with anything async
@@ -29,6 +30,9 @@ window.scrollTo(0, 0);
 
 // Saved published content goes in before the first screen is drawn.
 applySavedContent();
+
+// Initialize Vercel Web Analytics
+inject();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
